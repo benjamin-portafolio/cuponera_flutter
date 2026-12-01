@@ -1,51 +1,94 @@
 import 'package:flutter/material.dart';
-
+import '../../app_services.dart';
 import '../coupon_configuration/coupon_configuration_page.dart';
+import '../distributors/distributors_page.dart';
+
+enum _Destination { home, configuration, distributors }
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
-
+  const AppShell({required this.openServices, super.key});
+  final Future<AppServices> Function() openServices;
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends State<AppShell> {
-  bool _showCouponConfiguration = false;
+  _Destination _destination = _Destination.home;
+  late Future<AppServices> _services = widget.openServices();
+  void _select(_Destination destination) {
+    setState(() => _destination = destination);
+    Navigator.of(context).pop();
+  }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _showCouponConfiguration ? 'Configuración de cupones' : 'Cuponera',
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text(switch (_destination) {
+        _Destination.home => 'Cuponera',
+        _Destination.configuration => 'Configuración de cupones',
+        _Destination.distributors => 'Distribuidores',
+      }),
+    ),
+    drawer: Drawer(
+      child: SafeArea(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Cuponera', style: TextStyle(fontSize: 24)),
+            ),
+            const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.storefront_outlined),
+              title: const Text('Distribuidores'),
+              key: const Key('nav_distributors'),
+              selected: _destination == _Destination.distributors,
+              onTap: () => _select(_Destination.distributors),
+            ),
+            ListTile(
+              leading: const Icon(Icons.confirmation_number_outlined),
+              title: const Text('Configuración de cupones'),
+              key: const Key('nav_configuration'),
+              selected: _destination == _Destination.configuration,
+              onTap: () => _select(_Destination.configuration),
+            ),
+          ],
         ),
       ),
-      drawer: Drawer(
-        child: SafeArea(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('Cuponera', style: TextStyle(fontSize: 24)),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const Icon(Icons.confirmation_number_outlined),
-                title: const Text('Configuración de cupones'),
-                selected: _showCouponConfiguration,
-                onTap: () {
-                  setState(() => _showCouponConfiguration = true);
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
-          ),
+    ),
+    body: IndexedStack(
+      index: _destination.index,
+      children: [
+        const SizedBox.expand(),
+        const CouponConfigurationPage(),
+        FutureBuilder<AppServices>(
+          future: _services,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'No se pudo abrir el almacenamiento local. Los datos se conservan.',
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          setState(() => _services = widget.openServices()),
+                      child: const Text('Reintentar'),
+                    ),
+                  ],
+                ),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return DistributorsPage(services: snapshot.data!);
+          },
         ),
-      ),
-      body: _showCouponConfiguration
-          ? const CouponConfigurationPage()
-          : const SizedBox.expand(),
-    );
-  }
+      ],
+    ),
+  );
 }

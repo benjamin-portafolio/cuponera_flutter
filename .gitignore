@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Ancillary output of the reproducible web worker build
+/web/drift_worker.dart.js.deps
+/web/drift_worker.dart.js.map
