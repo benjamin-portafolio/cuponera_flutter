@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../app_services.dart';
+import '../business/business_profile_page.dart';
 import '../coupon_configuration/coupon_configuration_page.dart';
 import '../distributors/distributors_page.dart';
 import '../promotions/promotions_page.dart';
 
-enum _Destination { home, configuration, distributors, promotions }
+enum _Destination { home, configuration, distributors, promotions, business }
 
 class AppShell extends StatefulWidget {
   const AppShell({required this.openServices, super.key});
@@ -29,6 +30,7 @@ class _AppShellState extends State<AppShell> {
         _Destination.configuration => 'Configuración de cupones',
         _Destination.distributors => 'Distribuidores',
         _Destination.promotions => 'Promociones',
+        _Destination.business => 'Datos del negocio',
       }),
     ),
     drawer: Drawer(
@@ -41,6 +43,13 @@ class _AppShellState extends State<AppShell> {
               child: Text('Cuponera', style: TextStyle(fontSize: 24)),
             ),
             const Divider(height: 1),
+            ListTile(
+              leading: const Icon(Icons.business_outlined),
+              title: const Text('Datos del negocio'),
+              key: const Key('nav_business'),
+              selected: _destination == _Destination.business,
+              onTap: () => _select(_Destination.business),
+            ),
             ListTile(
               leading: const Icon(Icons.storefront_outlined),
               title: const Text('Distribuidores'),
@@ -70,7 +79,26 @@ class _AppShellState extends State<AppShell> {
       index: _destination.index,
       children: [
         const SizedBox.expand(),
-        const CouponConfigurationPage(),
+        FutureBuilder<AppServices>(
+          future: _services,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: TextButton(
+                  onPressed: () =>
+                      setState(() => _services = widget.openServices()),
+                  child: const Text(
+                    'No se pudo abrir el almacenamiento. Reintentar',
+                  ),
+                ),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return CouponConfigurationPage(services: snapshot.data!);
+          },
+        ),
         FutureBuilder<AppServices>(
           future: _services,
           builder: (context, snapshot) {
@@ -121,6 +149,32 @@ class _AppShellState extends State<AppShell> {
               return const Center(child: CircularProgressIndicator());
             }
             return PromotionsPage(services: snapshot.data!);
+          },
+        ),
+        FutureBuilder<AppServices>(
+          future: _services,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'No se pudo abrir el almacenamiento local. Los datos se conservan.',
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          setState(() => _services = widget.openServices()),
+                      child: const Text('Reintentar'),
+                    ),
+                  ],
+                ),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return BusinessProfilePage(services: snapshot.data!);
           },
         ),
       ],

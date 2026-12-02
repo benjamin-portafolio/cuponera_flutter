@@ -3085,6 +3085,2928 @@ class CampaignsCompanion extends UpdateCompanion<Campaign> {
   }
 }
 
+class $CouponBatchesTable extends CouponBatches
+    with TableInfo<$CouponBatchesTable, CouponBatche> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CouponBatchesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _batchIdMeta = const VerificationMeta(
+    'batchId',
+  );
+  @override
+  late final GeneratedColumn<String> batchId = GeneratedColumn<String>(
+    'batch_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _issuanceIdMeta = const VerificationMeta(
+    'issuanceId',
+  );
+  @override
+  late final GeneratedColumn<String> issuanceId = GeneratedColumn<String>(
+    'issuance_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (event_id)',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(position).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _distributorIdMeta = const VerificationMeta(
+    'distributorId',
+  );
+  @override
+  late final GeneratedColumn<String> distributorId = GeneratedColumn<String>(
+    'distributor_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES distributors (id)',
+    ),
+  );
+  static const VerificationMeta _distributorNameSnapshotMeta =
+      const VerificationMeta('distributorNameSnapshot');
+  @override
+  late final GeneratedColumn<String> distributorNameSnapshot =
+      GeneratedColumn<String>(
+        'distributor_name_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _catalogEventIdMeta = const VerificationMeta(
+    'catalogEventId',
+  );
+  @override
+  late final GeneratedColumn<String> catalogEventId = GeneratedColumn<String>(
+    'catalog_event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (event_id)',
+    ),
+  );
+  static const VerificationMeta _issuedCountMeta = const VerificationMeta(
+    'issuedCount',
+  );
+  @override
+  late final GeneratedColumn<int> issuedCount = GeneratedColumn<int>(
+    'issued_count',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(issuedCount).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _issuedAtMeta = const VerificationMeta(
+    'issuedAt',
+  );
+  @override
+  late final GeneratedColumn<int> issuedAt = GeneratedColumn<int>(
+    'issued_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _validFromMeta = const VerificationMeta(
+    'validFrom',
+  );
+  @override
+  late final GeneratedColumn<int> validFrom = GeneratedColumn<int>(
+    'valid_from',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _expiresAtMeta = const VerificationMeta(
+    'expiresAt',
+  );
+  @override
+  late final GeneratedColumn<int> expiresAt = GeneratedColumn<int>(
+    'expires_at',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(expiresAt).isBiggerThan(validFrom),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startDateMeta = const VerificationMeta(
+    'startDate',
+  );
+  @override
+  late final GeneratedColumn<String> startDate = GeneratedColumn<String>(
+    'start_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endDateMeta = const VerificationMeta(
+    'endDate',
+  );
+  @override
+  late final GeneratedColumn<String> endDate = GeneratedColumn<String>(
+    'end_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _timezoneSnapshotMeta = const VerificationMeta(
+    'timezoneSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> timezoneSnapshot = GeneratedColumn<String>(
+    'timezone_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _validityLabelSnapshotMeta =
+      const VerificationMeta('validityLabelSnapshot');
+  @override
+  late final GeneratedColumn<String> validityLabelSnapshot =
+      GeneratedColumn<String>(
+        'validity_label_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _paperMeta = const VerificationMeta('paper');
+  @override
+  late final GeneratedColumn<String> paper = GeneratedColumn<String>(
+    'paper',
+    aliasedName,
+    false,
+    check: () => paper.isIn(['letter', 'a4']),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _templateVersionMeta = const VerificationMeta(
+    'templateVersion',
+  );
+  @override
+  late final GeneratedColumn<String> templateVersion = GeneratedColumn<String>(
+    'template_version',
+    aliasedName,
+    false,
+    check: () => templateVersion.equals('coupon-v1'),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    check: () => status.equals('prepared'),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    batchId,
+    issuanceId,
+    position,
+    name,
+    distributorId,
+    distributorNameSnapshot,
+    catalogEventId,
+    issuedCount,
+    issuedAt,
+    validFrom,
+    expiresAt,
+    startDate,
+    endDate,
+    timezoneSnapshot,
+    validityLabelSnapshot,
+    paper,
+    templateVersion,
+    status,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'coupon_batches';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CouponBatche> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('batch_id')) {
+      context.handle(
+        _batchIdMeta,
+        batchId.isAcceptableOrUnknown(data['batch_id']!, _batchIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_batchIdMeta);
+    }
+    if (data.containsKey('issuance_id')) {
+      context.handle(
+        _issuanceIdMeta,
+        issuanceId.isAcceptableOrUnknown(data['issuance_id']!, _issuanceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_issuanceIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('distributor_id')) {
+      context.handle(
+        _distributorIdMeta,
+        distributorId.isAcceptableOrUnknown(
+          data['distributor_id']!,
+          _distributorIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_distributorIdMeta);
+    }
+    if (data.containsKey('distributor_name_snapshot')) {
+      context.handle(
+        _distributorNameSnapshotMeta,
+        distributorNameSnapshot.isAcceptableOrUnknown(
+          data['distributor_name_snapshot']!,
+          _distributorNameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_distributorNameSnapshotMeta);
+    }
+    if (data.containsKey('catalog_event_id')) {
+      context.handle(
+        _catalogEventIdMeta,
+        catalogEventId.isAcceptableOrUnknown(
+          data['catalog_event_id']!,
+          _catalogEventIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_catalogEventIdMeta);
+    }
+    if (data.containsKey('issued_count')) {
+      context.handle(
+        _issuedCountMeta,
+        issuedCount.isAcceptableOrUnknown(
+          data['issued_count']!,
+          _issuedCountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_issuedCountMeta);
+    }
+    if (data.containsKey('issued_at')) {
+      context.handle(
+        _issuedAtMeta,
+        issuedAt.isAcceptableOrUnknown(data['issued_at']!, _issuedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_issuedAtMeta);
+    }
+    if (data.containsKey('valid_from')) {
+      context.handle(
+        _validFromMeta,
+        validFrom.isAcceptableOrUnknown(data['valid_from']!, _validFromMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_validFromMeta);
+    }
+    if (data.containsKey('expires_at')) {
+      context.handle(
+        _expiresAtMeta,
+        expiresAt.isAcceptableOrUnknown(data['expires_at']!, _expiresAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_expiresAtMeta);
+    }
+    if (data.containsKey('start_date')) {
+      context.handle(
+        _startDateMeta,
+        startDate.isAcceptableOrUnknown(data['start_date']!, _startDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startDateMeta);
+    }
+    if (data.containsKey('end_date')) {
+      context.handle(
+        _endDateMeta,
+        endDate.isAcceptableOrUnknown(data['end_date']!, _endDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endDateMeta);
+    }
+    if (data.containsKey('timezone_snapshot')) {
+      context.handle(
+        _timezoneSnapshotMeta,
+        timezoneSnapshot.isAcceptableOrUnknown(
+          data['timezone_snapshot']!,
+          _timezoneSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_timezoneSnapshotMeta);
+    }
+    if (data.containsKey('validity_label_snapshot')) {
+      context.handle(
+        _validityLabelSnapshotMeta,
+        validityLabelSnapshot.isAcceptableOrUnknown(
+          data['validity_label_snapshot']!,
+          _validityLabelSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_validityLabelSnapshotMeta);
+    }
+    if (data.containsKey('paper')) {
+      context.handle(
+        _paperMeta,
+        paper.isAcceptableOrUnknown(data['paper']!, _paperMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paperMeta);
+    }
+    if (data.containsKey('template_version')) {
+      context.handle(
+        _templateVersionMeta,
+        templateVersion.isAcceptableOrUnknown(
+          data['template_version']!,
+          _templateVersionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_templateVersionMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {batchId};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {issuanceId, distributorId},
+    {issuanceId, position},
+  ];
+  @override
+  CouponBatche map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CouponBatche(
+      batchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}batch_id'],
+      )!,
+      issuanceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}issuance_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      distributorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}distributor_id'],
+      )!,
+      distributorNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}distributor_name_snapshot'],
+      )!,
+      catalogEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catalog_event_id'],
+      )!,
+      issuedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}issued_count'],
+      )!,
+      issuedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}issued_at'],
+      )!,
+      validFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}valid_from'],
+      )!,
+      expiresAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expires_at'],
+      )!,
+      startDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_date'],
+      )!,
+      endDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_date'],
+      )!,
+      timezoneSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timezone_snapshot'],
+      )!,
+      validityLabelSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}validity_label_snapshot'],
+      )!,
+      paper: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}paper'],
+      )!,
+      templateVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}template_version'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  $CouponBatchesTable createAlias(String alias) {
+    return $CouponBatchesTable(attachedDatabase, alias);
+  }
+}
+
+class CouponBatche extends DataClass implements Insertable<CouponBatche> {
+  final String batchId;
+  final String issuanceId;
+  final int position;
+  final String name;
+  final String distributorId;
+  final String distributorNameSnapshot;
+  final String catalogEventId;
+  final int issuedCount;
+  final int issuedAt;
+  final int validFrom;
+  final int expiresAt;
+  final String startDate;
+  final String endDate;
+  final String timezoneSnapshot;
+  final String validityLabelSnapshot;
+  final String paper;
+  final String templateVersion;
+  final String status;
+  const CouponBatche({
+    required this.batchId,
+    required this.issuanceId,
+    required this.position,
+    required this.name,
+    required this.distributorId,
+    required this.distributorNameSnapshot,
+    required this.catalogEventId,
+    required this.issuedCount,
+    required this.issuedAt,
+    required this.validFrom,
+    required this.expiresAt,
+    required this.startDate,
+    required this.endDate,
+    required this.timezoneSnapshot,
+    required this.validityLabelSnapshot,
+    required this.paper,
+    required this.templateVersion,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['batch_id'] = Variable<String>(batchId);
+    map['issuance_id'] = Variable<String>(issuanceId);
+    map['position'] = Variable<int>(position);
+    map['name'] = Variable<String>(name);
+    map['distributor_id'] = Variable<String>(distributorId);
+    map['distributor_name_snapshot'] = Variable<String>(
+      distributorNameSnapshot,
+    );
+    map['catalog_event_id'] = Variable<String>(catalogEventId);
+    map['issued_count'] = Variable<int>(issuedCount);
+    map['issued_at'] = Variable<int>(issuedAt);
+    map['valid_from'] = Variable<int>(validFrom);
+    map['expires_at'] = Variable<int>(expiresAt);
+    map['start_date'] = Variable<String>(startDate);
+    map['end_date'] = Variable<String>(endDate);
+    map['timezone_snapshot'] = Variable<String>(timezoneSnapshot);
+    map['validity_label_snapshot'] = Variable<String>(validityLabelSnapshot);
+    map['paper'] = Variable<String>(paper);
+    map['template_version'] = Variable<String>(templateVersion);
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  CouponBatchesCompanion toCompanion(bool nullToAbsent) {
+    return CouponBatchesCompanion(
+      batchId: Value(batchId),
+      issuanceId: Value(issuanceId),
+      position: Value(position),
+      name: Value(name),
+      distributorId: Value(distributorId),
+      distributorNameSnapshot: Value(distributorNameSnapshot),
+      catalogEventId: Value(catalogEventId),
+      issuedCount: Value(issuedCount),
+      issuedAt: Value(issuedAt),
+      validFrom: Value(validFrom),
+      expiresAt: Value(expiresAt),
+      startDate: Value(startDate),
+      endDate: Value(endDate),
+      timezoneSnapshot: Value(timezoneSnapshot),
+      validityLabelSnapshot: Value(validityLabelSnapshot),
+      paper: Value(paper),
+      templateVersion: Value(templateVersion),
+      status: Value(status),
+    );
+  }
+
+  factory CouponBatche.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CouponBatche(
+      batchId: serializer.fromJson<String>(json['batchId']),
+      issuanceId: serializer.fromJson<String>(json['issuanceId']),
+      position: serializer.fromJson<int>(json['position']),
+      name: serializer.fromJson<String>(json['name']),
+      distributorId: serializer.fromJson<String>(json['distributorId']),
+      distributorNameSnapshot: serializer.fromJson<String>(
+        json['distributorNameSnapshot'],
+      ),
+      catalogEventId: serializer.fromJson<String>(json['catalogEventId']),
+      issuedCount: serializer.fromJson<int>(json['issuedCount']),
+      issuedAt: serializer.fromJson<int>(json['issuedAt']),
+      validFrom: serializer.fromJson<int>(json['validFrom']),
+      expiresAt: serializer.fromJson<int>(json['expiresAt']),
+      startDate: serializer.fromJson<String>(json['startDate']),
+      endDate: serializer.fromJson<String>(json['endDate']),
+      timezoneSnapshot: serializer.fromJson<String>(json['timezoneSnapshot']),
+      validityLabelSnapshot: serializer.fromJson<String>(
+        json['validityLabelSnapshot'],
+      ),
+      paper: serializer.fromJson<String>(json['paper']),
+      templateVersion: serializer.fromJson<String>(json['templateVersion']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'batchId': serializer.toJson<String>(batchId),
+      'issuanceId': serializer.toJson<String>(issuanceId),
+      'position': serializer.toJson<int>(position),
+      'name': serializer.toJson<String>(name),
+      'distributorId': serializer.toJson<String>(distributorId),
+      'distributorNameSnapshot': serializer.toJson<String>(
+        distributorNameSnapshot,
+      ),
+      'catalogEventId': serializer.toJson<String>(catalogEventId),
+      'issuedCount': serializer.toJson<int>(issuedCount),
+      'issuedAt': serializer.toJson<int>(issuedAt),
+      'validFrom': serializer.toJson<int>(validFrom),
+      'expiresAt': serializer.toJson<int>(expiresAt),
+      'startDate': serializer.toJson<String>(startDate),
+      'endDate': serializer.toJson<String>(endDate),
+      'timezoneSnapshot': serializer.toJson<String>(timezoneSnapshot),
+      'validityLabelSnapshot': serializer.toJson<String>(validityLabelSnapshot),
+      'paper': serializer.toJson<String>(paper),
+      'templateVersion': serializer.toJson<String>(templateVersion),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  CouponBatche copyWith({
+    String? batchId,
+    String? issuanceId,
+    int? position,
+    String? name,
+    String? distributorId,
+    String? distributorNameSnapshot,
+    String? catalogEventId,
+    int? issuedCount,
+    int? issuedAt,
+    int? validFrom,
+    int? expiresAt,
+    String? startDate,
+    String? endDate,
+    String? timezoneSnapshot,
+    String? validityLabelSnapshot,
+    String? paper,
+    String? templateVersion,
+    String? status,
+  }) => CouponBatche(
+    batchId: batchId ?? this.batchId,
+    issuanceId: issuanceId ?? this.issuanceId,
+    position: position ?? this.position,
+    name: name ?? this.name,
+    distributorId: distributorId ?? this.distributorId,
+    distributorNameSnapshot:
+        distributorNameSnapshot ?? this.distributorNameSnapshot,
+    catalogEventId: catalogEventId ?? this.catalogEventId,
+    issuedCount: issuedCount ?? this.issuedCount,
+    issuedAt: issuedAt ?? this.issuedAt,
+    validFrom: validFrom ?? this.validFrom,
+    expiresAt: expiresAt ?? this.expiresAt,
+    startDate: startDate ?? this.startDate,
+    endDate: endDate ?? this.endDate,
+    timezoneSnapshot: timezoneSnapshot ?? this.timezoneSnapshot,
+    validityLabelSnapshot: validityLabelSnapshot ?? this.validityLabelSnapshot,
+    paper: paper ?? this.paper,
+    templateVersion: templateVersion ?? this.templateVersion,
+    status: status ?? this.status,
+  );
+  CouponBatche copyWithCompanion(CouponBatchesCompanion data) {
+    return CouponBatche(
+      batchId: data.batchId.present ? data.batchId.value : this.batchId,
+      issuanceId: data.issuanceId.present
+          ? data.issuanceId.value
+          : this.issuanceId,
+      position: data.position.present ? data.position.value : this.position,
+      name: data.name.present ? data.name.value : this.name,
+      distributorId: data.distributorId.present
+          ? data.distributorId.value
+          : this.distributorId,
+      distributorNameSnapshot: data.distributorNameSnapshot.present
+          ? data.distributorNameSnapshot.value
+          : this.distributorNameSnapshot,
+      catalogEventId: data.catalogEventId.present
+          ? data.catalogEventId.value
+          : this.catalogEventId,
+      issuedCount: data.issuedCount.present
+          ? data.issuedCount.value
+          : this.issuedCount,
+      issuedAt: data.issuedAt.present ? data.issuedAt.value : this.issuedAt,
+      validFrom: data.validFrom.present ? data.validFrom.value : this.validFrom,
+      expiresAt: data.expiresAt.present ? data.expiresAt.value : this.expiresAt,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      timezoneSnapshot: data.timezoneSnapshot.present
+          ? data.timezoneSnapshot.value
+          : this.timezoneSnapshot,
+      validityLabelSnapshot: data.validityLabelSnapshot.present
+          ? data.validityLabelSnapshot.value
+          : this.validityLabelSnapshot,
+      paper: data.paper.present ? data.paper.value : this.paper,
+      templateVersion: data.templateVersion.present
+          ? data.templateVersion.value
+          : this.templateVersion,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CouponBatche(')
+          ..write('batchId: $batchId, ')
+          ..write('issuanceId: $issuanceId, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('distributorId: $distributorId, ')
+          ..write('distributorNameSnapshot: $distributorNameSnapshot, ')
+          ..write('catalogEventId: $catalogEventId, ')
+          ..write('issuedCount: $issuedCount, ')
+          ..write('issuedAt: $issuedAt, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('timezoneSnapshot: $timezoneSnapshot, ')
+          ..write('validityLabelSnapshot: $validityLabelSnapshot, ')
+          ..write('paper: $paper, ')
+          ..write('templateVersion: $templateVersion, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    batchId,
+    issuanceId,
+    position,
+    name,
+    distributorId,
+    distributorNameSnapshot,
+    catalogEventId,
+    issuedCount,
+    issuedAt,
+    validFrom,
+    expiresAt,
+    startDate,
+    endDate,
+    timezoneSnapshot,
+    validityLabelSnapshot,
+    paper,
+    templateVersion,
+    status,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CouponBatche &&
+          other.batchId == this.batchId &&
+          other.issuanceId == this.issuanceId &&
+          other.position == this.position &&
+          other.name == this.name &&
+          other.distributorId == this.distributorId &&
+          other.distributorNameSnapshot == this.distributorNameSnapshot &&
+          other.catalogEventId == this.catalogEventId &&
+          other.issuedCount == this.issuedCount &&
+          other.issuedAt == this.issuedAt &&
+          other.validFrom == this.validFrom &&
+          other.expiresAt == this.expiresAt &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate &&
+          other.timezoneSnapshot == this.timezoneSnapshot &&
+          other.validityLabelSnapshot == this.validityLabelSnapshot &&
+          other.paper == this.paper &&
+          other.templateVersion == this.templateVersion &&
+          other.status == this.status);
+}
+
+class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
+  final Value<String> batchId;
+  final Value<String> issuanceId;
+  final Value<int> position;
+  final Value<String> name;
+  final Value<String> distributorId;
+  final Value<String> distributorNameSnapshot;
+  final Value<String> catalogEventId;
+  final Value<int> issuedCount;
+  final Value<int> issuedAt;
+  final Value<int> validFrom;
+  final Value<int> expiresAt;
+  final Value<String> startDate;
+  final Value<String> endDate;
+  final Value<String> timezoneSnapshot;
+  final Value<String> validityLabelSnapshot;
+  final Value<String> paper;
+  final Value<String> templateVersion;
+  final Value<String> status;
+  final Value<int> rowid;
+  const CouponBatchesCompanion({
+    this.batchId = const Value.absent(),
+    this.issuanceId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.name = const Value.absent(),
+    this.distributorId = const Value.absent(),
+    this.distributorNameSnapshot = const Value.absent(),
+    this.catalogEventId = const Value.absent(),
+    this.issuedCount = const Value.absent(),
+    this.issuedAt = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.expiresAt = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.timezoneSnapshot = const Value.absent(),
+    this.validityLabelSnapshot = const Value.absent(),
+    this.paper = const Value.absent(),
+    this.templateVersion = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CouponBatchesCompanion.insert({
+    required String batchId,
+    required String issuanceId,
+    required int position,
+    required String name,
+    required String distributorId,
+    required String distributorNameSnapshot,
+    required String catalogEventId,
+    required int issuedCount,
+    required int issuedAt,
+    required int validFrom,
+    required int expiresAt,
+    required String startDate,
+    required String endDate,
+    required String timezoneSnapshot,
+    required String validityLabelSnapshot,
+    required String paper,
+    required String templateVersion,
+    required String status,
+    this.rowid = const Value.absent(),
+  }) : batchId = Value(batchId),
+       issuanceId = Value(issuanceId),
+       position = Value(position),
+       name = Value(name),
+       distributorId = Value(distributorId),
+       distributorNameSnapshot = Value(distributorNameSnapshot),
+       catalogEventId = Value(catalogEventId),
+       issuedCount = Value(issuedCount),
+       issuedAt = Value(issuedAt),
+       validFrom = Value(validFrom),
+       expiresAt = Value(expiresAt),
+       startDate = Value(startDate),
+       endDate = Value(endDate),
+       timezoneSnapshot = Value(timezoneSnapshot),
+       validityLabelSnapshot = Value(validityLabelSnapshot),
+       paper = Value(paper),
+       templateVersion = Value(templateVersion),
+       status = Value(status);
+  static Insertable<CouponBatche> custom({
+    Expression<String>? batchId,
+    Expression<String>? issuanceId,
+    Expression<int>? position,
+    Expression<String>? name,
+    Expression<String>? distributorId,
+    Expression<String>? distributorNameSnapshot,
+    Expression<String>? catalogEventId,
+    Expression<int>? issuedCount,
+    Expression<int>? issuedAt,
+    Expression<int>? validFrom,
+    Expression<int>? expiresAt,
+    Expression<String>? startDate,
+    Expression<String>? endDate,
+    Expression<String>? timezoneSnapshot,
+    Expression<String>? validityLabelSnapshot,
+    Expression<String>? paper,
+    Expression<String>? templateVersion,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (batchId != null) 'batch_id': batchId,
+      if (issuanceId != null) 'issuance_id': issuanceId,
+      if (position != null) 'position': position,
+      if (name != null) 'name': name,
+      if (distributorId != null) 'distributor_id': distributorId,
+      if (distributorNameSnapshot != null)
+        'distributor_name_snapshot': distributorNameSnapshot,
+      if (catalogEventId != null) 'catalog_event_id': catalogEventId,
+      if (issuedCount != null) 'issued_count': issuedCount,
+      if (issuedAt != null) 'issued_at': issuedAt,
+      if (validFrom != null) 'valid_from': validFrom,
+      if (expiresAt != null) 'expires_at': expiresAt,
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (timezoneSnapshot != null) 'timezone_snapshot': timezoneSnapshot,
+      if (validityLabelSnapshot != null)
+        'validity_label_snapshot': validityLabelSnapshot,
+      if (paper != null) 'paper': paper,
+      if (templateVersion != null) 'template_version': templateVersion,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CouponBatchesCompanion copyWith({
+    Value<String>? batchId,
+    Value<String>? issuanceId,
+    Value<int>? position,
+    Value<String>? name,
+    Value<String>? distributorId,
+    Value<String>? distributorNameSnapshot,
+    Value<String>? catalogEventId,
+    Value<int>? issuedCount,
+    Value<int>? issuedAt,
+    Value<int>? validFrom,
+    Value<int>? expiresAt,
+    Value<String>? startDate,
+    Value<String>? endDate,
+    Value<String>? timezoneSnapshot,
+    Value<String>? validityLabelSnapshot,
+    Value<String>? paper,
+    Value<String>? templateVersion,
+    Value<String>? status,
+    Value<int>? rowid,
+  }) {
+    return CouponBatchesCompanion(
+      batchId: batchId ?? this.batchId,
+      issuanceId: issuanceId ?? this.issuanceId,
+      position: position ?? this.position,
+      name: name ?? this.name,
+      distributorId: distributorId ?? this.distributorId,
+      distributorNameSnapshot:
+          distributorNameSnapshot ?? this.distributorNameSnapshot,
+      catalogEventId: catalogEventId ?? this.catalogEventId,
+      issuedCount: issuedCount ?? this.issuedCount,
+      issuedAt: issuedAt ?? this.issuedAt,
+      validFrom: validFrom ?? this.validFrom,
+      expiresAt: expiresAt ?? this.expiresAt,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      timezoneSnapshot: timezoneSnapshot ?? this.timezoneSnapshot,
+      validityLabelSnapshot:
+          validityLabelSnapshot ?? this.validityLabelSnapshot,
+      paper: paper ?? this.paper,
+      templateVersion: templateVersion ?? this.templateVersion,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (batchId.present) {
+      map['batch_id'] = Variable<String>(batchId.value);
+    }
+    if (issuanceId.present) {
+      map['issuance_id'] = Variable<String>(issuanceId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (distributorId.present) {
+      map['distributor_id'] = Variable<String>(distributorId.value);
+    }
+    if (distributorNameSnapshot.present) {
+      map['distributor_name_snapshot'] = Variable<String>(
+        distributorNameSnapshot.value,
+      );
+    }
+    if (catalogEventId.present) {
+      map['catalog_event_id'] = Variable<String>(catalogEventId.value);
+    }
+    if (issuedCount.present) {
+      map['issued_count'] = Variable<int>(issuedCount.value);
+    }
+    if (issuedAt.present) {
+      map['issued_at'] = Variable<int>(issuedAt.value);
+    }
+    if (validFrom.present) {
+      map['valid_from'] = Variable<int>(validFrom.value);
+    }
+    if (expiresAt.present) {
+      map['expires_at'] = Variable<int>(expiresAt.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<String>(startDate.value);
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<String>(endDate.value);
+    }
+    if (timezoneSnapshot.present) {
+      map['timezone_snapshot'] = Variable<String>(timezoneSnapshot.value);
+    }
+    if (validityLabelSnapshot.present) {
+      map['validity_label_snapshot'] = Variable<String>(
+        validityLabelSnapshot.value,
+      );
+    }
+    if (paper.present) {
+      map['paper'] = Variable<String>(paper.value);
+    }
+    if (templateVersion.present) {
+      map['template_version'] = Variable<String>(templateVersion.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CouponBatchesCompanion(')
+          ..write('batchId: $batchId, ')
+          ..write('issuanceId: $issuanceId, ')
+          ..write('position: $position, ')
+          ..write('name: $name, ')
+          ..write('distributorId: $distributorId, ')
+          ..write('distributorNameSnapshot: $distributorNameSnapshot, ')
+          ..write('catalogEventId: $catalogEventId, ')
+          ..write('issuedCount: $issuedCount, ')
+          ..write('issuedAt: $issuedAt, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('expiresAt: $expiresAt, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('timezoneSnapshot: $timezoneSnapshot, ')
+          ..write('validityLabelSnapshot: $validityLabelSnapshot, ')
+          ..write('paper: $paper, ')
+          ..write('templateVersion: $templateVersion, ')
+          ..write('status: $status, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CouponBatchPromotionsTable extends CouponBatchPromotions
+    with TableInfo<$CouponBatchPromotionsTable, CouponBatchPromotion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CouponBatchPromotionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _batchPromotionIdMeta = const VerificationMeta(
+    'batchPromotionId',
+  );
+  @override
+  late final GeneratedColumn<String> batchPromotionId = GeneratedColumn<String>(
+    'batch_promotion_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _batchIdMeta = const VerificationMeta(
+    'batchId',
+  );
+  @override
+  late final GeneratedColumn<String> batchId = GeneratedColumn<String>(
+    'batch_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES coupon_batches (batch_id)',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(position).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _campaignIdMeta = const VerificationMeta(
+    'campaignId',
+  );
+  @override
+  late final GeneratedColumn<String> campaignId = GeneratedColumn<String>(
+    'campaign_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES campaigns (campaign_id)',
+    ),
+  );
+  static const VerificationMeta _benefitIdSnapshotMeta = const VerificationMeta(
+    'benefitIdSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> benefitIdSnapshot =
+      GeneratedColumn<String>(
+        'benefit_id_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'REFERENCES benefits (benefit_id)',
+        ),
+      );
+  static const VerificationMeta _catalogEventIdMeta = const VerificationMeta(
+    'catalogEventId',
+  );
+  @override
+  late final GeneratedColumn<String> catalogEventId = GeneratedColumn<String>(
+    'catalog_event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (event_id)',
+    ),
+  );
+  static const VerificationMeta _campaignNameSnapshotMeta =
+      const VerificationMeta('campaignNameSnapshot');
+  @override
+  late final GeneratedColumn<String> campaignNameSnapshot =
+      GeneratedColumn<String>(
+        'campaign_name_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _benefitNameSnapshotMeta =
+      const VerificationMeta('benefitNameSnapshot');
+  @override
+  late final GeneratedColumn<String> benefitNameSnapshot =
+      GeneratedColumn<String>(
+        'benefit_name_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _benefitDescriptionSnapshotMeta =
+      const VerificationMeta('benefitDescriptionSnapshot');
+  @override
+  late final GeneratedColumn<String> benefitDescriptionSnapshot =
+      GeneratedColumn<String>(
+        'benefit_description_snapshot',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _termsSnapshotMeta = const VerificationMeta(
+    'termsSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> termsSnapshot = GeneratedColumn<String>(
+    'terms_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _issuedCountMeta = const VerificationMeta(
+    'issuedCount',
+  );
+  @override
+  late final GeneratedColumn<int> issuedCount = GeneratedColumn<int>(
+    'issued_count',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(issuedCount).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    batchPromotionId,
+    batchId,
+    position,
+    campaignId,
+    benefitIdSnapshot,
+    catalogEventId,
+    campaignNameSnapshot,
+    benefitNameSnapshot,
+    benefitDescriptionSnapshot,
+    termsSnapshot,
+    issuedCount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'coupon_batch_promotions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CouponBatchPromotion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('batch_promotion_id')) {
+      context.handle(
+        _batchPromotionIdMeta,
+        batchPromotionId.isAcceptableOrUnknown(
+          data['batch_promotion_id']!,
+          _batchPromotionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_batchPromotionIdMeta);
+    }
+    if (data.containsKey('batch_id')) {
+      context.handle(
+        _batchIdMeta,
+        batchId.isAcceptableOrUnknown(data['batch_id']!, _batchIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_batchIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('campaign_id')) {
+      context.handle(
+        _campaignIdMeta,
+        campaignId.isAcceptableOrUnknown(data['campaign_id']!, _campaignIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_campaignIdMeta);
+    }
+    if (data.containsKey('benefit_id_snapshot')) {
+      context.handle(
+        _benefitIdSnapshotMeta,
+        benefitIdSnapshot.isAcceptableOrUnknown(
+          data['benefit_id_snapshot']!,
+          _benefitIdSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_benefitIdSnapshotMeta);
+    }
+    if (data.containsKey('catalog_event_id')) {
+      context.handle(
+        _catalogEventIdMeta,
+        catalogEventId.isAcceptableOrUnknown(
+          data['catalog_event_id']!,
+          _catalogEventIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_catalogEventIdMeta);
+    }
+    if (data.containsKey('campaign_name_snapshot')) {
+      context.handle(
+        _campaignNameSnapshotMeta,
+        campaignNameSnapshot.isAcceptableOrUnknown(
+          data['campaign_name_snapshot']!,
+          _campaignNameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_campaignNameSnapshotMeta);
+    }
+    if (data.containsKey('benefit_name_snapshot')) {
+      context.handle(
+        _benefitNameSnapshotMeta,
+        benefitNameSnapshot.isAcceptableOrUnknown(
+          data['benefit_name_snapshot']!,
+          _benefitNameSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_benefitNameSnapshotMeta);
+    }
+    if (data.containsKey('benefit_description_snapshot')) {
+      context.handle(
+        _benefitDescriptionSnapshotMeta,
+        benefitDescriptionSnapshot.isAcceptableOrUnknown(
+          data['benefit_description_snapshot']!,
+          _benefitDescriptionSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_benefitDescriptionSnapshotMeta);
+    }
+    if (data.containsKey('terms_snapshot')) {
+      context.handle(
+        _termsSnapshotMeta,
+        termsSnapshot.isAcceptableOrUnknown(
+          data['terms_snapshot']!,
+          _termsSnapshotMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_termsSnapshotMeta);
+    }
+    if (data.containsKey('issued_count')) {
+      context.handle(
+        _issuedCountMeta,
+        issuedCount.isAcceptableOrUnknown(
+          data['issued_count']!,
+          _issuedCountMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_issuedCountMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {batchPromotionId};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {batchId, campaignId},
+    {batchId, position},
+  ];
+  @override
+  CouponBatchPromotion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CouponBatchPromotion(
+      batchPromotionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}batch_promotion_id'],
+      )!,
+      batchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}batch_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      campaignId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}campaign_id'],
+      )!,
+      benefitIdSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}benefit_id_snapshot'],
+      )!,
+      catalogEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catalog_event_id'],
+      )!,
+      campaignNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}campaign_name_snapshot'],
+      )!,
+      benefitNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}benefit_name_snapshot'],
+      )!,
+      benefitDescriptionSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}benefit_description_snapshot'],
+      )!,
+      termsSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}terms_snapshot'],
+      )!,
+      issuedCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}issued_count'],
+      )!,
+    );
+  }
+
+  @override
+  $CouponBatchPromotionsTable createAlias(String alias) {
+    return $CouponBatchPromotionsTable(attachedDatabase, alias);
+  }
+}
+
+class CouponBatchPromotion extends DataClass
+    implements Insertable<CouponBatchPromotion> {
+  final String batchPromotionId;
+  final String batchId;
+  final int position;
+  final String campaignId;
+  final String benefitIdSnapshot;
+  final String catalogEventId;
+  final String campaignNameSnapshot;
+  final String benefitNameSnapshot;
+  final String benefitDescriptionSnapshot;
+  final String termsSnapshot;
+  final int issuedCount;
+  const CouponBatchPromotion({
+    required this.batchPromotionId,
+    required this.batchId,
+    required this.position,
+    required this.campaignId,
+    required this.benefitIdSnapshot,
+    required this.catalogEventId,
+    required this.campaignNameSnapshot,
+    required this.benefitNameSnapshot,
+    required this.benefitDescriptionSnapshot,
+    required this.termsSnapshot,
+    required this.issuedCount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['batch_promotion_id'] = Variable<String>(batchPromotionId);
+    map['batch_id'] = Variable<String>(batchId);
+    map['position'] = Variable<int>(position);
+    map['campaign_id'] = Variable<String>(campaignId);
+    map['benefit_id_snapshot'] = Variable<String>(benefitIdSnapshot);
+    map['catalog_event_id'] = Variable<String>(catalogEventId);
+    map['campaign_name_snapshot'] = Variable<String>(campaignNameSnapshot);
+    map['benefit_name_snapshot'] = Variable<String>(benefitNameSnapshot);
+    map['benefit_description_snapshot'] = Variable<String>(
+      benefitDescriptionSnapshot,
+    );
+    map['terms_snapshot'] = Variable<String>(termsSnapshot);
+    map['issued_count'] = Variable<int>(issuedCount);
+    return map;
+  }
+
+  CouponBatchPromotionsCompanion toCompanion(bool nullToAbsent) {
+    return CouponBatchPromotionsCompanion(
+      batchPromotionId: Value(batchPromotionId),
+      batchId: Value(batchId),
+      position: Value(position),
+      campaignId: Value(campaignId),
+      benefitIdSnapshot: Value(benefitIdSnapshot),
+      catalogEventId: Value(catalogEventId),
+      campaignNameSnapshot: Value(campaignNameSnapshot),
+      benefitNameSnapshot: Value(benefitNameSnapshot),
+      benefitDescriptionSnapshot: Value(benefitDescriptionSnapshot),
+      termsSnapshot: Value(termsSnapshot),
+      issuedCount: Value(issuedCount),
+    );
+  }
+
+  factory CouponBatchPromotion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CouponBatchPromotion(
+      batchPromotionId: serializer.fromJson<String>(json['batchPromotionId']),
+      batchId: serializer.fromJson<String>(json['batchId']),
+      position: serializer.fromJson<int>(json['position']),
+      campaignId: serializer.fromJson<String>(json['campaignId']),
+      benefitIdSnapshot: serializer.fromJson<String>(json['benefitIdSnapshot']),
+      catalogEventId: serializer.fromJson<String>(json['catalogEventId']),
+      campaignNameSnapshot: serializer.fromJson<String>(
+        json['campaignNameSnapshot'],
+      ),
+      benefitNameSnapshot: serializer.fromJson<String>(
+        json['benefitNameSnapshot'],
+      ),
+      benefitDescriptionSnapshot: serializer.fromJson<String>(
+        json['benefitDescriptionSnapshot'],
+      ),
+      termsSnapshot: serializer.fromJson<String>(json['termsSnapshot']),
+      issuedCount: serializer.fromJson<int>(json['issuedCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'batchPromotionId': serializer.toJson<String>(batchPromotionId),
+      'batchId': serializer.toJson<String>(batchId),
+      'position': serializer.toJson<int>(position),
+      'campaignId': serializer.toJson<String>(campaignId),
+      'benefitIdSnapshot': serializer.toJson<String>(benefitIdSnapshot),
+      'catalogEventId': serializer.toJson<String>(catalogEventId),
+      'campaignNameSnapshot': serializer.toJson<String>(campaignNameSnapshot),
+      'benefitNameSnapshot': serializer.toJson<String>(benefitNameSnapshot),
+      'benefitDescriptionSnapshot': serializer.toJson<String>(
+        benefitDescriptionSnapshot,
+      ),
+      'termsSnapshot': serializer.toJson<String>(termsSnapshot),
+      'issuedCount': serializer.toJson<int>(issuedCount),
+    };
+  }
+
+  CouponBatchPromotion copyWith({
+    String? batchPromotionId,
+    String? batchId,
+    int? position,
+    String? campaignId,
+    String? benefitIdSnapshot,
+    String? catalogEventId,
+    String? campaignNameSnapshot,
+    String? benefitNameSnapshot,
+    String? benefitDescriptionSnapshot,
+    String? termsSnapshot,
+    int? issuedCount,
+  }) => CouponBatchPromotion(
+    batchPromotionId: batchPromotionId ?? this.batchPromotionId,
+    batchId: batchId ?? this.batchId,
+    position: position ?? this.position,
+    campaignId: campaignId ?? this.campaignId,
+    benefitIdSnapshot: benefitIdSnapshot ?? this.benefitIdSnapshot,
+    catalogEventId: catalogEventId ?? this.catalogEventId,
+    campaignNameSnapshot: campaignNameSnapshot ?? this.campaignNameSnapshot,
+    benefitNameSnapshot: benefitNameSnapshot ?? this.benefitNameSnapshot,
+    benefitDescriptionSnapshot:
+        benefitDescriptionSnapshot ?? this.benefitDescriptionSnapshot,
+    termsSnapshot: termsSnapshot ?? this.termsSnapshot,
+    issuedCount: issuedCount ?? this.issuedCount,
+  );
+  CouponBatchPromotion copyWithCompanion(CouponBatchPromotionsCompanion data) {
+    return CouponBatchPromotion(
+      batchPromotionId: data.batchPromotionId.present
+          ? data.batchPromotionId.value
+          : this.batchPromotionId,
+      batchId: data.batchId.present ? data.batchId.value : this.batchId,
+      position: data.position.present ? data.position.value : this.position,
+      campaignId: data.campaignId.present
+          ? data.campaignId.value
+          : this.campaignId,
+      benefitIdSnapshot: data.benefitIdSnapshot.present
+          ? data.benefitIdSnapshot.value
+          : this.benefitIdSnapshot,
+      catalogEventId: data.catalogEventId.present
+          ? data.catalogEventId.value
+          : this.catalogEventId,
+      campaignNameSnapshot: data.campaignNameSnapshot.present
+          ? data.campaignNameSnapshot.value
+          : this.campaignNameSnapshot,
+      benefitNameSnapshot: data.benefitNameSnapshot.present
+          ? data.benefitNameSnapshot.value
+          : this.benefitNameSnapshot,
+      benefitDescriptionSnapshot: data.benefitDescriptionSnapshot.present
+          ? data.benefitDescriptionSnapshot.value
+          : this.benefitDescriptionSnapshot,
+      termsSnapshot: data.termsSnapshot.present
+          ? data.termsSnapshot.value
+          : this.termsSnapshot,
+      issuedCount: data.issuedCount.present
+          ? data.issuedCount.value
+          : this.issuedCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CouponBatchPromotion(')
+          ..write('batchPromotionId: $batchPromotionId, ')
+          ..write('batchId: $batchId, ')
+          ..write('position: $position, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('benefitIdSnapshot: $benefitIdSnapshot, ')
+          ..write('catalogEventId: $catalogEventId, ')
+          ..write('campaignNameSnapshot: $campaignNameSnapshot, ')
+          ..write('benefitNameSnapshot: $benefitNameSnapshot, ')
+          ..write('benefitDescriptionSnapshot: $benefitDescriptionSnapshot, ')
+          ..write('termsSnapshot: $termsSnapshot, ')
+          ..write('issuedCount: $issuedCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    batchPromotionId,
+    batchId,
+    position,
+    campaignId,
+    benefitIdSnapshot,
+    catalogEventId,
+    campaignNameSnapshot,
+    benefitNameSnapshot,
+    benefitDescriptionSnapshot,
+    termsSnapshot,
+    issuedCount,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CouponBatchPromotion &&
+          other.batchPromotionId == this.batchPromotionId &&
+          other.batchId == this.batchId &&
+          other.position == this.position &&
+          other.campaignId == this.campaignId &&
+          other.benefitIdSnapshot == this.benefitIdSnapshot &&
+          other.catalogEventId == this.catalogEventId &&
+          other.campaignNameSnapshot == this.campaignNameSnapshot &&
+          other.benefitNameSnapshot == this.benefitNameSnapshot &&
+          other.benefitDescriptionSnapshot == this.benefitDescriptionSnapshot &&
+          other.termsSnapshot == this.termsSnapshot &&
+          other.issuedCount == this.issuedCount);
+}
+
+class CouponBatchPromotionsCompanion
+    extends UpdateCompanion<CouponBatchPromotion> {
+  final Value<String> batchPromotionId;
+  final Value<String> batchId;
+  final Value<int> position;
+  final Value<String> campaignId;
+  final Value<String> benefitIdSnapshot;
+  final Value<String> catalogEventId;
+  final Value<String> campaignNameSnapshot;
+  final Value<String> benefitNameSnapshot;
+  final Value<String> benefitDescriptionSnapshot;
+  final Value<String> termsSnapshot;
+  final Value<int> issuedCount;
+  final Value<int> rowid;
+  const CouponBatchPromotionsCompanion({
+    this.batchPromotionId = const Value.absent(),
+    this.batchId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.campaignId = const Value.absent(),
+    this.benefitIdSnapshot = const Value.absent(),
+    this.catalogEventId = const Value.absent(),
+    this.campaignNameSnapshot = const Value.absent(),
+    this.benefitNameSnapshot = const Value.absent(),
+    this.benefitDescriptionSnapshot = const Value.absent(),
+    this.termsSnapshot = const Value.absent(),
+    this.issuedCount = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CouponBatchPromotionsCompanion.insert({
+    required String batchPromotionId,
+    required String batchId,
+    required int position,
+    required String campaignId,
+    required String benefitIdSnapshot,
+    required String catalogEventId,
+    required String campaignNameSnapshot,
+    required String benefitNameSnapshot,
+    required String benefitDescriptionSnapshot,
+    required String termsSnapshot,
+    required int issuedCount,
+    this.rowid = const Value.absent(),
+  }) : batchPromotionId = Value(batchPromotionId),
+       batchId = Value(batchId),
+       position = Value(position),
+       campaignId = Value(campaignId),
+       benefitIdSnapshot = Value(benefitIdSnapshot),
+       catalogEventId = Value(catalogEventId),
+       campaignNameSnapshot = Value(campaignNameSnapshot),
+       benefitNameSnapshot = Value(benefitNameSnapshot),
+       benefitDescriptionSnapshot = Value(benefitDescriptionSnapshot),
+       termsSnapshot = Value(termsSnapshot),
+       issuedCount = Value(issuedCount);
+  static Insertable<CouponBatchPromotion> custom({
+    Expression<String>? batchPromotionId,
+    Expression<String>? batchId,
+    Expression<int>? position,
+    Expression<String>? campaignId,
+    Expression<String>? benefitIdSnapshot,
+    Expression<String>? catalogEventId,
+    Expression<String>? campaignNameSnapshot,
+    Expression<String>? benefitNameSnapshot,
+    Expression<String>? benefitDescriptionSnapshot,
+    Expression<String>? termsSnapshot,
+    Expression<int>? issuedCount,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (batchPromotionId != null) 'batch_promotion_id': batchPromotionId,
+      if (batchId != null) 'batch_id': batchId,
+      if (position != null) 'position': position,
+      if (campaignId != null) 'campaign_id': campaignId,
+      if (benefitIdSnapshot != null) 'benefit_id_snapshot': benefitIdSnapshot,
+      if (catalogEventId != null) 'catalog_event_id': catalogEventId,
+      if (campaignNameSnapshot != null)
+        'campaign_name_snapshot': campaignNameSnapshot,
+      if (benefitNameSnapshot != null)
+        'benefit_name_snapshot': benefitNameSnapshot,
+      if (benefitDescriptionSnapshot != null)
+        'benefit_description_snapshot': benefitDescriptionSnapshot,
+      if (termsSnapshot != null) 'terms_snapshot': termsSnapshot,
+      if (issuedCount != null) 'issued_count': issuedCount,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CouponBatchPromotionsCompanion copyWith({
+    Value<String>? batchPromotionId,
+    Value<String>? batchId,
+    Value<int>? position,
+    Value<String>? campaignId,
+    Value<String>? benefitIdSnapshot,
+    Value<String>? catalogEventId,
+    Value<String>? campaignNameSnapshot,
+    Value<String>? benefitNameSnapshot,
+    Value<String>? benefitDescriptionSnapshot,
+    Value<String>? termsSnapshot,
+    Value<int>? issuedCount,
+    Value<int>? rowid,
+  }) {
+    return CouponBatchPromotionsCompanion(
+      batchPromotionId: batchPromotionId ?? this.batchPromotionId,
+      batchId: batchId ?? this.batchId,
+      position: position ?? this.position,
+      campaignId: campaignId ?? this.campaignId,
+      benefitIdSnapshot: benefitIdSnapshot ?? this.benefitIdSnapshot,
+      catalogEventId: catalogEventId ?? this.catalogEventId,
+      campaignNameSnapshot: campaignNameSnapshot ?? this.campaignNameSnapshot,
+      benefitNameSnapshot: benefitNameSnapshot ?? this.benefitNameSnapshot,
+      benefitDescriptionSnapshot:
+          benefitDescriptionSnapshot ?? this.benefitDescriptionSnapshot,
+      termsSnapshot: termsSnapshot ?? this.termsSnapshot,
+      issuedCount: issuedCount ?? this.issuedCount,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (batchPromotionId.present) {
+      map['batch_promotion_id'] = Variable<String>(batchPromotionId.value);
+    }
+    if (batchId.present) {
+      map['batch_id'] = Variable<String>(batchId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (campaignId.present) {
+      map['campaign_id'] = Variable<String>(campaignId.value);
+    }
+    if (benefitIdSnapshot.present) {
+      map['benefit_id_snapshot'] = Variable<String>(benefitIdSnapshot.value);
+    }
+    if (catalogEventId.present) {
+      map['catalog_event_id'] = Variable<String>(catalogEventId.value);
+    }
+    if (campaignNameSnapshot.present) {
+      map['campaign_name_snapshot'] = Variable<String>(
+        campaignNameSnapshot.value,
+      );
+    }
+    if (benefitNameSnapshot.present) {
+      map['benefit_name_snapshot'] = Variable<String>(
+        benefitNameSnapshot.value,
+      );
+    }
+    if (benefitDescriptionSnapshot.present) {
+      map['benefit_description_snapshot'] = Variable<String>(
+        benefitDescriptionSnapshot.value,
+      );
+    }
+    if (termsSnapshot.present) {
+      map['terms_snapshot'] = Variable<String>(termsSnapshot.value);
+    }
+    if (issuedCount.present) {
+      map['issued_count'] = Variable<int>(issuedCount.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CouponBatchPromotionsCompanion(')
+          ..write('batchPromotionId: $batchPromotionId, ')
+          ..write('batchId: $batchId, ')
+          ..write('position: $position, ')
+          ..write('campaignId: $campaignId, ')
+          ..write('benefitIdSnapshot: $benefitIdSnapshot, ')
+          ..write('catalogEventId: $catalogEventId, ')
+          ..write('campaignNameSnapshot: $campaignNameSnapshot, ')
+          ..write('benefitNameSnapshot: $benefitNameSnapshot, ')
+          ..write('benefitDescriptionSnapshot: $benefitDescriptionSnapshot, ')
+          ..write('termsSnapshot: $termsSnapshot, ')
+          ..write('issuedCount: $issuedCount, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CouponsTable extends Coupons with TableInfo<$CouponsTable, Coupon> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CouponsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _couponIdMeta = const VerificationMeta(
+    'couponId',
+  );
+  @override
+  late final GeneratedColumn<String> couponId = GeneratedColumn<String>(
+    'coupon_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _batchPromotionIdMeta = const VerificationMeta(
+    'batchPromotionId',
+  );
+  @override
+  late final GeneratedColumn<String> batchPromotionId = GeneratedColumn<String>(
+    'batch_promotion_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES coupon_batch_promotions (batch_promotion_id)',
+    ),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(position).isBiggerOrEqualValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _folioMeta = const VerificationMeta('folio');
+  @override
+  late final GeneratedColumn<String> folio = GeneratedColumn<String>(
+    'folio',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _tokenMeta = const VerificationMeta('token');
+  @override
+  late final GeneratedColumn<String> token = GeneratedColumn<String>(
+    'token',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    check: () => status.equals('available'),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    couponId,
+    batchPromotionId,
+    position,
+    folio,
+    token,
+    status,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'coupons';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Coupon> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('coupon_id')) {
+      context.handle(
+        _couponIdMeta,
+        couponId.isAcceptableOrUnknown(data['coupon_id']!, _couponIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_couponIdMeta);
+    }
+    if (data.containsKey('batch_promotion_id')) {
+      context.handle(
+        _batchPromotionIdMeta,
+        batchPromotionId.isAcceptableOrUnknown(
+          data['batch_promotion_id']!,
+          _batchPromotionIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_batchPromotionIdMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_positionMeta);
+    }
+    if (data.containsKey('folio')) {
+      context.handle(
+        _folioMeta,
+        folio.isAcceptableOrUnknown(data['folio']!, _folioMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_folioMeta);
+    }
+    if (data.containsKey('token')) {
+      context.handle(
+        _tokenMeta,
+        token.isAcceptableOrUnknown(data['token']!, _tokenMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_tokenMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {couponId};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {batchPromotionId, position},
+  ];
+  @override
+  Coupon map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Coupon(
+      couponId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}coupon_id'],
+      )!,
+      batchPromotionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}batch_promotion_id'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      folio: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}folio'],
+      )!,
+      token: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}token'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  $CouponsTable createAlias(String alias) {
+    return $CouponsTable(attachedDatabase, alias);
+  }
+}
+
+class Coupon extends DataClass implements Insertable<Coupon> {
+  final String couponId;
+  final String batchPromotionId;
+  final int position;
+  final String folio;
+  final String token;
+  final String status;
+  const Coupon({
+    required this.couponId,
+    required this.batchPromotionId,
+    required this.position,
+    required this.folio,
+    required this.token,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['coupon_id'] = Variable<String>(couponId);
+    map['batch_promotion_id'] = Variable<String>(batchPromotionId);
+    map['position'] = Variable<int>(position);
+    map['folio'] = Variable<String>(folio);
+    map['token'] = Variable<String>(token);
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  CouponsCompanion toCompanion(bool nullToAbsent) {
+    return CouponsCompanion(
+      couponId: Value(couponId),
+      batchPromotionId: Value(batchPromotionId),
+      position: Value(position),
+      folio: Value(folio),
+      token: Value(token),
+      status: Value(status),
+    );
+  }
+
+  factory Coupon.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Coupon(
+      couponId: serializer.fromJson<String>(json['couponId']),
+      batchPromotionId: serializer.fromJson<String>(json['batchPromotionId']),
+      position: serializer.fromJson<int>(json['position']),
+      folio: serializer.fromJson<String>(json['folio']),
+      token: serializer.fromJson<String>(json['token']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'couponId': serializer.toJson<String>(couponId),
+      'batchPromotionId': serializer.toJson<String>(batchPromotionId),
+      'position': serializer.toJson<int>(position),
+      'folio': serializer.toJson<String>(folio),
+      'token': serializer.toJson<String>(token),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  Coupon copyWith({
+    String? couponId,
+    String? batchPromotionId,
+    int? position,
+    String? folio,
+    String? token,
+    String? status,
+  }) => Coupon(
+    couponId: couponId ?? this.couponId,
+    batchPromotionId: batchPromotionId ?? this.batchPromotionId,
+    position: position ?? this.position,
+    folio: folio ?? this.folio,
+    token: token ?? this.token,
+    status: status ?? this.status,
+  );
+  Coupon copyWithCompanion(CouponsCompanion data) {
+    return Coupon(
+      couponId: data.couponId.present ? data.couponId.value : this.couponId,
+      batchPromotionId: data.batchPromotionId.present
+          ? data.batchPromotionId.value
+          : this.batchPromotionId,
+      position: data.position.present ? data.position.value : this.position,
+      folio: data.folio.present ? data.folio.value : this.folio,
+      token: data.token.present ? data.token.value : this.token,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Coupon(')
+          ..write('couponId: $couponId, ')
+          ..write('batchPromotionId: $batchPromotionId, ')
+          ..write('position: $position, ')
+          ..write('folio: $folio, ')
+          ..write('token: $token, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(couponId, batchPromotionId, position, folio, token, status);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Coupon &&
+          other.couponId == this.couponId &&
+          other.batchPromotionId == this.batchPromotionId &&
+          other.position == this.position &&
+          other.folio == this.folio &&
+          other.token == this.token &&
+          other.status == this.status);
+}
+
+class CouponsCompanion extends UpdateCompanion<Coupon> {
+  final Value<String> couponId;
+  final Value<String> batchPromotionId;
+  final Value<int> position;
+  final Value<String> folio;
+  final Value<String> token;
+  final Value<String> status;
+  final Value<int> rowid;
+  const CouponsCompanion({
+    this.couponId = const Value.absent(),
+    this.batchPromotionId = const Value.absent(),
+    this.position = const Value.absent(),
+    this.folio = const Value.absent(),
+    this.token = const Value.absent(),
+    this.status = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CouponsCompanion.insert({
+    required String couponId,
+    required String batchPromotionId,
+    required int position,
+    required String folio,
+    required String token,
+    required String status,
+    this.rowid = const Value.absent(),
+  }) : couponId = Value(couponId),
+       batchPromotionId = Value(batchPromotionId),
+       position = Value(position),
+       folio = Value(folio),
+       token = Value(token),
+       status = Value(status);
+  static Insertable<Coupon> custom({
+    Expression<String>? couponId,
+    Expression<String>? batchPromotionId,
+    Expression<int>? position,
+    Expression<String>? folio,
+    Expression<String>? token,
+    Expression<String>? status,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (couponId != null) 'coupon_id': couponId,
+      if (batchPromotionId != null) 'batch_promotion_id': batchPromotionId,
+      if (position != null) 'position': position,
+      if (folio != null) 'folio': folio,
+      if (token != null) 'token': token,
+      if (status != null) 'status': status,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CouponsCompanion copyWith({
+    Value<String>? couponId,
+    Value<String>? batchPromotionId,
+    Value<int>? position,
+    Value<String>? folio,
+    Value<String>? token,
+    Value<String>? status,
+    Value<int>? rowid,
+  }) {
+    return CouponsCompanion(
+      couponId: couponId ?? this.couponId,
+      batchPromotionId: batchPromotionId ?? this.batchPromotionId,
+      position: position ?? this.position,
+      folio: folio ?? this.folio,
+      token: token ?? this.token,
+      status: status ?? this.status,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (couponId.present) {
+      map['coupon_id'] = Variable<String>(couponId.value);
+    }
+    if (batchPromotionId.present) {
+      map['batch_promotion_id'] = Variable<String>(batchPromotionId.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (folio.present) {
+      map['folio'] = Variable<String>(folio.value);
+    }
+    if (token.present) {
+      map['token'] = Variable<String>(token.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CouponsCompanion(')
+          ..write('couponId: $couponId, ')
+          ..write('batchPromotionId: $batchPromotionId, ')
+          ..write('position: $position, ')
+          ..write('folio: $folio, ')
+          ..write('token: $token, ')
+          ..write('status: $status, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $BusinessProfilesTable extends BusinessProfiles
+    with TableInfo<$BusinessProfilesTable, BusinessProfile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BusinessProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    check: () => id.equals('main'),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(
+      StringExpressionOperators(name).trim().length,
+    ).isBiggerThanValue(0),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _addressMeta = const VerificationMeta(
+    'address',
+  );
+  @override
+  late final GeneratedColumn<String> address = GeneratedColumn<String>(
+    'address',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _openingHoursMeta = const VerificationMeta(
+    'openingHours',
+  );
+  @override
+  late final GeneratedColumn<String> openingHours = GeneratedColumn<String>(
+    'opening_hours',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _phoneMeta = const VerificationMeta('phone');
+  @override
+  late final GeneratedColumn<String> phone = GeneratedColumn<String>(
+    'phone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdEventIdMeta = const VerificationMeta(
+    'createdEventId',
+  );
+  @override
+  late final GeneratedColumn<String> createdEventId = GeneratedColumn<String>(
+    'created_event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (event_id)',
+    ),
+  );
+  static const VerificationMeta _lastEventIdMeta = const VerificationMeta(
+    'lastEventId',
+  );
+  @override
+  late final GeneratedColumn<String> lastEventId = GeneratedColumn<String>(
+    'last_event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (event_id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    description,
+    address,
+    openingHours,
+    phone,
+    version,
+    createdAt,
+    updatedAt,
+    createdEventId,
+    lastEventId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'business_profile';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BusinessProfile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('address')) {
+      context.handle(
+        _addressMeta,
+        address.isAcceptableOrUnknown(data['address']!, _addressMeta),
+      );
+    }
+    if (data.containsKey('opening_hours')) {
+      context.handle(
+        _openingHoursMeta,
+        openingHours.isAcceptableOrUnknown(
+          data['opening_hours']!,
+          _openingHoursMeta,
+        ),
+      );
+    }
+    if (data.containsKey('phone')) {
+      context.handle(
+        _phoneMeta,
+        phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('created_event_id')) {
+      context.handle(
+        _createdEventIdMeta,
+        createdEventId.isAcceptableOrUnknown(
+          data['created_event_id']!,
+          _createdEventIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdEventIdMeta);
+    }
+    if (data.containsKey('last_event_id')) {
+      context.handle(
+        _lastEventIdMeta,
+        lastEventId.isAcceptableOrUnknown(
+          data['last_event_id']!,
+          _lastEventIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastEventIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BusinessProfile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BusinessProfile(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      address: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}address'],
+      ),
+      openingHours: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opening_hours'],
+      ),
+      phone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}phone'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      createdEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_event_id'],
+      )!,
+      lastEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_event_id'],
+      )!,
+    );
+  }
+
+  @override
+  $BusinessProfilesTable createAlias(String alias) {
+    return $BusinessProfilesTable(attachedDatabase, alias);
+  }
+}
+
+class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
+  final String id;
+  final String name;
+  final String? description;
+  final String? address;
+  final String? openingHours;
+  final String? phone;
+  final int version;
+  final int createdAt;
+  final int updatedAt;
+  final String createdEventId;
+  final String lastEventId;
+  const BusinessProfile({
+    required this.id,
+    required this.name,
+    this.description,
+    this.address,
+    this.openingHours,
+    this.phone,
+    required this.version,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.createdEventId,
+    required this.lastEventId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || address != null) {
+      map['address'] = Variable<String>(address);
+    }
+    if (!nullToAbsent || openingHours != null) {
+      map['opening_hours'] = Variable<String>(openingHours);
+    }
+    if (!nullToAbsent || phone != null) {
+      map['phone'] = Variable<String>(phone);
+    }
+    map['version'] = Variable<int>(version);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['created_event_id'] = Variable<String>(createdEventId);
+    map['last_event_id'] = Variable<String>(lastEventId);
+    return map;
+  }
+
+  BusinessProfilesCompanion toCompanion(bool nullToAbsent) {
+    return BusinessProfilesCompanion(
+      id: Value(id),
+      name: Value(name),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
+      address: address == null && nullToAbsent
+          ? const Value.absent()
+          : Value(address),
+      openingHours: openingHours == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openingHours),
+      phone: phone == null && nullToAbsent
+          ? const Value.absent()
+          : Value(phone),
+      version: Value(version),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      createdEventId: Value(createdEventId),
+      lastEventId: Value(lastEventId),
+    );
+  }
+
+  factory BusinessProfile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BusinessProfile(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String?>(json['description']),
+      address: serializer.fromJson<String?>(json['address']),
+      openingHours: serializer.fromJson<String?>(json['openingHours']),
+      phone: serializer.fromJson<String?>(json['phone']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      createdEventId: serializer.fromJson<String>(json['createdEventId']),
+      lastEventId: serializer.fromJson<String>(json['lastEventId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String?>(description),
+      'address': serializer.toJson<String?>(address),
+      'openingHours': serializer.toJson<String?>(openingHours),
+      'phone': serializer.toJson<String?>(phone),
+      'version': serializer.toJson<int>(version),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'createdEventId': serializer.toJson<String>(createdEventId),
+      'lastEventId': serializer.toJson<String>(lastEventId),
+    };
+  }
+
+  BusinessProfile copyWith({
+    String? id,
+    String? name,
+    Value<String?> description = const Value.absent(),
+    Value<String?> address = const Value.absent(),
+    Value<String?> openingHours = const Value.absent(),
+    Value<String?> phone = const Value.absent(),
+    int? version,
+    int? createdAt,
+    int? updatedAt,
+    String? createdEventId,
+    String? lastEventId,
+  }) => BusinessProfile(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    description: description.present ? description.value : this.description,
+    address: address.present ? address.value : this.address,
+    openingHours: openingHours.present ? openingHours.value : this.openingHours,
+    phone: phone.present ? phone.value : this.phone,
+    version: version ?? this.version,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    createdEventId: createdEventId ?? this.createdEventId,
+    lastEventId: lastEventId ?? this.lastEventId,
+  );
+  BusinessProfile copyWithCompanion(BusinessProfilesCompanion data) {
+    return BusinessProfile(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      address: data.address.present ? data.address.value : this.address,
+      openingHours: data.openingHours.present
+          ? data.openingHours.value
+          : this.openingHours,
+      phone: data.phone.present ? data.phone.value : this.phone,
+      version: data.version.present ? data.version.value : this.version,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      createdEventId: data.createdEventId.present
+          ? data.createdEventId.value
+          : this.createdEventId,
+      lastEventId: data.lastEventId.present
+          ? data.lastEventId.value
+          : this.lastEventId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BusinessProfile(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('address: $address, ')
+          ..write('openingHours: $openingHours, ')
+          ..write('phone: $phone, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('createdEventId: $createdEventId, ')
+          ..write('lastEventId: $lastEventId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    description,
+    address,
+    openingHours,
+    phone,
+    version,
+    createdAt,
+    updatedAt,
+    createdEventId,
+    lastEventId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BusinessProfile &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.address == this.address &&
+          other.openingHours == this.openingHours &&
+          other.phone == this.phone &&
+          other.version == this.version &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.createdEventId == this.createdEventId &&
+          other.lastEventId == this.lastEventId);
+}
+
+class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> description;
+  final Value<String?> address;
+  final Value<String?> openingHours;
+  final Value<String?> phone;
+  final Value<int> version;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> createdEventId;
+  final Value<String> lastEventId;
+  final Value<int> rowid;
+  const BusinessProfilesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.address = const Value.absent(),
+    this.openingHours = const Value.absent(),
+    this.phone = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.createdEventId = const Value.absent(),
+    this.lastEventId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BusinessProfilesCompanion.insert({
+    required String id,
+    required String name,
+    this.description = const Value.absent(),
+    this.address = const Value.absent(),
+    this.openingHours = const Value.absent(),
+    this.phone = const Value.absent(),
+    required int version,
+    required int createdAt,
+    required int updatedAt,
+    required String createdEventId,
+    required String lastEventId,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       version = Value(version),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       createdEventId = Value(createdEventId),
+       lastEventId = Value(lastEventId);
+  static Insertable<BusinessProfile> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<String>? address,
+    Expression<String>? openingHours,
+    Expression<String>? phone,
+    Expression<int>? version,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? createdEventId,
+    Expression<String>? lastEventId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (address != null) 'address': address,
+      if (openingHours != null) 'opening_hours': openingHours,
+      if (phone != null) 'phone': phone,
+      if (version != null) 'version': version,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (createdEventId != null) 'created_event_id': createdEventId,
+      if (lastEventId != null) 'last_event_id': lastEventId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BusinessProfilesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? description,
+    Value<String?>? address,
+    Value<String?>? openingHours,
+    Value<String?>? phone,
+    Value<int>? version,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? createdEventId,
+    Value<String>? lastEventId,
+    Value<int>? rowid,
+  }) {
+    return BusinessProfilesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      address: address ?? this.address,
+      openingHours: openingHours ?? this.openingHours,
+      phone: phone ?? this.phone,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      createdEventId: createdEventId ?? this.createdEventId,
+      lastEventId: lastEventId ?? this.lastEventId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (address.present) {
+      map['address'] = Variable<String>(address.value);
+    }
+    if (openingHours.present) {
+      map['opening_hours'] = Variable<String>(openingHours.value);
+    }
+    if (phone.present) {
+      map['phone'] = Variable<String>(phone.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (createdEventId.present) {
+      map['created_event_id'] = Variable<String>(createdEventId.value);
+    }
+    if (lastEventId.present) {
+      map['last_event_id'] = Variable<String>(lastEventId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BusinessProfilesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('address: $address, ')
+          ..write('openingHours: $openingHours, ')
+          ..write('phone: $phone, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('createdEventId: $createdEventId, ')
+          ..write('lastEventId: $lastEventId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3094,6 +6016,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DistributorsTable distributors = $DistributorsTable(this);
   late final $BenefitsTable benefits = $BenefitsTable(this);
   late final $CampaignsTable campaigns = $CampaignsTable(this);
+  late final $CouponBatchesTable couponBatches = $CouponBatchesTable(this);
+  late final $CouponBatchPromotionsTable couponBatchPromotions =
+      $CouponBatchPromotionsTable(this);
+  late final $CouponsTable coupons = $CouponsTable(this);
+  late final $BusinessProfilesTable businessProfiles = $BusinessProfilesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3104,6 +6033,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     distributors,
     benefits,
     campaigns,
+    couponBatches,
+    couponBatchPromotions,
+    coupons,
+    businessProfiles,
   ];
 }
 
@@ -3582,6 +6515,124 @@ final class $$EventsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$CouponBatchesTable, List<CouponBatche>>
+  _issuedCouponBatchesTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.couponBatches,
+    aliasName: 'events__event_id__coupon_batches__issuance_id',
+  );
+
+  $$CouponBatchesTableProcessedTableManager get issuedCouponBatches {
+    final manager = $$CouponBatchesTableTableManager($_db, $_db.couponBatches)
+        .filter(
+          (f) =>
+              f.issuanceId.eventId.sqlEquals($_itemColumn<String>('event_id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _issuedCouponBatchesTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CouponBatchesTable, List<CouponBatche>>
+  _couponBatchesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.couponBatches,
+    aliasName: 'events__event_id__coupon_batches__catalog_event_id',
+  );
+
+  $$CouponBatchesTableProcessedTableManager get couponBatchesRefs {
+    final manager = $$CouponBatchesTableTableManager($_db, $_db.couponBatches)
+        .filter(
+          (f) => f.catalogEventId.eventId.sqlEquals(
+            $_itemColumn<String>('event_id')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(_couponBatchesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $CouponBatchPromotionsTable,
+    List<CouponBatchPromotion>
+  >
+  _couponBatchPromotionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.couponBatchPromotions,
+        aliasName:
+            'events__event_id__coupon_batch_promotions__catalog_event_id',
+      );
+
+  $$CouponBatchPromotionsTableProcessedTableManager
+  get couponBatchPromotionsRefs {
+    final manager =
+        $$CouponBatchPromotionsTableTableManager(
+          $_db,
+          $_db.couponBatchPromotions,
+        ).filter(
+          (f) => f.catalogEventId.eventId.sqlEquals(
+            $_itemColumn<String>('event_id')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _couponBatchPromotionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BusinessProfilesTable, List<BusinessProfile>>
+  _createdBusinessProfilesTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.businessProfiles,
+        aliasName: 'events__event_id__business_profile__created_event_id',
+      );
+
+  $$BusinessProfilesTableProcessedTableManager get createdBusinessProfiles {
+    final manager =
+        $$BusinessProfilesTableTableManager($_db, $_db.businessProfiles).filter(
+          (f) => f.createdEventId.eventId.sqlEquals(
+            $_itemColumn<String>('event_id')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _createdBusinessProfilesTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BusinessProfilesTable, List<BusinessProfile>>
+  _lastChangedBusinessProfilesTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.businessProfiles,
+        aliasName: 'events__event_id__business_profile__last_event_id',
+      );
+
+  $$BusinessProfilesTableProcessedTableManager get lastChangedBusinessProfiles {
+    final manager =
+        $$BusinessProfilesTableTableManager($_db, $_db.businessProfiles).filter(
+          (f) => f.lastEventId.eventId.sqlEquals(
+            $_itemColumn<String>('event_id')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _lastChangedBusinessProfilesTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$EventsTableFilterComposer
@@ -3817,6 +6868,132 @@ class $$EventsTableFilterComposer
           }) => $$CampaignsTableFilterComposer(
             $db: $db,
             $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> issuedCouponBatches(
+    Expression<bool> Function($$CouponBatchesTableFilterComposer f) f,
+  ) {
+    final $$CouponBatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.issuanceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> couponBatchesRefs(
+    Expression<bool> Function($$CouponBatchesTableFilterComposer f) f,
+  ) {
+    final $$CouponBatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.catalogEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> couponBatchPromotionsRefs(
+    Expression<bool> Function($$CouponBatchPromotionsTableFilterComposer f) f,
+  ) {
+    final $$CouponBatchPromotionsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.eventId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.catalogEventId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableFilterComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> createdBusinessProfiles(
+    Expression<bool> Function($$BusinessProfilesTableFilterComposer f) f,
+  ) {
+    final $$BusinessProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.businessProfiles,
+      getReferencedColumn: (t) => t.createdEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BusinessProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.businessProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> lastChangedBusinessProfiles(
+    Expression<bool> Function($$BusinessProfilesTableFilterComposer f) f,
+  ) {
+    final $$BusinessProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.businessProfiles,
+      getReferencedColumn: (t) => t.lastEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BusinessProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.businessProfiles,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -4158,6 +7335,132 @@ class $$EventsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> issuedCouponBatches<T extends Object>(
+    Expression<T> Function($$CouponBatchesTableAnnotationComposer a) f,
+  ) {
+    final $$CouponBatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.issuanceId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> couponBatchesRefs<T extends Object>(
+    Expression<T> Function($$CouponBatchesTableAnnotationComposer a) f,
+  ) {
+    final $$CouponBatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.catalogEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> couponBatchPromotionsRefs<T extends Object>(
+    Expression<T> Function($$CouponBatchPromotionsTableAnnotationComposer a) f,
+  ) {
+    final $$CouponBatchPromotionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.eventId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.catalogEventId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> createdBusinessProfiles<T extends Object>(
+    Expression<T> Function($$BusinessProfilesTableAnnotationComposer a) f,
+  ) {
+    final $$BusinessProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.businessProfiles,
+      getReferencedColumn: (t) => t.createdEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BusinessProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.businessProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> lastChangedBusinessProfiles<T extends Object>(
+    Expression<T> Function($$BusinessProfilesTableAnnotationComposer a) f,
+  ) {
+    final $$BusinessProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.businessProfiles,
+      getReferencedColumn: (t) => t.lastEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BusinessProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.businessProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$EventsTableTableManager
@@ -4181,6 +7484,11 @@ class $$EventsTableTableManager
             bool lastChangedBenefits,
             bool createdCampaigns,
             bool lastChangedCampaigns,
+            bool issuedCouponBatches,
+            bool couponBatchesRefs,
+            bool couponBatchPromotionsRefs,
+            bool createdBusinessProfiles,
+            bool lastChangedBusinessProfiles,
           })
         > {
   $$EventsTableTableManager(_$AppDatabase db, $EventsTable table)
@@ -4273,6 +7581,11 @@ class $$EventsTableTableManager
                 lastChangedBenefits = false,
                 createdCampaigns = false,
                 lastChangedCampaigns = false,
+                issuedCouponBatches = false,
+                couponBatchesRefs = false,
+                couponBatchPromotionsRefs = false,
+                createdBusinessProfiles = false,
+                lastChangedBusinessProfiles = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -4283,6 +7596,11 @@ class $$EventsTableTableManager
                     if (lastChangedBenefits) db.benefits,
                     if (createdCampaigns) db.campaigns,
                     if (lastChangedCampaigns) db.campaigns,
+                    if (issuedCouponBatches) db.couponBatches,
+                    if (couponBatchesRefs) db.couponBatches,
+                    if (couponBatchPromotionsRefs) db.couponBatchPromotions,
+                    if (createdBusinessProfiles) db.businessProfiles,
+                    if (lastChangedBusinessProfiles) db.businessProfiles,
                   ],
                   addJoins:
                       <
@@ -4436,6 +7754,111 @@ class $$EventsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (issuedCouponBatches)
+                        await $_getPrefetchedData<
+                          Event,
+                          $EventsTable,
+                          CouponBatche
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._issuedCouponBatchesTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).issuedCouponBatches,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.issuanceId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (couponBatchesRefs)
+                        await $_getPrefetchedData<
+                          Event,
+                          $EventsTable,
+                          CouponBatche
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._couponBatchesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).couponBatchesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.catalogEventId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (couponBatchPromotionsRefs)
+                        await $_getPrefetchedData<
+                          Event,
+                          $EventsTable,
+                          CouponBatchPromotion
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._couponBatchPromotionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).couponBatchPromotionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.catalogEventId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (createdBusinessProfiles)
+                        await $_getPrefetchedData<
+                          Event,
+                          $EventsTable,
+                          BusinessProfile
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._createdBusinessProfilesTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).createdBusinessProfiles,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.createdEventId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (lastChangedBusinessProfiles)
+                        await $_getPrefetchedData<
+                          Event,
+                          $EventsTable,
+                          BusinessProfile
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._lastChangedBusinessProfilesTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).lastChangedBusinessProfiles,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.lastEventId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -4464,6 +7887,11 @@ typedef $$EventsTableProcessedTableManager =
         bool lastChangedBenefits,
         bool createdCampaigns,
         bool lastChangedCampaigns,
+        bool issuedCouponBatches,
+        bool couponBatchesRefs,
+        bool couponBatchPromotionsRefs,
+        bool createdBusinessProfiles,
+        bool lastChangedBusinessProfiles,
       })
     >;
 typedef $$DistributorsTableCreateCompanionBuilder =
@@ -4534,6 +7962,24 @@ final class $$DistributorsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$CouponBatchesTable, List<CouponBatche>>
+  _couponBatchesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.couponBatches,
+    aliasName: 'distributors__id__coupon_batches__distributor_id',
+  );
+
+  $$CouponBatchesTableProcessedTableManager get couponBatchesRefs {
+    final manager = $$CouponBatchesTableTableManager(
+      $_db,
+      $_db.couponBatches,
+    ).filter((f) => f.distributorId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_couponBatchesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -4641,6 +8087,31 @@ class $$DistributorsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> couponBatchesRefs(
+    Expression<bool> Function($$CouponBatchesTableFilterComposer f) f,
+  ) {
+    final $$CouponBatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.distributorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -4836,6 +8307,31 @@ class $$DistributorsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> couponBatchesRefs<T extends Object>(
+    Expression<T> Function($$CouponBatchesTableAnnotationComposer a) f,
+  ) {
+    final $$CouponBatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.distributorId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DistributorsTableTableManager
@@ -4851,7 +8347,11 @@ class $$DistributorsTableTableManager
           $$DistributorsTableUpdateCompanionBuilder,
           (Distributor, $$DistributorsTableReferences),
           Distributor,
-          PrefetchHooks Function({bool createdEventId, bool lastEventId})
+          PrefetchHooks Function({
+            bool createdEventId,
+            bool lastEventId,
+            bool couponBatchesRefs,
+          })
         > {
   $$DistributorsTableTableManager(_$AppDatabase db, $DistributorsTable table)
     : super(
@@ -4933,10 +8433,16 @@ class $$DistributorsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({createdEventId = false, lastEventId = false}) {
+              ({
+                createdEventId = false,
+                lastEventId = false,
+                couponBatchesRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [],
+                  explicitlyWatchedTables: [
+                    if (couponBatchesRefs) db.couponBatches,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -4987,7 +8493,29 @@ class $$DistributorsTableTableManager
                         return state;
                       },
                   getPrefetchedDataCallback: (items) async {
-                    return [];
+                    return [
+                      if (couponBatchesRefs)
+                        await $_getPrefetchedData<
+                          Distributor,
+                          $DistributorsTable,
+                          CouponBatche
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DistributorsTableReferences
+                              ._couponBatchesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DistributorsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).couponBatchesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.distributorId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
                 );
               },
@@ -5007,7 +8535,11 @@ typedef $$DistributorsTableProcessedTableManager =
       $$DistributorsTableUpdateCompanionBuilder,
       (Distributor, $$DistributorsTableReferences),
       Distributor,
-      PrefetchHooks Function({bool createdEventId, bool lastEventId})
+      PrefetchHooks Function({
+        bool createdEventId,
+        bool lastEventId,
+        bool couponBatchesRefs,
+      })
     >;
 typedef $$BenefitsTableCreateCompanionBuilder =
     BenefitsCompanion Function({
@@ -5087,6 +8619,38 @@ final class $$BenefitsTableReferences
     );
 
     final cache = $_typedResult.readTableOrNull(_campaignsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $CouponBatchPromotionsTable,
+    List<CouponBatchPromotion>
+  >
+  _couponBatchPromotionsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.couponBatchPromotions,
+    aliasName:
+        'benefits__benefit_id__coupon_batch_promotions__benefit_id_snapshot',
+  );
+
+  $$CouponBatchPromotionsTableProcessedTableManager
+  get couponBatchPromotionsRefs {
+    final manager =
+        $$CouponBatchPromotionsTableTableManager(
+          $_db,
+          $_db.couponBatchPromotions,
+        ).filter(
+          (f) => f.benefitIdSnapshot.benefitId.sqlEquals(
+            $_itemColumn<String>('benefit_id')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _couponBatchPromotionsRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -5205,6 +8769,32 @@ class $$BenefitsTableFilterComposer
                 $removeJoinBuilderFromRootComposer,
           ),
     );
+    return f(composer);
+  }
+
+  Expression<bool> couponBatchPromotionsRefs(
+    Expression<bool> Function($$CouponBatchPromotionsTableFilterComposer f) f,
+  ) {
+    final $$CouponBatchPromotionsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.benefitId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.benefitIdSnapshot,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableFilterComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
     return f(composer);
   }
 }
@@ -5402,6 +8992,32 @@ class $$BenefitsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> couponBatchPromotionsRefs<T extends Object>(
+    Expression<T> Function($$CouponBatchPromotionsTableAnnotationComposer a) f,
+  ) {
+    final $$CouponBatchPromotionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.benefitId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.benefitIdSnapshot,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$BenefitsTableTableManager
@@ -5421,6 +9037,7 @@ class $$BenefitsTableTableManager
             bool createdEventId,
             bool lastEventId,
             bool campaignsRefs,
+            bool couponBatchPromotionsRefs,
           })
         > {
   $$BenefitsTableTableManager(_$AppDatabase db, $BenefitsTable table)
@@ -5495,10 +9112,14 @@ class $$BenefitsTableTableManager
                 createdEventId = false,
                 lastEventId = false,
                 campaignsRefs = false,
+                couponBatchPromotionsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [if (campaignsRefs) db.campaigns],
+                  explicitlyWatchedTables: [
+                    if (campaignsRefs) db.campaigns,
+                    if (couponBatchPromotionsRefs) db.couponBatchPromotions,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -5567,6 +9188,27 @@ class $$BenefitsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (couponBatchPromotionsRefs)
+                        await $_getPrefetchedData<
+                          Benefit,
+                          $BenefitsTable,
+                          CouponBatchPromotion
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BenefitsTableReferences
+                              ._couponBatchPromotionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BenefitsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).couponBatchPromotionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.benefitIdSnapshot == item.benefitId,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -5591,6 +9233,7 @@ typedef $$BenefitsTableProcessedTableManager =
         bool createdEventId,
         bool lastEventId,
         bool campaignsRefs,
+        bool couponBatchPromotionsRefs,
       })
     >;
 typedef $$CampaignsTableCreateCompanionBuilder =
@@ -5674,6 +9317,37 @@ final class $$CampaignsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $CouponBatchPromotionsTable,
+    List<CouponBatchPromotion>
+  >
+  _couponBatchPromotionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.couponBatchPromotions,
+        aliasName:
+            'campaigns__campaign_id__coupon_batch_promotions__campaign_id',
+      );
+
+  $$CouponBatchPromotionsTableProcessedTableManager
+  get couponBatchPromotionsRefs {
+    final manager =
+        $$CouponBatchPromotionsTableTableManager(
+          $_db,
+          $_db.couponBatchPromotions,
+        ).filter(
+          (f) => f.campaignId.campaignId.sqlEquals(
+            $_itemColumn<String>('campaign_id')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _couponBatchPromotionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 }
@@ -5789,6 +9463,32 @@ class $$CampaignsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> couponBatchPromotionsRefs(
+    Expression<bool> Function($$CouponBatchPromotionsTableFilterComposer f) f,
+  ) {
+    final $$CouponBatchPromotionsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.campaignId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.campaignId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableFilterComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
   }
 }
 
@@ -6006,6 +9706,32 @@ class $$CampaignsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> couponBatchPromotionsRefs<T extends Object>(
+    Expression<T> Function($$CouponBatchPromotionsTableAnnotationComposer a) f,
+  ) {
+    final $$CouponBatchPromotionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.campaignId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.campaignId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$CampaignsTableTableManager
@@ -6025,6 +9751,7 @@ class $$CampaignsTableTableManager
             bool benefitId,
             bool createdEventId,
             bool lastEventId,
+            bool couponBatchPromotionsRefs,
           })
         > {
   $$CampaignsTableTableManager(_$AppDatabase db, $CampaignsTable table)
@@ -6103,10 +9830,13 @@ class $$CampaignsTableTableManager
                 benefitId = false,
                 createdEventId = false,
                 lastEventId = false,
+                couponBatchPromotionsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
-                  explicitlyWatchedTables: [],
+                  explicitlyWatchedTables: [
+                    if (couponBatchPromotionsRefs) db.couponBatchPromotions,
+                  ],
                   addJoins:
                       <
                         T extends TableManagerState<
@@ -6166,7 +9896,29 @@ class $$CampaignsTableTableManager
                         return state;
                       },
                   getPrefetchedDataCallback: (items) async {
-                    return [];
+                    return [
+                      if (couponBatchPromotionsRefs)
+                        await $_getPrefetchedData<
+                          Campaign,
+                          $CampaignsTable,
+                          CouponBatchPromotion
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CampaignsTableReferences
+                              ._couponBatchPromotionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CampaignsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).couponBatchPromotionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.campaignId == item.campaignId,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
                 );
               },
@@ -6190,7 +9942,2612 @@ typedef $$CampaignsTableProcessedTableManager =
         bool benefitId,
         bool createdEventId,
         bool lastEventId,
+        bool couponBatchPromotionsRefs,
       })
+    >;
+typedef $$CouponBatchesTableCreateCompanionBuilder =
+    CouponBatchesCompanion Function({
+      required String batchId,
+      required String issuanceId,
+      required int position,
+      required String name,
+      required String distributorId,
+      required String distributorNameSnapshot,
+      required String catalogEventId,
+      required int issuedCount,
+      required int issuedAt,
+      required int validFrom,
+      required int expiresAt,
+      required String startDate,
+      required String endDate,
+      required String timezoneSnapshot,
+      required String validityLabelSnapshot,
+      required String paper,
+      required String templateVersion,
+      required String status,
+      Value<int> rowid,
+    });
+typedef $$CouponBatchesTableUpdateCompanionBuilder =
+    CouponBatchesCompanion Function({
+      Value<String> batchId,
+      Value<String> issuanceId,
+      Value<int> position,
+      Value<String> name,
+      Value<String> distributorId,
+      Value<String> distributorNameSnapshot,
+      Value<String> catalogEventId,
+      Value<int> issuedCount,
+      Value<int> issuedAt,
+      Value<int> validFrom,
+      Value<int> expiresAt,
+      Value<String> startDate,
+      Value<String> endDate,
+      Value<String> timezoneSnapshot,
+      Value<String> validityLabelSnapshot,
+      Value<String> paper,
+      Value<String> templateVersion,
+      Value<String> status,
+      Value<int> rowid,
+    });
+
+final class $$CouponBatchesTableReferences
+    extends BaseReferences<_$AppDatabase, $CouponBatchesTable, CouponBatche> {
+  $$CouponBatchesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $EventsTable _issuanceIdTable(_$AppDatabase db) =>
+      db.events.createAlias('coupon_batches__issuance_id__events__event_id');
+
+  $$EventsTableProcessedTableManager get issuanceId {
+    final $_column = $_itemColumn<String>('issuance_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_issuanceIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DistributorsTable _distributorIdTable(_$AppDatabase db) => db
+      .distributors
+      .createAlias('coupon_batches__distributor_id__distributors__id');
+
+  $$DistributorsTableProcessedTableManager get distributorId {
+    final $_column = $_itemColumn<String>('distributor_id')!;
+
+    final manager = $$DistributorsTableTableManager(
+      $_db,
+      $_db.distributors,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_distributorIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EventsTable _catalogEventIdTable(_$AppDatabase db) => db.events
+      .createAlias('coupon_batches__catalog_event_id__events__event_id');
+
+  $$EventsTableProcessedTableManager get catalogEventId {
+    final $_column = $_itemColumn<String>('catalog_event_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_catalogEventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $CouponBatchPromotionsTable,
+    List<CouponBatchPromotion>
+  >
+  _couponBatchPromotionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.couponBatchPromotions,
+        aliasName:
+            'coupon_batches__batch_id__coupon_batch_promotions__batch_id',
+      );
+
+  $$CouponBatchPromotionsTableProcessedTableManager
+  get couponBatchPromotionsRefs {
+    final manager =
+        $$CouponBatchPromotionsTableTableManager(
+          $_db,
+          $_db.couponBatchPromotions,
+        ).filter(
+          (f) => f.batchId.batchId.sqlEquals($_itemColumn<String>('batch_id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _couponBatchPromotionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CouponBatchesTableFilterComposer
+    extends Composer<_$AppDatabase, $CouponBatchesTable> {
+  $$CouponBatchesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get distributorNameSnapshot => $composableBuilder(
+    column: $table.distributorNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get issuedCount => $composableBuilder(
+    column: $table.issuedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get issuedAt => $composableBuilder(
+    column: $table.issuedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timezoneSnapshot => $composableBuilder(
+    column: $table.timezoneSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get validityLabelSnapshot => $composableBuilder(
+    column: $table.validityLabelSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get paper => $composableBuilder(
+    column: $table.paper,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get templateVersion => $composableBuilder(
+    column: $table.templateVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$EventsTableFilterComposer get issuanceId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.issuanceId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DistributorsTableFilterComposer get distributorId {
+    final $$DistributorsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.distributorId,
+      referencedTable: $db.distributors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DistributorsTableFilterComposer(
+            $db: $db,
+            $table: $db.distributors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableFilterComposer get catalogEventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.catalogEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> couponBatchPromotionsRefs(
+    Expression<bool> Function($$CouponBatchPromotionsTableFilterComposer f) f,
+  ) {
+    final $$CouponBatchPromotionsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.batchId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.batchId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableFilterComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$CouponBatchesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CouponBatchesTable> {
+  $$CouponBatchesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get batchId => $composableBuilder(
+    column: $table.batchId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get distributorNameSnapshot => $composableBuilder(
+    column: $table.distributorNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get issuedCount => $composableBuilder(
+    column: $table.issuedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get issuedAt => $composableBuilder(
+    column: $table.issuedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expiresAt => $composableBuilder(
+    column: $table.expiresAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startDate => $composableBuilder(
+    column: $table.startDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endDate => $composableBuilder(
+    column: $table.endDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timezoneSnapshot => $composableBuilder(
+    column: $table.timezoneSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get validityLabelSnapshot => $composableBuilder(
+    column: $table.validityLabelSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get paper => $composableBuilder(
+    column: $table.paper,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get templateVersion => $composableBuilder(
+    column: $table.templateVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$EventsTableOrderingComposer get issuanceId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.issuanceId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DistributorsTableOrderingComposer get distributorId {
+    final $$DistributorsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.distributorId,
+      referencedTable: $db.distributors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DistributorsTableOrderingComposer(
+            $db: $db,
+            $table: $db.distributors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableOrderingComposer get catalogEventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.catalogEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CouponBatchesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CouponBatchesTable> {
+  $$CouponBatchesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get batchId =>
+      $composableBuilder(column: $table.batchId, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get distributorNameSnapshot => $composableBuilder(
+    column: $table.distributorNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get issuedCount => $composableBuilder(
+    column: $table.issuedCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get issuedAt =>
+      $composableBuilder(column: $table.issuedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get validFrom =>
+      $composableBuilder(column: $table.validFrom, builder: (column) => column);
+
+  GeneratedColumn<int> get expiresAt =>
+      $composableBuilder(column: $table.expiresAt, builder: (column) => column);
+
+  GeneratedColumn<String> get startDate =>
+      $composableBuilder(column: $table.startDate, builder: (column) => column);
+
+  GeneratedColumn<String> get endDate =>
+      $composableBuilder(column: $table.endDate, builder: (column) => column);
+
+  GeneratedColumn<String> get timezoneSnapshot => $composableBuilder(
+    column: $table.timezoneSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get validityLabelSnapshot => $composableBuilder(
+    column: $table.validityLabelSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get paper =>
+      $composableBuilder(column: $table.paper, builder: (column) => column);
+
+  GeneratedColumn<String> get templateVersion => $composableBuilder(
+    column: $table.templateVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  $$EventsTableAnnotationComposer get issuanceId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.issuanceId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DistributorsTableAnnotationComposer get distributorId {
+    final $$DistributorsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.distributorId,
+      referencedTable: $db.distributors,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DistributorsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.distributors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableAnnotationComposer get catalogEventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.catalogEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> couponBatchPromotionsRefs<T extends Object>(
+    Expression<T> Function($$CouponBatchPromotionsTableAnnotationComposer a) f,
+  ) {
+    final $$CouponBatchPromotionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.batchId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.batchId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$CouponBatchesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CouponBatchesTable,
+          CouponBatche,
+          $$CouponBatchesTableFilterComposer,
+          $$CouponBatchesTableOrderingComposer,
+          $$CouponBatchesTableAnnotationComposer,
+          $$CouponBatchesTableCreateCompanionBuilder,
+          $$CouponBatchesTableUpdateCompanionBuilder,
+          (CouponBatche, $$CouponBatchesTableReferences),
+          CouponBatche,
+          PrefetchHooks Function({
+            bool issuanceId,
+            bool distributorId,
+            bool catalogEventId,
+            bool couponBatchPromotionsRefs,
+          })
+        > {
+  $$CouponBatchesTableTableManager(_$AppDatabase db, $CouponBatchesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CouponBatchesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CouponBatchesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CouponBatchesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> batchId = const Value.absent(),
+                Value<String> issuanceId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> distributorId = const Value.absent(),
+                Value<String> distributorNameSnapshot = const Value.absent(),
+                Value<String> catalogEventId = const Value.absent(),
+                Value<int> issuedCount = const Value.absent(),
+                Value<int> issuedAt = const Value.absent(),
+                Value<int> validFrom = const Value.absent(),
+                Value<int> expiresAt = const Value.absent(),
+                Value<String> startDate = const Value.absent(),
+                Value<String> endDate = const Value.absent(),
+                Value<String> timezoneSnapshot = const Value.absent(),
+                Value<String> validityLabelSnapshot = const Value.absent(),
+                Value<String> paper = const Value.absent(),
+                Value<String> templateVersion = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CouponBatchesCompanion(
+                batchId: batchId,
+                issuanceId: issuanceId,
+                position: position,
+                name: name,
+                distributorId: distributorId,
+                distributorNameSnapshot: distributorNameSnapshot,
+                catalogEventId: catalogEventId,
+                issuedCount: issuedCount,
+                issuedAt: issuedAt,
+                validFrom: validFrom,
+                expiresAt: expiresAt,
+                startDate: startDate,
+                endDate: endDate,
+                timezoneSnapshot: timezoneSnapshot,
+                validityLabelSnapshot: validityLabelSnapshot,
+                paper: paper,
+                templateVersion: templateVersion,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String batchId,
+                required String issuanceId,
+                required int position,
+                required String name,
+                required String distributorId,
+                required String distributorNameSnapshot,
+                required String catalogEventId,
+                required int issuedCount,
+                required int issuedAt,
+                required int validFrom,
+                required int expiresAt,
+                required String startDate,
+                required String endDate,
+                required String timezoneSnapshot,
+                required String validityLabelSnapshot,
+                required String paper,
+                required String templateVersion,
+                required String status,
+                Value<int> rowid = const Value.absent(),
+              }) => CouponBatchesCompanion.insert(
+                batchId: batchId,
+                issuanceId: issuanceId,
+                position: position,
+                name: name,
+                distributorId: distributorId,
+                distributorNameSnapshot: distributorNameSnapshot,
+                catalogEventId: catalogEventId,
+                issuedCount: issuedCount,
+                issuedAt: issuedAt,
+                validFrom: validFrom,
+                expiresAt: expiresAt,
+                startDate: startDate,
+                endDate: endDate,
+                timezoneSnapshot: timezoneSnapshot,
+                validityLabelSnapshot: validityLabelSnapshot,
+                paper: paper,
+                templateVersion: templateVersion,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CouponBatchesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                issuanceId = false,
+                distributorId = false,
+                catalogEventId = false,
+                couponBatchPromotionsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (couponBatchPromotionsRefs) db.couponBatchPromotions,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (issuanceId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.issuanceId,
+                                    referencedTable:
+                                        $$CouponBatchesTableReferences
+                                            ._issuanceIdTable(db),
+                                    referencedColumn:
+                                        $$CouponBatchesTableReferences
+                                            ._issuanceIdTable(db)
+                                            .eventId,
+                                  )
+                                  as T;
+                        }
+                        if (distributorId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.distributorId,
+                                    referencedTable:
+                                        $$CouponBatchesTableReferences
+                                            ._distributorIdTable(db),
+                                    referencedColumn:
+                                        $$CouponBatchesTableReferences
+                                            ._distributorIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (catalogEventId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.catalogEventId,
+                                    referencedTable:
+                                        $$CouponBatchesTableReferences
+                                            ._catalogEventIdTable(db),
+                                    referencedColumn:
+                                        $$CouponBatchesTableReferences
+                                            ._catalogEventIdTable(db)
+                                            .eventId,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (couponBatchPromotionsRefs)
+                        await $_getPrefetchedData<
+                          CouponBatche,
+                          $CouponBatchesTable,
+                          CouponBatchPromotion
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CouponBatchesTableReferences
+                              ._couponBatchPromotionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CouponBatchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).couponBatchPromotionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.batchId == item.batchId,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CouponBatchesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CouponBatchesTable,
+      CouponBatche,
+      $$CouponBatchesTableFilterComposer,
+      $$CouponBatchesTableOrderingComposer,
+      $$CouponBatchesTableAnnotationComposer,
+      $$CouponBatchesTableCreateCompanionBuilder,
+      $$CouponBatchesTableUpdateCompanionBuilder,
+      (CouponBatche, $$CouponBatchesTableReferences),
+      CouponBatche,
+      PrefetchHooks Function({
+        bool issuanceId,
+        bool distributorId,
+        bool catalogEventId,
+        bool couponBatchPromotionsRefs,
+      })
+    >;
+typedef $$CouponBatchPromotionsTableCreateCompanionBuilder =
+    CouponBatchPromotionsCompanion Function({
+      required String batchPromotionId,
+      required String batchId,
+      required int position,
+      required String campaignId,
+      required String benefitIdSnapshot,
+      required String catalogEventId,
+      required String campaignNameSnapshot,
+      required String benefitNameSnapshot,
+      required String benefitDescriptionSnapshot,
+      required String termsSnapshot,
+      required int issuedCount,
+      Value<int> rowid,
+    });
+typedef $$CouponBatchPromotionsTableUpdateCompanionBuilder =
+    CouponBatchPromotionsCompanion Function({
+      Value<String> batchPromotionId,
+      Value<String> batchId,
+      Value<int> position,
+      Value<String> campaignId,
+      Value<String> benefitIdSnapshot,
+      Value<String> catalogEventId,
+      Value<String> campaignNameSnapshot,
+      Value<String> benefitNameSnapshot,
+      Value<String> benefitDescriptionSnapshot,
+      Value<String> termsSnapshot,
+      Value<int> issuedCount,
+      Value<int> rowid,
+    });
+
+final class $$CouponBatchPromotionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CouponBatchPromotionsTable,
+          CouponBatchPromotion
+        > {
+  $$CouponBatchPromotionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CouponBatchesTable _batchIdTable(_$AppDatabase db) =>
+      db.couponBatches.createAlias(
+        'coupon_batch_promotions__batch_id__coupon_batches__batch_id',
+      );
+
+  $$CouponBatchesTableProcessedTableManager get batchId {
+    final $_column = $_itemColumn<String>('batch_id')!;
+
+    final manager = $$CouponBatchesTableTableManager(
+      $_db,
+      $_db.couponBatches,
+    ).filter((f) => f.batchId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_batchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CampaignsTable _campaignIdTable(_$AppDatabase db) =>
+      db.campaigns.createAlias(
+        'coupon_batch_promotions__campaign_id__campaigns__campaign_id',
+      );
+
+  $$CampaignsTableProcessedTableManager get campaignId {
+    final $_column = $_itemColumn<String>('campaign_id')!;
+
+    final manager = $$CampaignsTableTableManager(
+      $_db,
+      $_db.campaigns,
+    ).filter((f) => f.campaignId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_campaignIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BenefitsTable _benefitIdSnapshotTable(_$AppDatabase db) =>
+      db.benefits.createAlias(
+        'coupon_batch_promotions__benefit_id_snapshot__benefits__benefit_id',
+      );
+
+  $$BenefitsTableProcessedTableManager get benefitIdSnapshot {
+    final $_column = $_itemColumn<String>('benefit_id_snapshot')!;
+
+    final manager = $$BenefitsTableTableManager(
+      $_db,
+      $_db.benefits,
+    ).filter((f) => f.benefitId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_benefitIdSnapshotTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EventsTable _catalogEventIdTable(_$AppDatabase db) =>
+      db.events.createAlias(
+        'coupon_batch_promotions__catalog_event_id__events__event_id',
+      );
+
+  $$EventsTableProcessedTableManager get catalogEventId {
+    final $_column = $_itemColumn<String>('catalog_event_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_catalogEventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$CouponsTable, List<Coupon>> _couponsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.coupons,
+    aliasName:
+        'coupon_batch_promotions__batch_promotion_id__coupons__batch_promotion_id',
+  );
+
+  $$CouponsTableProcessedTableManager get couponsRefs {
+    final manager = $$CouponsTableTableManager($_db, $_db.coupons).filter(
+      (f) => f.batchPromotionId.batchPromotionId.sqlEquals(
+        $_itemColumn<String>('batch_promotion_id')!,
+      ),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_couponsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CouponBatchPromotionsTableFilterComposer
+    extends Composer<_$AppDatabase, $CouponBatchPromotionsTable> {
+  $$CouponBatchPromotionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get batchPromotionId => $composableBuilder(
+    column: $table.batchPromotionId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get campaignNameSnapshot => $composableBuilder(
+    column: $table.campaignNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get benefitNameSnapshot => $composableBuilder(
+    column: $table.benefitNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get benefitDescriptionSnapshot => $composableBuilder(
+    column: $table.benefitDescriptionSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get termsSnapshot => $composableBuilder(
+    column: $table.termsSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get issuedCount => $composableBuilder(
+    column: $table.issuedCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CouponBatchesTableFilterComposer get batchId {
+    final $$CouponBatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchId,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.batchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CampaignsTableFilterComposer get campaignId {
+    final $$CampaignsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.campaignId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.campaignId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BenefitsTableFilterComposer get benefitIdSnapshot {
+    final $$BenefitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.benefitIdSnapshot,
+      referencedTable: $db.benefits,
+      getReferencedColumn: (t) => t.benefitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BenefitsTableFilterComposer(
+            $db: $db,
+            $table: $db.benefits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableFilterComposer get catalogEventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.catalogEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> couponsRefs(
+    Expression<bool> Function($$CouponsTableFilterComposer f) f,
+  ) {
+    final $$CouponsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchPromotionId,
+      referencedTable: $db.coupons,
+      getReferencedColumn: (t) => t.batchPromotionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponsTableFilterComposer(
+            $db: $db,
+            $table: $db.coupons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CouponBatchPromotionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CouponBatchPromotionsTable> {
+  $$CouponBatchPromotionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get batchPromotionId => $composableBuilder(
+    column: $table.batchPromotionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get campaignNameSnapshot => $composableBuilder(
+    column: $table.campaignNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get benefitNameSnapshot => $composableBuilder(
+    column: $table.benefitNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get benefitDescriptionSnapshot => $composableBuilder(
+    column: $table.benefitDescriptionSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get termsSnapshot => $composableBuilder(
+    column: $table.termsSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get issuedCount => $composableBuilder(
+    column: $table.issuedCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CouponBatchesTableOrderingComposer get batchId {
+    final $$CouponBatchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchId,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.batchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CampaignsTableOrderingComposer get campaignId {
+    final $$CampaignsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.campaignId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.campaignId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableOrderingComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BenefitsTableOrderingComposer get benefitIdSnapshot {
+    final $$BenefitsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.benefitIdSnapshot,
+      referencedTable: $db.benefits,
+      getReferencedColumn: (t) => t.benefitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BenefitsTableOrderingComposer(
+            $db: $db,
+            $table: $db.benefits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableOrderingComposer get catalogEventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.catalogEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CouponBatchPromotionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CouponBatchPromotionsTable> {
+  $$CouponBatchPromotionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get batchPromotionId => $composableBuilder(
+    column: $table.batchPromotionId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get campaignNameSnapshot => $composableBuilder(
+    column: $table.campaignNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get benefitNameSnapshot => $composableBuilder(
+    column: $table.benefitNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get benefitDescriptionSnapshot => $composableBuilder(
+    column: $table.benefitDescriptionSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get termsSnapshot => $composableBuilder(
+    column: $table.termsSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get issuedCount => $composableBuilder(
+    column: $table.issuedCount,
+    builder: (column) => column,
+  );
+
+  $$CouponBatchesTableAnnotationComposer get batchId {
+    final $$CouponBatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchId,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.batchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CampaignsTableAnnotationComposer get campaignId {
+    final $$CampaignsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.campaignId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.campaignId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BenefitsTableAnnotationComposer get benefitIdSnapshot {
+    final $$BenefitsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.benefitIdSnapshot,
+      referencedTable: $db.benefits,
+      getReferencedColumn: (t) => t.benefitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BenefitsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.benefits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableAnnotationComposer get catalogEventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.catalogEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> couponsRefs<T extends Object>(
+    Expression<T> Function($$CouponsTableAnnotationComposer a) f,
+  ) {
+    final $$CouponsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.batchPromotionId,
+      referencedTable: $db.coupons,
+      getReferencedColumn: (t) => t.batchPromotionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.coupons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CouponBatchPromotionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CouponBatchPromotionsTable,
+          CouponBatchPromotion,
+          $$CouponBatchPromotionsTableFilterComposer,
+          $$CouponBatchPromotionsTableOrderingComposer,
+          $$CouponBatchPromotionsTableAnnotationComposer,
+          $$CouponBatchPromotionsTableCreateCompanionBuilder,
+          $$CouponBatchPromotionsTableUpdateCompanionBuilder,
+          (CouponBatchPromotion, $$CouponBatchPromotionsTableReferences),
+          CouponBatchPromotion,
+          PrefetchHooks Function({
+            bool batchId,
+            bool campaignId,
+            bool benefitIdSnapshot,
+            bool catalogEventId,
+            bool couponsRefs,
+          })
+        > {
+  $$CouponBatchPromotionsTableTableManager(
+    _$AppDatabase db,
+    $CouponBatchPromotionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CouponBatchPromotionsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$CouponBatchPromotionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CouponBatchPromotionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> batchPromotionId = const Value.absent(),
+                Value<String> batchId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> campaignId = const Value.absent(),
+                Value<String> benefitIdSnapshot = const Value.absent(),
+                Value<String> catalogEventId = const Value.absent(),
+                Value<String> campaignNameSnapshot = const Value.absent(),
+                Value<String> benefitNameSnapshot = const Value.absent(),
+                Value<String> benefitDescriptionSnapshot = const Value.absent(),
+                Value<String> termsSnapshot = const Value.absent(),
+                Value<int> issuedCount = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CouponBatchPromotionsCompanion(
+                batchPromotionId: batchPromotionId,
+                batchId: batchId,
+                position: position,
+                campaignId: campaignId,
+                benefitIdSnapshot: benefitIdSnapshot,
+                catalogEventId: catalogEventId,
+                campaignNameSnapshot: campaignNameSnapshot,
+                benefitNameSnapshot: benefitNameSnapshot,
+                benefitDescriptionSnapshot: benefitDescriptionSnapshot,
+                termsSnapshot: termsSnapshot,
+                issuedCount: issuedCount,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String batchPromotionId,
+                required String batchId,
+                required int position,
+                required String campaignId,
+                required String benefitIdSnapshot,
+                required String catalogEventId,
+                required String campaignNameSnapshot,
+                required String benefitNameSnapshot,
+                required String benefitDescriptionSnapshot,
+                required String termsSnapshot,
+                required int issuedCount,
+                Value<int> rowid = const Value.absent(),
+              }) => CouponBatchPromotionsCompanion.insert(
+                batchPromotionId: batchPromotionId,
+                batchId: batchId,
+                position: position,
+                campaignId: campaignId,
+                benefitIdSnapshot: benefitIdSnapshot,
+                catalogEventId: catalogEventId,
+                campaignNameSnapshot: campaignNameSnapshot,
+                benefitNameSnapshot: benefitNameSnapshot,
+                benefitDescriptionSnapshot: benefitDescriptionSnapshot,
+                termsSnapshot: termsSnapshot,
+                issuedCount: issuedCount,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CouponBatchPromotionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                batchId = false,
+                campaignId = false,
+                benefitIdSnapshot = false,
+                catalogEventId = false,
+                couponsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [if (couponsRefs) db.coupons],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (batchId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.batchId,
+                                    referencedTable:
+                                        $$CouponBatchPromotionsTableReferences
+                                            ._batchIdTable(db),
+                                    referencedColumn:
+                                        $$CouponBatchPromotionsTableReferences
+                                            ._batchIdTable(db)
+                                            .batchId,
+                                  )
+                                  as T;
+                        }
+                        if (campaignId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.campaignId,
+                                    referencedTable:
+                                        $$CouponBatchPromotionsTableReferences
+                                            ._campaignIdTable(db),
+                                    referencedColumn:
+                                        $$CouponBatchPromotionsTableReferences
+                                            ._campaignIdTable(db)
+                                            .campaignId,
+                                  )
+                                  as T;
+                        }
+                        if (benefitIdSnapshot) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.benefitIdSnapshot,
+                                    referencedTable:
+                                        $$CouponBatchPromotionsTableReferences
+                                            ._benefitIdSnapshotTable(db),
+                                    referencedColumn:
+                                        $$CouponBatchPromotionsTableReferences
+                                            ._benefitIdSnapshotTable(db)
+                                            .benefitId,
+                                  )
+                                  as T;
+                        }
+                        if (catalogEventId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.catalogEventId,
+                                    referencedTable:
+                                        $$CouponBatchPromotionsTableReferences
+                                            ._catalogEventIdTable(db),
+                                    referencedColumn:
+                                        $$CouponBatchPromotionsTableReferences
+                                            ._catalogEventIdTable(db)
+                                            .eventId,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (couponsRefs)
+                        await $_getPrefetchedData<
+                          CouponBatchPromotion,
+                          $CouponBatchPromotionsTable,
+                          Coupon
+                        >(
+                          currentTable: table,
+                          referencedTable:
+                              $$CouponBatchPromotionsTableReferences
+                                  ._couponsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CouponBatchPromotionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).couponsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) =>
+                                    e.batchPromotionId == item.batchPromotionId,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CouponBatchPromotionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CouponBatchPromotionsTable,
+      CouponBatchPromotion,
+      $$CouponBatchPromotionsTableFilterComposer,
+      $$CouponBatchPromotionsTableOrderingComposer,
+      $$CouponBatchPromotionsTableAnnotationComposer,
+      $$CouponBatchPromotionsTableCreateCompanionBuilder,
+      $$CouponBatchPromotionsTableUpdateCompanionBuilder,
+      (CouponBatchPromotion, $$CouponBatchPromotionsTableReferences),
+      CouponBatchPromotion,
+      PrefetchHooks Function({
+        bool batchId,
+        bool campaignId,
+        bool benefitIdSnapshot,
+        bool catalogEventId,
+        bool couponsRefs,
+      })
+    >;
+typedef $$CouponsTableCreateCompanionBuilder =
+    CouponsCompanion Function({
+      required String couponId,
+      required String batchPromotionId,
+      required int position,
+      required String folio,
+      required String token,
+      required String status,
+      Value<int> rowid,
+    });
+typedef $$CouponsTableUpdateCompanionBuilder =
+    CouponsCompanion Function({
+      Value<String> couponId,
+      Value<String> batchPromotionId,
+      Value<int> position,
+      Value<String> folio,
+      Value<String> token,
+      Value<String> status,
+      Value<int> rowid,
+    });
+
+final class $$CouponsTableReferences
+    extends BaseReferences<_$AppDatabase, $CouponsTable, Coupon> {
+  $$CouponsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CouponBatchPromotionsTable _batchPromotionIdTable(
+    _$AppDatabase db,
+  ) => db.couponBatchPromotions.createAlias(
+    'coupons__batch_promotion_id__coupon_batch_promotions__batch_promotion_id',
+  );
+
+  $$CouponBatchPromotionsTableProcessedTableManager get batchPromotionId {
+    final $_column = $_itemColumn<String>('batch_promotion_id')!;
+
+    final manager = $$CouponBatchPromotionsTableTableManager(
+      $_db,
+      $_db.couponBatchPromotions,
+    ).filter((f) => f.batchPromotionId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_batchPromotionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CouponsTableFilterComposer
+    extends Composer<_$AppDatabase, $CouponsTable> {
+  $$CouponsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get couponId => $composableBuilder(
+    column: $table.couponId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get folio => $composableBuilder(
+    column: $table.folio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CouponBatchPromotionsTableFilterComposer get batchPromotionId {
+    final $$CouponBatchPromotionsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.batchPromotionId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.batchPromotionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableFilterComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$CouponsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CouponsTable> {
+  $$CouponsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get couponId => $composableBuilder(
+    column: $table.couponId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get folio => $composableBuilder(
+    column: $table.folio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get token => $composableBuilder(
+    column: $table.token,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CouponBatchPromotionsTableOrderingComposer get batchPromotionId {
+    final $$CouponBatchPromotionsTableOrderingComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.batchPromotionId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.batchPromotionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableOrderingComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$CouponsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CouponsTable> {
+  $$CouponsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get couponId =>
+      $composableBuilder(column: $table.couponId, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get folio =>
+      $composableBuilder(column: $table.folio, builder: (column) => column);
+
+  GeneratedColumn<String> get token =>
+      $composableBuilder(column: $table.token, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  $$CouponBatchPromotionsTableAnnotationComposer get batchPromotionId {
+    final $$CouponBatchPromotionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.batchPromotionId,
+          referencedTable: $db.couponBatchPromotions,
+          getReferencedColumn: (t) => t.batchPromotionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CouponBatchPromotionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.couponBatchPromotions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$CouponsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CouponsTable,
+          Coupon,
+          $$CouponsTableFilterComposer,
+          $$CouponsTableOrderingComposer,
+          $$CouponsTableAnnotationComposer,
+          $$CouponsTableCreateCompanionBuilder,
+          $$CouponsTableUpdateCompanionBuilder,
+          (Coupon, $$CouponsTableReferences),
+          Coupon,
+          PrefetchHooks Function({bool batchPromotionId})
+        > {
+  $$CouponsTableTableManager(_$AppDatabase db, $CouponsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CouponsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CouponsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CouponsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> couponId = const Value.absent(),
+                Value<String> batchPromotionId = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> folio = const Value.absent(),
+                Value<String> token = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CouponsCompanion(
+                couponId: couponId,
+                batchPromotionId: batchPromotionId,
+                position: position,
+                folio: folio,
+                token: token,
+                status: status,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String couponId,
+                required String batchPromotionId,
+                required int position,
+                required String folio,
+                required String token,
+                required String status,
+                Value<int> rowid = const Value.absent(),
+              }) => CouponsCompanion.insert(
+                couponId: couponId,
+                batchPromotionId: batchPromotionId,
+                position: position,
+                folio: folio,
+                token: token,
+                status: status,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CouponsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({batchPromotionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (batchPromotionId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.batchPromotionId,
+                                referencedTable: $$CouponsTableReferences
+                                    ._batchPromotionIdTable(db),
+                                referencedColumn: $$CouponsTableReferences
+                                    ._batchPromotionIdTable(db)
+                                    .batchPromotionId,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CouponsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CouponsTable,
+      Coupon,
+      $$CouponsTableFilterComposer,
+      $$CouponsTableOrderingComposer,
+      $$CouponsTableAnnotationComposer,
+      $$CouponsTableCreateCompanionBuilder,
+      $$CouponsTableUpdateCompanionBuilder,
+      (Coupon, $$CouponsTableReferences),
+      Coupon,
+      PrefetchHooks Function({bool batchPromotionId})
+    >;
+typedef $$BusinessProfilesTableCreateCompanionBuilder =
+    BusinessProfilesCompanion Function({
+      required String id,
+      required String name,
+      Value<String?> description,
+      Value<String?> address,
+      Value<String?> openingHours,
+      Value<String?> phone,
+      required int version,
+      required int createdAt,
+      required int updatedAt,
+      required String createdEventId,
+      required String lastEventId,
+      Value<int> rowid,
+    });
+typedef $$BusinessProfilesTableUpdateCompanionBuilder =
+    BusinessProfilesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String?> description,
+      Value<String?> address,
+      Value<String?> openingHours,
+      Value<String?> phone,
+      Value<int> version,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<String> createdEventId,
+      Value<String> lastEventId,
+      Value<int> rowid,
+    });
+
+final class $$BusinessProfilesTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $BusinessProfilesTable, BusinessProfile> {
+  $$BusinessProfilesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $EventsTable _createdEventIdTable(_$AppDatabase db) => db.events
+      .createAlias('business_profile__created_event_id__events__event_id');
+
+  $$EventsTableProcessedTableManager get createdEventId {
+    final $_column = $_itemColumn<String>('created_event_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_createdEventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EventsTable _lastEventIdTable(_$AppDatabase db) => db.events
+      .createAlias('business_profile__last_event_id__events__event_id');
+
+  $$EventsTableProcessedTableManager get lastEventId {
+    final $_column = $_itemColumn<String>('last_event_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_lastEventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$BusinessProfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $BusinessProfilesTable> {
+  $$BusinessProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openingHours => $composableBuilder(
+    column: $table.openingHours,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$EventsTableFilterComposer get createdEventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableFilterComposer get lastEventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lastEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BusinessProfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $BusinessProfilesTable> {
+  $$BusinessProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get address => $composableBuilder(
+    column: $table.address,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get openingHours => $composableBuilder(
+    column: $table.openingHours,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get phone => $composableBuilder(
+    column: $table.phone,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$EventsTableOrderingComposer get createdEventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableOrderingComposer get lastEventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lastEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BusinessProfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BusinessProfilesTable> {
+  $$BusinessProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get address =>
+      $composableBuilder(column: $table.address, builder: (column) => column);
+
+  GeneratedColumn<String> get openingHours => $composableBuilder(
+    column: $table.openingHours,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get phone =>
+      $composableBuilder(column: $table.phone, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$EventsTableAnnotationComposer get createdEventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableAnnotationComposer get lastEventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lastEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BusinessProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BusinessProfilesTable,
+          BusinessProfile,
+          $$BusinessProfilesTableFilterComposer,
+          $$BusinessProfilesTableOrderingComposer,
+          $$BusinessProfilesTableAnnotationComposer,
+          $$BusinessProfilesTableCreateCompanionBuilder,
+          $$BusinessProfilesTableUpdateCompanionBuilder,
+          (BusinessProfile, $$BusinessProfilesTableReferences),
+          BusinessProfile,
+          PrefetchHooks Function({bool createdEventId, bool lastEventId})
+        > {
+  $$BusinessProfilesTableTableManager(
+    _$AppDatabase db,
+    $BusinessProfilesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BusinessProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BusinessProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BusinessProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<String?> address = const Value.absent(),
+                Value<String?> openingHours = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<String> createdEventId = const Value.absent(),
+                Value<String> lastEventId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BusinessProfilesCompanion(
+                id: id,
+                name: name,
+                description: description,
+                address: address,
+                openingHours: openingHours,
+                phone: phone,
+                version: version,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                createdEventId: createdEventId,
+                lastEventId: lastEventId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String?> description = const Value.absent(),
+                Value<String?> address = const Value.absent(),
+                Value<String?> openingHours = const Value.absent(),
+                Value<String?> phone = const Value.absent(),
+                required int version,
+                required int createdAt,
+                required int updatedAt,
+                required String createdEventId,
+                required String lastEventId,
+                Value<int> rowid = const Value.absent(),
+              }) => BusinessProfilesCompanion.insert(
+                id: id,
+                name: name,
+                description: description,
+                address: address,
+                openingHours: openingHours,
+                phone: phone,
+                version: version,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                createdEventId: createdEventId,
+                lastEventId: lastEventId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$BusinessProfilesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({createdEventId = false, lastEventId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (createdEventId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.createdEventId,
+                                    referencedTable:
+                                        $$BusinessProfilesTableReferences
+                                            ._createdEventIdTable(db),
+                                    referencedColumn:
+                                        $$BusinessProfilesTableReferences
+                                            ._createdEventIdTable(db)
+                                            .eventId,
+                                  )
+                                  as T;
+                        }
+                        if (lastEventId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.lastEventId,
+                                    referencedTable:
+                                        $$BusinessProfilesTableReferences
+                                            ._lastEventIdTable(db),
+                                    referencedColumn:
+                                        $$BusinessProfilesTableReferences
+                                            ._lastEventIdTable(db)
+                                            .eventId,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$BusinessProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BusinessProfilesTable,
+      BusinessProfile,
+      $$BusinessProfilesTableFilterComposer,
+      $$BusinessProfilesTableOrderingComposer,
+      $$BusinessProfilesTableAnnotationComposer,
+      $$BusinessProfilesTableCreateCompanionBuilder,
+      $$BusinessProfilesTableUpdateCompanionBuilder,
+      (BusinessProfile, $$BusinessProfilesTableReferences),
+      BusinessProfile,
+      PrefetchHooks Function({bool createdEventId, bool lastEventId})
     >;
 
 class $AppDatabaseManager {
@@ -6206,4 +12563,12 @@ class $AppDatabaseManager {
       $$BenefitsTableTableManager(_db, _db.benefits);
   $$CampaignsTableTableManager get campaigns =>
       $$CampaignsTableTableManager(_db, _db.campaigns);
+  $$CouponBatchesTableTableManager get couponBatches =>
+      $$CouponBatchesTableTableManager(_db, _db.couponBatches);
+  $$CouponBatchPromotionsTableTableManager get couponBatchPromotions =>
+      $$CouponBatchPromotionsTableTableManager(_db, _db.couponBatchPromotions);
+  $$CouponsTableTableManager get coupons =>
+      $$CouponsTableTableManager(_db, _db.coupons);
+  $$BusinessProfilesTableTableManager get businessProfiles =>
+      $$BusinessProfilesTableTableManager(_db, _db.businessProfiles);
 }

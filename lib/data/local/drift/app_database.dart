@@ -66,6 +66,28 @@ class Distributors extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// One local business profile, created only after the first explicit save.
+class BusinessProfiles extends Table {
+  @override
+  String get tableName => 'business_profile';
+  TextColumn get id => text().check(id.equals('main'))();
+  TextColumn get name =>
+      text().check(name.trim().length.isBiggerThanValue(0))();
+  TextColumn get description => text().nullable()();
+  TextColumn get address => text().nullable()();
+  TextColumn get openingHours => text().nullable()();
+  TextColumn get phone => text().nullable()();
+  IntColumn get version => integer().check(version.isBiggerThanValue(0))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  @ReferenceName('createdBusinessProfiles')
+  TextColumn get createdEventId => text().references(Events, #eventId)();
+  @ReferenceName('lastChangedBusinessProfiles')
+  TextColumn get lastEventId => text().references(Events, #eventId)();
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Owned benefit: the catalog never shares it across promotions.
 class Benefits extends Table {
   TextColumn get benefitId => text()();
@@ -103,8 +125,89 @@ class Campaigns extends Table {
   Set<Column> get primaryKey => {campaignId};
 }
 
+/// One immutable batch per distributor; emission groups share the event ID.
+class CouponBatches extends Table {
+  TextColumn get batchId => text()();
+  @ReferenceName('issuedCouponBatches')
+  TextColumn get issuanceId => text().references(Events, #eventId)();
+  IntColumn get position => integer().check(position.isBiggerOrEqualValue(0))();
+  TextColumn get name => text()();
+  TextColumn get distributorId => text().references(Distributors, #id)();
+  TextColumn get distributorNameSnapshot => text()();
+  TextColumn get catalogEventId => text().references(Events, #eventId)();
+  IntColumn get issuedCount =>
+      integer().check(issuedCount.isBiggerThanValue(0))();
+  IntColumn get issuedAt => integer()();
+  IntColumn get validFrom => integer()();
+  IntColumn get expiresAt =>
+      integer().check(expiresAt.isBiggerThan(validFrom))();
+  TextColumn get startDate => text()();
+  TextColumn get endDate => text()();
+  TextColumn get timezoneSnapshot => text()();
+  TextColumn get validityLabelSnapshot => text()();
+  TextColumn get paper => text().check(paper.isIn(['letter', 'a4']))();
+  TextColumn get templateVersion =>
+      text().check(templateVersion.equals('coupon-v1'))();
+  TextColumn get status => text().check(status.equals('prepared'))();
+  @override
+  Set<Column> get primaryKey => {batchId};
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {issuanceId, distributorId},
+    {issuanceId, position},
+  ];
+}
+
+class CouponBatchPromotions extends Table {
+  TextColumn get batchPromotionId => text()();
+  TextColumn get batchId => text().references(CouponBatches, #batchId)();
+  IntColumn get position => integer().check(position.isBiggerOrEqualValue(0))();
+  TextColumn get campaignId => text().references(Campaigns, #campaignId)();
+  TextColumn get benefitIdSnapshot => text().references(Benefits, #benefitId)();
+  TextColumn get catalogEventId => text().references(Events, #eventId)();
+  TextColumn get campaignNameSnapshot => text()();
+  TextColumn get benefitNameSnapshot => text()();
+  TextColumn get benefitDescriptionSnapshot => text()();
+  TextColumn get termsSnapshot => text()();
+  IntColumn get issuedCount =>
+      integer().check(issuedCount.isBiggerThanValue(0))();
+  @override
+  Set<Column> get primaryKey => {batchPromotionId};
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {batchId, campaignId},
+    {batchId, position},
+  ];
+}
+
+class Coupons extends Table {
+  TextColumn get couponId => text()();
+  TextColumn get batchPromotionId =>
+      text().references(CouponBatchPromotions, #batchPromotionId)();
+  IntColumn get position => integer().check(position.isBiggerOrEqualValue(0))();
+  TextColumn get folio => text().unique()();
+  TextColumn get token => text().unique()();
+  TextColumn get status => text().check(status.equals('available'))();
+  @override
+  Set<Column> get primaryKey => {couponId};
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {batchPromotionId, position},
+  ];
+}
+
 @DriftDatabase(
-  tables: [LocalInstallations, Events, Distributors, Benefits, Campaigns],
+  tables: [
+    LocalInstallations,
+    Events,
+    Distributors,
+    Benefits,
+    Campaigns,
+    CouponBatches,
+    CouponBatchPromotions,
+    Coupons,
+    BusinessProfiles,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
@@ -127,7 +230,7 @@ class AppDatabase extends _$AppDatabase {
     ),
   );
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
@@ -140,7 +243,7 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
     },
     onUpgrade: (m, from, to) async {
-      if ((from != 1 && from != 2) || to != 3) {
+      if (from < 1 || from > 4 || to != 5) {
         throw StateError(
           'Migración $from → $to no soportada. Se conserva la base.',
         );
@@ -150,6 +253,8 @@ class AppDatabase extends _$AppDatabase {
       ).get()).map((row) => row.read<String>('name')).toList();
       final expected = from == 1
           ? 'distributors,events,local_installations'
+          : from == 4
+          ? 'benefits,campaigns,coupon_batch_promotions,coupon_batches,coupons,distributors,events,local_installations'
           : 'benefits,campaigns,distributors,events,local_installations';
       if (existing.join(',') != expected) {
         throw StateError(
@@ -160,7 +265,7 @@ class AppDatabase extends _$AppDatabase {
         if (from == 1) {
           await m.createTable(benefits);
           await m.createTable(campaigns);
-        } else {
+        } else if (from == 2) {
           final columns = (await customSelect(
             'PRAGMA table_info(campaigns)',
           ).get()).map((row) => row.read<String>('name')).toSet();
@@ -175,10 +280,16 @@ class AppDatabase extends _$AppDatabase {
               'Columnas v2 no reconocidas. Se conserva la base.',
             );
           }
-          // No installed table references campaigns. Rebuild only this projection,
+          // No v2 table references campaigns. Rebuild only this projection,
           // retaining identities, revisions and audit links; never rewrite events.
           await m.alterTable(TableMigration(campaigns));
         }
+        if (from < 4) {
+          await m.createTable(couponBatches);
+          await m.createTable(couponBatchPromotions);
+          await m.createTable(coupons);
+        }
+        await m.createTable(businessProfiles);
         if ((await customSelect('PRAGMA foreign_key_check').get()).isNotEmpty) {
           throw StateError('La migración contiene referencias inválidas.');
         }

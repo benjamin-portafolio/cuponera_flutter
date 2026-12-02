@@ -1,3 +1,18 @@
+import 'package:flutter/services.dart';
+import 'application/commands/business/business_profile_command_service.dart';
+import 'application/events/handlers/business_profile_event_handler.dart';
+import 'data/local/drift/drift_business_profile_projection_store.dart';
+import 'data/repositories/drift_business_profile_repository.dart';
+import 'domain/business/business_profile_repository.dart';
+import 'application/commands/coupons/coupon_command_service.dart';
+import 'application/events/handlers/coupon_event_handler.dart';
+import 'application/ports/coupon_identity_generator.dart';
+import 'application/ports/coupon_pdf_exporter.dart';
+import 'data/adapters/secure_coupon_identity_generator.dart';
+import 'data/adapters/coupon_pdf_exporter.dart';
+import 'data/local/drift/drift_coupon_projection_store.dart';
+import 'data/repositories/drift_coupon_repository.dart';
+import 'domain/coupons/coupon_repository.dart';
 import 'application/commands/promotions/promotion_command_service.dart';
 import 'application/events/handlers/promotion_event_handler.dart';
 import 'data/local/drift/drift_promotion_projection_store.dart';
@@ -20,11 +35,23 @@ class AppServices {
     required this.commands,
     required this.promotions,
     required this.promotionCommands,
+    required this.businessProfile,
+    required this.businessCommands,
+    this.coupons,
+    this.couponCommands,
+    this.couponPdf,
+    this.couponIdentities,
   });
+  final CouponRepository? coupons;
+  final CouponCommandService? couponCommands;
+  final CouponPdfExporter? couponPdf;
+  final CouponIdentityGenerator? couponIdentities;
   final PromotionRepository promotions;
   final PromotionCommandService promotionCommands;
   final DistributorRepository distributors;
   final DistributorCommandService commands;
+  final BusinessProfileRepository businessProfile;
+  final BusinessProfileCommandService businessCommands;
 
   static Future<AppServices> open(AppDatabase db) async {
     final context = await db.transaction(() async {
@@ -52,14 +79,27 @@ class AppServices {
     });
     final projection = DriftDistributorProjectionStore(db);
     final promotionProjection = DriftPromotionProjectionStore(db);
+    final businessProjection = DriftBusinessProfileProjectionStore(db);
     final events = DriftLocalEventStore(
       db,
       EventProcessor(
         DistributorEventHandler(projection),
         promotions: PromotionEventHandler(promotionProjection),
+        coupons: CouponEventHandler(DriftCouponProjectionStore(db)),
+        business: BusinessProfileEventHandler(businessProjection),
       ),
     );
     return AppServices(
+      businessProfile: DriftBusinessProfileRepository(db),
+      businessCommands: BusinessProfileCommandService(
+        events: events,
+        projection: businessProjection,
+        context: context,
+      ),
+      coupons: DriftCouponRepository(db),
+      couponCommands: CouponCommandService(events: events, context: context),
+      couponPdf: DefaultCouponPdfExporter(readFont: rootBundle.load),
+      couponIdentities: SecureCouponIdentityGenerator(),
       distributors: DriftDistributorRepository(db),
       promotions: DriftPromotionRepository(db),
       promotionCommands: PromotionCommandService(

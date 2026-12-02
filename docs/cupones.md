@@ -1,0 +1,120 @@
+# Configuración, emisión y PDF
+
+Implementado el 2026-12-02. Menú → Configuración de cupones. Requiere catálogos
+activos; no modifica el POS. Uso paso a paso en el README del proyecto.
+
+## Reglas y recuperación
+
+Referencia y caducidad obligatorias; inicio hoy en America/Mexico_City, editable.
+Fechas de calendario 1900–2100, fin de UI inclusivo convertido al siguiente día
+local exclusivo, guardado en UTC ms junto con fechas locales/zona/leyenda.
+La lectura histórica usa los límites guardados, sin reinterpretarlos con otra tzdb.
+
+Selección común de promociones y matriz por distribuidor/promoción. Cada cupón
+concede una sola promoción y un uso. Enteros >=0; detalles cero/lotes vacíos omitidos.
+Total entre 1 y 1.000 por operación: límite técnico inicial de memoria/maquetación.
+
+Vista previa obligatoria con códigos DEMO y resumen antes de confirmar. Cambiar
+campos invalida la revisión. El comando preparado conserva identidad, instante y
+todas las identidades/folios/códigos mientras se reintenta; UI bloquea doble envío.
+Validación de catálogos dentro de transacción. Cambio de catálogo conocido revierte
+el conjunto y permite reconfigurar. Error de resultado incierto conserva el intento:
+reintentar recupera el commit original y no emite de nuevo.
+
+Éxito solo tras commit. Después se genera el PDF desde proyecciones persistidas.
+Si falla, consulta Emisiones guardadas → emisión → Generar/ver PDF. Reimprimir
+no modifica eventos, identidades, folios, condiciones, vigencia ni cantidades. No
+hay edición de cupones emitidos. Exportar/imprimir no registra entrega: prepared.
+
+## Capas y esquema v4
+
+- domain/coupons: calendario/vigencia, matriz y snapshots inmutables; sin Flutter/Drift.
+- application/commands/coupons: preparación inmutable y CouponCommandService.
+- application/events: CouponsIssuedPayload v1, EventProcessor, CouponEventHandler
+  y puerto CouponProjectionStore. Agregado coupon_issuance, evento coupons_issued.
+- data/local/drift: mismo LocalEventStore transaccional; proyección de las tres
+  tablas nuevas. Repositorio carga únicamente snapshots y orden persistidos.
+- application/ports/CouponPdfExporter y CouponIdentityGenerator separan adaptadores.
+- presentation/coupon_configuration: formulario, revisión, consulta y PDF nativo.
+
+Ocho tablas: local_installations, events, distributors, benefits, campaigns,
+coupon_batches, coupon_batch_promotions, coupons. Un evento agrupa todos los lotes,
+uno por distribuidor. Cantidades derivadas de cupones tipados y proyectadas en
+issued_count. FK/PK/UNIQUE garantizan pertenencia, identidad, token, folio, promoción
+única y posiciones. Handler valida sumas, catálogos/revisiones/snapshots e idempotencia.
+
+v3→v4 añade solo las tres últimas. v2→v4 además conserva la migración que retira
+los defaults de campaigns; v1→v4 añade catálogo sin fechas. Transacción y FK check;
+fallo revierte DDL/filas/user_version. No reinicia instalación, historia ni secuencias.
+Exportaciones v1–v4 sin datos en drift_schemas y helpers de test. Esquemas ajenos
+se rechazan; no usar borrado/reinstalación como migración.
+
+Standalone: affects validada en memoria, delivery_status=not_required. Sin
+event_refs ni servicios remotos. Trazabilidad inmutable de las tablas nuevas a través
+de issuance_id → events y relaciones de pertenencia; sin campos mutables de edición.
+
+## Código y documento
+
+`CPN1:` + 32 hexadecimales mayúsculos (128 bits de Random.secure), sin información
+personal ni secuencia. UUID independiente y folio C-UUID completo. Code 128 admite
+prefijo ASCII y hexadecimal; trazos vectoriales, ancho completo, barras 44 pt y
+zonas blancas laterales. El código identifica; el futuro canje consultará la base.
+Copias físicas comparten identidad y no se distingue un supuesto papel original.
+
+Carta/A4 con margen 12 mm y altura mínima de tarjeta 74 mm; aproximadamente 3 por
+hoja. Tarjetas inseparables, sin cortar condiciones. Texto largo usa más espacio;
+se rechaza una tarjeta mayor que la hoja antes de permitir emisión. Se comprueba
+cobertura de glifos para impedir sustitución silenciosa de caracteres de la promesa.
+La vista previa contiene igual número de cupones y códigos DEMO de igual longitud.
+
+PDF reproducible en contenido/orden desde toda la emisión, posiciones, papel y
+plantilla coupon-v1. No se promete igualdad binaria (metadatos de creación pueden
+cambiar). print_jobs/items, selección parcial y auditoría de reimpresión son futuros.
+
+Noto Sans regular/bold incluidos con OFL en assets/fonts; PDF.js 3.11.174 y licencia
+Apache-2.0 incluidos en web/pdfjs y docs/licenses. printing usa dartPdfJsBaseUrl local.
+No se descargan fuentes ni visor desde un CDN al usar la pantalla. Fuentes obtenidas
+del repositorio oficial notofonts/noto-fonts; PDF.js de pdfjs-dist@3.11.174.
+
+Dependencias: pdf 3.12.0, printing 5.14.3, timezone 0.11.2. image 4.5.4 fijado para
+compatibilidad con archive <4.1 exigido por pdf 3.12; image 4.11 intentaba llamar
+ZLibDecoder.decodeLazy, ausente en archive 4.0.9. No se actualizó el SDK del proyecto.
+La compilación web JavaScript funciona; el dry-run Wasm avisa sobre dos comprobaciones
+numéricas de image 4.5.4. No se declara soporte Wasm.
+
+## Verificación reproducible
+
+```sh
+dart run build_runner build
+dart run drift_dev schema dump lib/data/local/drift/app_database.dart drift_schemas/
+dart run drift_dev schema generate drift_schemas/ test/generated/
+flutter analyze
+flutter test
+flutter test integration_test/coupons_flow_test.dart -d "iPhone 17"
+flutter build web
+dart run tool/coupon_pdf_fixture.dart
+uv run --with pillow --with zxing-cpp --with pymupdf python tool/verify_coupon_pdf.py
+pdftoppm -png output/pdf/cupones-muestra-letter.pdf /tmp/cuponera-letter
+pdftoppm -png output/pdf/cupones-muestra-a4.pdf /tmp/cuponera-a4
+```
+
+Fixtures PDF **solo DEMO**, sin abrir bases. El verificador comprueba tres páginas
+por papel, tarjetas completas [3,3,1], textos dentro de márgenes y 7/7 Code 128
+únicos decodificables en cada documento a 300 dpi. Complementar con inspección
+visual; esto no sustituye impresora/lector físicos.
+
+Pruebas cubren matriz, negativos/fracciones/vacío, vigencia de un día/año/DST,
+relojes con microsegundos, doble envío, rollback del segundo lote, colisión, igualdad
+canónica/idempotencia/reapertura, catálogos modificados, snapshots, migraciones,
+PDF fallido/regeneración, textos imposibles de imprimir y respuesta perdida tras
+commit. Integración iOS usa base sintética temporal: configuración por UI, preview
+nativa, emisión, raster PDF, cierre/reapertura y mismas identidades/cantidades.
+
+## Límites
+
+Escaneo/canje, entrega explícita, cancelación y datos personales del cliente no se
+implementan. No hay exclusión entre bases offline independientes; resolver autoridad
+antes de habilitar canjes. Prueba física al 100 % con impresora/lector pendiente.
+No se verifican Android, Windows/macOS ni diálogos reales de imprimir/compartir en
+este incremento. El mínimo macOS 10.15 preexistente no se cambió. Web compilada;
+no se declara ensayo interactivo web ni funcionamiento offline inicial del shell.

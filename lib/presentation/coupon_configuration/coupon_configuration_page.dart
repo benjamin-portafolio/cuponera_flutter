@@ -1,8 +1,642 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import '../../app_services.dart';
+import '../../application/commands/coupons/issue_coupons_command.dart';
+import '../../application/ports/coupon_pdf_exporter.dart';
+import '../../application/events/business_event.dart';
+import '../../domain/coupons/coupon_validity.dart';
+import '../../domain/coupons/issuance.dart';
+import '../../domain/distributors/distributor.dart';
+import '../../domain/promotions/promotion.dart';
+import 'coupon_pdf_page.dart';
+import 'issued_coupons_page.dart';
 
-class CouponConfigurationPage extends StatelessWidget {
-  const CouponConfigurationPage({super.key});
-
+class CouponConfigurationPage extends StatefulWidget {
+  const CouponConfigurationPage({required this.services, super.key});
+  final AppServices services;
   @override
-  Widget build(BuildContext context) => const SizedBox.expand();
+  State<CouponConfigurationPage> createState() =>
+      _CouponConfigurationPageState();
+}
+
+class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
+  final _form = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _start = TextEditingController(
+    text: CouponValidity.today(DateTime.now()).toString(),
+  );
+  final _end = TextEditingController();
+  final _selected = <String, Promotion>{};
+  final _distributors = <String, Distributor>{};
+  final _cells = <String, Map<String, TextEditingController>>{};
+  late Stream<List<Promotion>> _promotions = widget.services.promotions
+      .watchActive();
+  late Stream<List<Distributor>> _catalog = widget.services.distributors
+      .watchActive();
+  CouponPaper _paper = CouponPaper.letter;
+  bool _busy = false;
+  bool _reviewing = false;
+  String? _error;
+  String? _previewSignature;
+  IssueCouponsCommand? _attempt;
+  String? _committed;
+  @override
+  void dispose() {
+    _name.dispose();
+    _start.dispose();
+    _end.dispose();
+    for (final row in _cells.values) {
+      for (final c in row.values) {
+        c.dispose();
+      }
+    }
+    super.dispose();
+  }
+
+  TextEditingController _cell(String d, String p) =>
+      (_cells[d] ??= <String, TextEditingController>{}).putIfAbsent(
+        p,
+        () => TextEditingController(text: '0'),
+      );
+  void _changed() => setState(() {
+    _previewSignature = null;
+    _error = null;
+  });
+  int _amount(String d, String p) => int.tryParse(_cell(d, p).text) ?? 0;
+  int _rowTotal(String d) =>
+      _selected.keys.fold(0, (n, p) => n + _amount(d, p));
+  int _columnTotal(String p) =>
+      _distributors.keys.fold(0, (n, d) => n + _amount(d, p));
+  int get _total => _distributors.keys.fold(0, (n, d) => n + _rowTotal(d));
+  String get _signature => [
+    _name.text,
+    _start.text,
+    _end.text,
+    _paper.name,
+    for (final p in _selected.values) '${p.id}:${p.lastEventId}',
+    for (final d in _distributors.values)
+      '${d.id}:${d.lastEventId}:${[for (final p in _selected.keys) _cell(d.id, p).text].join(',')}',
+  ].join('|');
+  IssuanceDraft _draft() => IssuanceDraft(
+    name: _name.text,
+    validity: CouponValidity(
+      CouponDate.parse(_start.text),
+      CouponDate.parse(_end.text),
+    ),
+    promotions: _selected.values.toList(),
+    allocations: [
+      for (final d in _distributors.values)
+        DistributorAllocation(d, {
+          for (final p in _selected.keys)
+            p: couponQuantity(_cell(d.id, p).text),
+        }),
+    ],
+    paper: _paper,
+  );
+  Future<void> _date(TextEditingController controller) async {
+    DateTime initial = CouponValidity.today(DateTime.now()).calendar;
+    try {
+      initial = CouponDate.parse(controller.text).calendar;
+    } catch (_) {
+      /* Empty/invalid input can be corrected with the calendar. */
+    }
+    final d = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100, 12, 31),
+    );
+    if (d != null) {
+      controller.text = CouponDate(d.year, d.month, d.day).toString();
+      _changed();
+    }
+  }
+
+  Future<void> _preview() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _busy = true);
+    try {
+      final draft = _draft();
+      final signature = _signature;
+      final sample = buildIssuance(
+        draft,
+        PreviewCouponIdentityGenerator(),
+        DateTime.now(),
+        preview: true,
+      );
+      final bytes = await widget.services.couponPdf!.generate(sample);
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CouponPdfPage(bytes: bytes, preview: true),
+        ),
+      );
+      if (mounted) setState(() => _previewSignature = signature);
+    } catch (e) {
+      if (mounted) setState(() => _error = _message(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _message(Object e) {
+    if (e is ArgumentError) return e.message.toString();
+    if (e is CouponCatalogConflict) return e.message;
+    if (e is CouponPdfLayoutException || e is OperationIdentityConflict) {
+      return e.toString();
+    }
+    return 'No se pudo completar la operación. Conservamos los datos del intento para reintentar.';
+  }
+
+  Future<void> _emit() async {
+    if (_busy || _reviewing || _committed != null) return;
+    setState(() => _reviewing = true);
+    try {
+      if (_attempt == null) {
+        if (!_form.currentState!.validate()) return;
+        final draft = _draft();
+        if (_previewSignature != _signature) {
+          throw ArgumentError(
+            'Abre la vista previa de esta configuración antes de emitir.',
+          );
+        }
+        final yes = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Revisar emisión'),
+            content: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(draft.name),
+                  Text(draft.validity.label),
+                  Text(
+                    'Papel: ${draft.paper == CouponPaper.letter ? 'Carta' : 'A4'}',
+                  ),
+                  for (final a in draft.allocations)
+                    if (a.total > 0)
+                      Text('${a.distributor.fields.name}: ${a.total} cupones'),
+                  for (final p in draft.promotions)
+                    Text('${p.fields.name}: ${draft.promotionTotal(p.id)}'),
+                  Text(
+                    'Total: ${draft.total} cupones en ${draft.allocations.where((a) => a.total > 0).length} lotes.',
+                  ),
+                  const Text(
+                    'Cada cupón concede una sola promoción y un solo uso. Las condiciones y vigencias quedarán congeladas. La entrega seguirá pendiente.',
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Volver'),
+              ),
+              FilledButton(
+                key: const Key('confirm_issue'),
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Confirmar emisión'),
+              ),
+            ],
+          ),
+        );
+        if (yes != true || !mounted) return;
+        _attempt = IssueCouponsCommand.prepare(
+          draft,
+          widget.services.couponIdentities!,
+          DateTime.now(),
+        );
+      }
+      setState(() {
+        _reviewing = false;
+        _busy = true;
+        _error = null;
+      });
+      await widget.services.couponCommands!.execute(_attempt!);
+      // execute returns only after commit. From here PDF failures never reissue.
+      if (!mounted) return;
+      setState(() => _committed = _attempt!.issuance.id);
+      await _open(_committed!, generate: true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = _message(e);
+          if (e is CouponCatalogConflict) {
+            _attempt = null;
+            _previewSignature = null;
+            _selected.clear();
+            _distributors.clear();
+          }
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _reviewing = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _open(String id, {bool generate = false}) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => IssuedCouponsPage(
+            services: widget.services,
+            issuanceId: id,
+            generateOnOpen: generate,
+          ),
+        ),
+      );
+  void _new() => setState(() {
+    _attempt = null;
+    _committed = null;
+    _previewSignature = null;
+    _error = null;
+    _name.clear();
+    _end.clear();
+    _start.text = CouponValidity.today(DateTime.now()).toString();
+    _selected.clear();
+    _distributors.clear();
+    for (final row in _cells.values) {
+      for (final c in row.values) {
+        c.dispose();
+      }
+    }
+    _cells.clear();
+  });
+  @override
+  Widget build(BuildContext context) {
+    if (widget.services.coupons == null) {
+      return const Center(child: Text('Emisión no disponible.'));
+    }
+    return PopScope(
+      canPop: !_busy,
+      child: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            'Preparar emisión',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const Text(
+            'Vigencia común · America/Mexico_City. La caducidad incluye todo el día indicado.',
+          ),
+          const SizedBox(height: 16),
+          if (_committed != null) ...[
+            const Text(
+              'Cupones emitidos correctamente. Entrega pendiente.',
+              key: Key('issue_success'),
+            ),
+            FilledButton(
+              onPressed: () => _open(_committed!),
+              child: const Text('Consultar lotes y generar PDF'),
+            ),
+            TextButton(
+              onPressed: _new,
+              child: const Text('Preparar otra emisión'),
+            ),
+          ] else
+            AbsorbPointer(
+              absorbing: _busy || _reviewing || _attempt != null,
+              child: Form(
+                key: _form,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextFormField(
+                      key: const Key('issuance_name'),
+                      controller: _name,
+                      onChanged: (_) => _changed(),
+                      decoration: const InputDecoration(
+                        labelText: 'Nombre o referencia de la emisión',
+                      ),
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Escribe una referencia.'
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 16,
+                      runSpacing: 12,
+                      children: [
+                        for (final entry in [
+                          ('Inicio', _start, 'issuance_start'),
+                          ('Caducidad', _end, 'issuance_end'),
+                        ])
+                          SizedBox(
+                            width: 260,
+                            child: TextFormField(
+                              key: Key(entry.$3),
+                              controller: entry.$2,
+                              onChanged: (_) => _changed(),
+                              decoration: InputDecoration(
+                                labelText: entry.$1,
+                                hintText: 'dd/mm/aaaa',
+                                suffixIcon: IconButton(
+                                  onPressed: () => _date(entry.$2),
+                                  icon: const Icon(Icons.calendar_month),
+                                ),
+                              ),
+                              validator: (v) {
+                                try {
+                                  CouponDate.parse(v ?? '');
+                                  return null;
+                                } catch (_) {
+                                  return 'Fecha obligatoria: dd/mm/aaaa.';
+                                }
+                              },
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'Promociones comunes',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const Text(
+                      'Selecciona una o varias. Cada cupón corresponde a una sola promoción.',
+                    ),
+                    StreamBuilder<List<Promotion>>(
+                      stream: _promotions,
+                      builder: (context, s) {
+                        if (s.hasError) {
+                          return TextButton(
+                            onPressed: () => setState(
+                              () => _promotions = widget.services.promotions
+                                  .watchActive(),
+                            ),
+                            child: const Text(
+                              'Error de promociones. Reintentar',
+                            ),
+                          );
+                        }
+                        if (!s.hasData) return const LinearProgressIndicator();
+                        if (s.data!.isEmpty) {
+                          return const Text(
+                            'Añade promociones activas desde el menú → Promociones.',
+                          );
+                        }
+                        return Column(
+                          children: [
+                            for (final p in s.data!)
+                              CheckboxListTile(
+                                key: Key('select_promotion_${p.id}'),
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(p.fields.name),
+                                subtitle: Text(
+                                  '${p.fields.benefitName}${p.fields.benefitDescription.isEmpty ? '' : '\n${p.fields.benefitDescription}'}\n${p.fields.terms.isEmpty ? 'Sin condiciones adicionales' : p.fields.terms}',
+                                ),
+                                value: _selected.containsKey(p.id),
+                                onChanged: (v) {
+                                  if (v == true) {
+                                    _selected[p.id] = p;
+                                  } else {
+                                    _selected.remove(p.id);
+                                  }
+                                  _changed();
+                                },
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'Cantidades por distribuidor',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    StreamBuilder<List<Distributor>>(
+                      stream: _catalog,
+                      builder: (context, s) {
+                        if (s.hasError) {
+                          return TextButton(
+                            onPressed: () => setState(
+                              () => _catalog = widget.services.distributors
+                                  .watchActive(),
+                            ),
+                            child: const Text(
+                              'Error de distribuidores. Reintentar',
+                            ),
+                          );
+                        }
+                        if (!s.hasData) return const LinearProgressIndicator();
+                        final remaining = s.data!
+                            .where((d) => !_distributors.containsKey(d.id))
+                            .toList();
+                        return DropdownButton<String>(
+                          key: const Key('add_distribution'),
+                          isExpanded: true,
+                          value: null,
+                          hint: Text(
+                            remaining.isEmpty
+                                ? 'No hay más distribuidores activos'
+                                : 'Añadir distribuidor activo',
+                          ),
+                          items: [
+                            for (final d in remaining)
+                              DropdownMenuItem(
+                                value: d.id,
+                                child: Text(d.fields.name),
+                              ),
+                          ],
+                          onChanged: (id) {
+                            if (id == null) return;
+                            _distributors[id] = remaining.firstWhere(
+                              (d) => d.id == id,
+                            );
+                            _changed();
+                          },
+                        );
+                      },
+                    ),
+                    const Text(
+                      '0 no genera cupones. Usa enteros. Máximo 1.000 cupones por emisión.',
+                    ),
+                    if (_distributors.isNotEmpty)
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: DataTable(
+                          columns: [
+                            const DataColumn(label: Text('Distribuidor')),
+                            for (final p in _selected.values)
+                              DataColumn(
+                                label: SizedBox(
+                                  width: 140,
+                                  child: Text(p.fields.name),
+                                ),
+                                numeric: true,
+                              ),
+                            const DataColumn(
+                              label: Text('Total'),
+                              numeric: true,
+                            ),
+                            const DataColumn(label: Text('Quitar')),
+                          ],
+                          rows: [
+                            for (final d in _distributors.values)
+                              DataRow(
+                                cells: [
+                                  DataCell(Text(d.fields.name)),
+                                  for (final p in _selected.values)
+                                    DataCell(
+                                      SizedBox(
+                                        width: 130,
+                                        child: TextFormField(
+                                          key: Key('quantity_${d.id}_${p.id}'),
+                                          controller: _cell(d.id, p.id),
+                                          keyboardType: TextInputType.number,
+                                          decoration: const InputDecoration(
+                                            isDense: true,
+                                          ),
+                                          onChanged: (_) => _changed(),
+                                          validator: (v) {
+                                            try {
+                                              couponQuantity(v ?? '');
+                                              return null;
+                                            } catch (_) {
+                                              return 'Entero 0–1000';
+                                            }
+                                          },
+                                        ),
+                                      ),
+                                    ),
+                                  DataCell(Text('${_rowTotal(d.id)}')),
+                                  DataCell(
+                                    IconButton(
+                                      tooltip: 'Quitar ${d.fields.name}',
+                                      onPressed: () {
+                                        _distributors.remove(d.id);
+                                        _changed();
+                                      },
+                                      icon: const Icon(Icons.close),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            DataRow(
+                              cells: [
+                                const DataCell(Text('Totales')),
+                                for (final p in _selected.keys)
+                                  DataCell(Text('${_columnTotal(p)}')),
+                                DataCell(Text('$_total')),
+                                const DataCell(SizedBox()),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<CouponPaper>(
+                      initialValue: _paper,
+                      decoration: const InputDecoration(labelText: 'Papel'),
+                      items: const [
+                        DropdownMenuItem(
+                          value: CouponPaper.letter,
+                          child: Text('Carta'),
+                        ),
+                        DropdownMenuItem(
+                          value: CouponPaper.a4,
+                          child: Text('A4'),
+                        ),
+                      ],
+                      onChanged: (p) {
+                        if (p != null) {
+                          _paper = p;
+                          _changed();
+                        }
+                      },
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      child: Text(
+                        'Distribución inicial: aproximadamente 3 cupones por hoja, a todo el ancho, margen de 12 mm y guías de corte. Textos largos pueden usar más espacio.',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Text(
+                _error!,
+                key: const Key('issuance_error'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          if (_busy) const LinearProgressIndicator(),
+          if (_committed == null)
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                OutlinedButton.icon(
+                  key: const Key('preview_coupons'),
+                  onPressed: _busy || _reviewing || _attempt != null
+                      ? null
+                      : _preview,
+                  icon: const Icon(Icons.preview_outlined),
+                  label: const Text('Vista previa'),
+                ),
+                FilledButton.icon(
+                  key: const Key('issue_coupons'),
+                  onPressed:
+                      _busy ||
+                          _reviewing ||
+                          (_attempt == null && _previewSignature == null)
+                      ? null
+                      : _emit,
+                  icon: const Icon(Icons.confirmation_number_outlined),
+                  label: Text(
+                    _attempt == null
+                        ? 'Emitir cupones y generar PDF'
+                        : 'Reintentar la misma emisión',
+                  ),
+                ),
+              ],
+            ),
+          const Divider(height: 40),
+          Text(
+            'Emisiones guardadas',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          StreamBuilder<List<CouponIssuance>>(
+            stream: widget.services.coupons!.watchIssuances(),
+            builder: (context, s) {
+              if (s.hasError) {
+                return TextButton(
+                  onPressed: () => setState(() {}),
+                  child: const Text('No se pudo consultar. Reintentar'),
+                );
+              }
+              if (!s.hasData) return const LinearProgressIndicator();
+              if (s.data!.isEmpty) {
+                return const Text('Aún no hay lotes emitidos.');
+              }
+              return Column(
+                children: [
+                  for (final i in s.data!)
+                    Card(
+                      child: ListTile(
+                        key: Key('issuance_${i.id}'),
+                        title: Text(i.name),
+                        subtitle: Text(
+                          '${i.total} cupones · ${i.batches.length} lotes · ${i.validity.label}',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => _open(i.id),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
 }

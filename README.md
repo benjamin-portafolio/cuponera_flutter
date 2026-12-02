@@ -1,8 +1,54 @@
 # Cuponera
 
-Proyecto Flutter con **Distribuidores** y **Promociones**, y acceso a
-**Configuración de cupones** (contenido vacío). SQLite/Drift conserva los
+Proyecto Flutter con **Datos del negocio**, **Distribuidores**, **Promociones** y
+**Configuración de cupones** con emisión atómica, consulta y PDF. SQLite/Drift conserva los
 catálogos y su historia local con eventos transaccionales en standalone.
+
+## Usar Datos del negocio
+
+1. Menú lateral → **Datos del negocio**.
+2. Captura **Nombre del negocio** (obligatorio), descripción, dirección,
+   horario de atención y teléfono (opcionales). Horario libre, admite varias
+   líneas; el teléfono conserva prefijos, ceros y extensiones.
+3. Pulsa **Guardar**. Al volver a abrir, se precargan los datos guardados para editar.
+   Los textos se recortan y los opcionales vacíos se guardan como NULL.
+4. **Recargar datos guardados** pide confirmar el descarte del borrador.
+   Una revisión modificada externamente exige recargar antes de guardar.
+
+Hay un perfil por base local y no se crea hasta el primer guardado válido.
+Sin cambios no se agrega historia; durante el guardado se bloquea doble envío.
+Ante un error se conserva el intento completo para reintentar; recargar permite
+revisar lo persistido y volver a editar. Los datos del negocio todavía no se
+incorporan al PDF ni modifican cupones anteriores. Detalles: [Perfil del negocio](docs/negocio.md).
+
+## Usar Configuración de cupones
+
+1. Ejecuta `flutter run` y abre menú → **Configuración de cupones**. Da de alta
+   al menos una promoción y un distribuidor activos desde sus catálogos.
+2. Escribe nombre/referencia, inicio (hoy en America/Mexico_City) y caducidad.
+   Usa calendario o dd/mm/aaaa. La caducidad incluye todo ese día local.
+3. Selecciona las promociones comunes y añade distribuidores. Captura enteros
+   por combinación; 0 omite esa combinación. Consulta totales. Máximo 1.000 por emisión.
+4. Elige Carta/A4 y abre **Vista previa**: solo muestras DEMO sin valor.
+   Vuelve, pulsa **Emitir cupones y generar PDF** y confirma el resumen.
+5. El commit crea todos los lotes/cupones juntos y después abre su PDF. Desde
+   **Emisiones guardadas** consulta lotes/folios y genera, comparte/descarga o imprime.
+   Si falla el PDF, regénéralo desde esa emisión sin volver a emitir.
+
+Cada cupón concede una sola promoción y un uso; conserva snapshot del distribuidor,
+beneficio, condiciones y vigencia. Código Code 128 con 128 bits aleatorios seguros,
+folio e identidad independientes. La reimpresión conserva esos datos y no aumenta
+emitidos. PDF no marca entrega: queda pendiente. No hay edición de lo emitido.
+
+Tarjetas a todo el ancho, margen de 12 mm, guías y aproximadamente 3 por hoja.
+Textos largos reducen la cantidad por página; no se recortan condiciones. Una tarjeta
+que excede una hoja impide la vista previa: revisa sus textos en el catálogo antes
+de emitir. Imprime al 100 % con el papel elegido. Se requiere validación física
+con impresora/lector; la validación digital no la sustituye. No hay escaneo/canje,
+identificación de personas, cancelación ni autoridad común entre bases offline.
+
+Detalles: [Emisión y PDF](docs/cupones.md). Muestras no canjeables reproducibles:
+`dart run tool/coupon_pdf_fixture.dart`.
 
 ## Usar Promociones
 
@@ -21,9 +67,8 @@ otras. Nombre/beneficio se recortan; descripción/condiciones vacías se guardan
 como texto vacío, sin inventar contenido. El formulario bloquea doble envío y
 cancelación durante el commit; conserva datos e identidad del intento ante
 error. No hay reactivación, borrado físico, descuentos calculados ni importes.
-La vigencia se definirá en la cabecera de cada lote al emitir: lotes mixtos, emisión, impresión y canje
-siguen pendientes y no tienen tablas instaladas. La emisión futura debe congelar
-sus propios snapshots y no leer la promesa histórica del catálogo mutable.
+La vigencia se configura en el lote al emitir. Emisión y PDF conservan sus propios
+snapshots; editar el catálogo no cambia cupones ya emitidos. Canje/escaneo siguen pendientes.
 
 Detalles y evidencia: [Promociones](docs/promociones.md).
 
@@ -93,16 +138,15 @@ flutter build web
 flutter build apk --debug
 ```
 
-El esquema actual es **v3**, exportado sin datos en
-`drift_schemas/drift_schema_v3.json`: local_installations, events, distributors,
-benefits y campaigns. Conservamos exportaciones v1/v2 y helpers de migración. v1→v3 añade
-benefits/campaigns sin fechas; v2→v3 reconstruye solo campaigns sin defaults
-de vigencia. Conserva instalación, identidades, revisiones, distribuidores,
-beneficios, secuencias y payloads históricos. Nuevos eventos de promociones v2,
-lectura histórica v1 explícita. No reinstales ni borres la base.
-Nativo guarda cuponera.sqlite en documentos de la app; web usa el origen del
-navegador. Bases desconocidas/versiones no soportadas se rechazan sin borrarlas.
-No se crean cupones, lotes, usuarios ni sincronización remota.
+El esquema actual es **v5** de nueve tablas, exportado sin datos en
+`drift_schemas/drift_schema_v5.json`. Añade business_profile al v4 sin modificar
+las ocho tablas anteriores. Se conservan exportaciones v1/v2/v3/v4 y helpers. Migraciones desde
+v1/v2/v3/v4 conservan instalación, identidades, revisiones, secuencias e historia;
+v2 también retira los defaults de campaigns. No reinstales ni borres la base.
+Nativo guarda cuponera.sqlite en documentos; web usa el origen del navegador.
+Bases desconocidas/versiones no soportadas se rechazan sin borrarlas. No se crean
+canjes, usuarios, event_refs ni sincronización remota. Fuentes y visor PDF se incluyen
+localmente con licencias; imprimir/compartir depende del sistema.
 
 Capas: presentation → comandos por módulo → payload tipado → LocalEventStore
 transaccional → EventProcessor → handler con puerto de proyección → Drift →
@@ -112,4 +156,4 @@ assets wasm/worker y regeneración web consulta `docs/web_sqlite_assets.md`.
 
 El análisis y las decisiones se conservan en la bóveda Obsidian
 `Cuponera/analisis` de Google Drive. Distribuidores sustituye stores/tiendas del
-modelo propuesto; futuras FK de lotes serán distributor_id → distributors.id.
+modelo propuesto; la FK de lotes es distributor_id → distributors.id.

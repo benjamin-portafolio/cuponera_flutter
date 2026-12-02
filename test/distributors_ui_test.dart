@@ -289,6 +289,8 @@ void main() {
   uiTest('listado muestra carga/error y permite reintentar', (tester) async {
     final controller = StreamController<List<domain.Distributor>>.broadcast();
     final controlled = AppServices(
+      businessProfile: services.businessProfile,
+      businessCommands: services.businessCommands,
       promotions: services.promotions,
       promotionCommands: services.promotionCommands,
       distributors: ControlledRepository(controller.stream),
@@ -327,6 +329,8 @@ Future<void> _seed(AppServices services) => services.commands.execute(
 );
 AppServices _withStore(AppServices services, LocalEventStore store) =>
     AppServices(
+      businessProfile: services.businessProfile,
+      businessCommands: services.businessCommands,
       promotions: services.promotions,
       promotionCommands: services.promotionCommands,
       distributors: services.distributors,

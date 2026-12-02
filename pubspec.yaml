@@ -38,6 +38,11 @@ dependencies:
   drift_flutter: ^0.3.1
   uuid: ^4.6.0
   sqlite3: 3.5.2
+  pdf: ^3.12.0
+  printing: ^5.14.3
+  timezone: ^0.11.2
+  # pdf 3.12 constrains archive <4.1; image 4.11 calls an unavailable decodeLazy.
+  image: 4.5.4
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +69,8 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  assets:
+    - assets/fonts/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

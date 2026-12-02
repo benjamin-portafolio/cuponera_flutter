@@ -25,8 +25,8 @@ void main() {
   for (final invalid in [false, true]) {
     test(
       invalid
-          ? 'fallo v2 → v3 revierte esquema, filas y user_version'
-          : 'v2 → v3 conserva filas, revisiones e historia activa/inactiva sin fechas',
+          ? 'fallo v2 → v5 revierte esquema, filas y user_version'
+          : 'v2 → v5 conserva filas, revisiones e historia activa/inactiva sin fechas',
       () async {
         final verifier = SchemaVerifier(GeneratedHelper());
         final old = await verifier.schemaAt(2);
@@ -132,7 +132,7 @@ void main() {
           }
           await verifier.migrateAndValidate(
             db,
-            3,
+            5,
             options: const ValidationOptions(validateDropped: true),
           );
           final services = await AppServices.open(db);
