@@ -66,7 +66,46 @@ class Distributors extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [LocalInstallations, Events, Distributors])
+/// Owned benefit: the catalog never shares it across promotions.
+class Benefits extends Table {
+  TextColumn get benefitId => text()();
+  TextColumn get name =>
+      text().check(name.trim().length.isBiggerThanValue(0))();
+  TextColumn get description => text()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer().check(version.isBiggerThanValue(0))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  @ReferenceName('createdBenefits')
+  TextColumn get createdEventId => text().references(Events, #eventId)();
+  @ReferenceName('lastChangedBenefits')
+  TextColumn get lastEventId => text().references(Events, #eventId)();
+  @override
+  Set<Column> get primaryKey => {benefitId};
+}
+
+class Campaigns extends Table {
+  TextColumn get campaignId => text()();
+  TextColumn get benefitId =>
+      text().unique().references(Benefits, #benefitId)();
+  TextColumn get name =>
+      text().check(name.trim().length.isBiggerThanValue(0))();
+  TextColumn get terms => text()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer().check(version.isBiggerThanValue(0))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  @ReferenceName('createdCampaigns')
+  TextColumn get createdEventId => text().references(Events, #eventId)();
+  @ReferenceName('lastChangedCampaigns')
+  TextColumn get lastEventId => text().references(Events, #eventId)();
+  @override
+  Set<Column> get primaryKey => {campaignId};
+}
+
+@DriftDatabase(
+  tables: [LocalInstallations, Events, Distributors, Benefits, Campaigns],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
   factory AppDatabase.persistent() => AppDatabase(
@@ -88,7 +127,7 @@ class AppDatabase extends _$AppDatabase {
     ),
   );
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
@@ -100,9 +139,51 @@ class AppDatabase extends _$AppDatabase {
       }
       await m.createAll();
     },
-    onUpgrade: (m, from, to) async => throw StateError(
-      'Migración $from → $to no soportada. Se conserva la base.',
-    ),
+    onUpgrade: (m, from, to) async {
+      if ((from != 1 && from != 2) || to != 3) {
+        throw StateError(
+          'Migración $from → $to no soportada. Se conserva la base.',
+        );
+      }
+      final existing = (await customSelect(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
+      ).get()).map((row) => row.read<String>('name')).toList();
+      final expected = from == 1
+          ? 'distributors,events,local_installations'
+          : 'benefits,campaigns,distributors,events,local_installations';
+      if (existing.join(',') != expected) {
+        throw StateError(
+          'Esquema v$from no reconocido. Se conserva sin modificarlo.',
+        );
+      }
+      await transaction(() async {
+        if (from == 1) {
+          await m.createTable(benefits);
+          await m.createTable(campaigns);
+        } else {
+          final columns = (await customSelect(
+            'PRAGMA table_info(campaigns)',
+          ).get()).map((row) => row.read<String>('name')).toSet();
+          final expectedColumns = {
+            ...campaigns.$columns.map((column) => column.$name),
+            'default_valid_from',
+            'default_expires_at',
+          };
+          if (columns.length != expectedColumns.length ||
+              !columns.containsAll(expectedColumns)) {
+            throw StateError(
+              'Columnas v2 no reconocidas. Se conserva la base.',
+            );
+          }
+          // No installed table references campaigns. Rebuild only this projection,
+          // retaining identities, revisions and audit links; never rewrite events.
+          await m.alterTable(TableMigration(campaigns));
+        }
+        if ((await customSelect('PRAGMA foreign_key_check').get()).isNotEmpty) {
+          throw StateError('La migración contiene referencias inválidas.');
+        }
+      });
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       if ((await customSelect(

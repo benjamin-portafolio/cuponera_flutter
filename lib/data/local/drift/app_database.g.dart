@@ -1862,6 +1862,1229 @@ class DistributorsCompanion extends UpdateCompanion<Distributor> {
   }
 }
 
+class $BenefitsTable extends Benefits with TableInfo<$BenefitsTable, Benefit> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BenefitsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _benefitIdMeta = const VerificationMeta(
+    'benefitId',
+  );
+  @override
+  late final GeneratedColumn<String> benefitId = GeneratedColumn<String>(
+    'benefit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(
+      StringExpressionOperators(name).trim().length,
+    ).isBiggerThanValue(0),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdEventIdMeta = const VerificationMeta(
+    'createdEventId',
+  );
+  @override
+  late final GeneratedColumn<String> createdEventId = GeneratedColumn<String>(
+    'created_event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (event_id)',
+    ),
+  );
+  static const VerificationMeta _lastEventIdMeta = const VerificationMeta(
+    'lastEventId',
+  );
+  @override
+  late final GeneratedColumn<String> lastEventId = GeneratedColumn<String>(
+    'last_event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (event_id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    benefitId,
+    name,
+    description,
+    active,
+    version,
+    createdAt,
+    updatedAt,
+    createdEventId,
+    lastEventId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'benefits';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Benefit> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('benefit_id')) {
+      context.handle(
+        _benefitIdMeta,
+        benefitId.isAcceptableOrUnknown(data['benefit_id']!, _benefitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_benefitIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_descriptionMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('created_event_id')) {
+      context.handle(
+        _createdEventIdMeta,
+        createdEventId.isAcceptableOrUnknown(
+          data['created_event_id']!,
+          _createdEventIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdEventIdMeta);
+    }
+    if (data.containsKey('last_event_id')) {
+      context.handle(
+        _lastEventIdMeta,
+        lastEventId.isAcceptableOrUnknown(
+          data['last_event_id']!,
+          _lastEventIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastEventIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {benefitId};
+  @override
+  Benefit map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Benefit(
+      benefitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}benefit_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      createdEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_event_id'],
+      )!,
+      lastEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_event_id'],
+      )!,
+    );
+  }
+
+  @override
+  $BenefitsTable createAlias(String alias) {
+    return $BenefitsTable(attachedDatabase, alias);
+  }
+}
+
+class Benefit extends DataClass implements Insertable<Benefit> {
+  final String benefitId;
+  final String name;
+  final String description;
+  final bool active;
+  final int version;
+  final int createdAt;
+  final int updatedAt;
+  final String createdEventId;
+  final String lastEventId;
+  const Benefit({
+    required this.benefitId,
+    required this.name,
+    required this.description,
+    required this.active,
+    required this.version,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.createdEventId,
+    required this.lastEventId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['benefit_id'] = Variable<String>(benefitId);
+    map['name'] = Variable<String>(name);
+    map['description'] = Variable<String>(description);
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['created_event_id'] = Variable<String>(createdEventId);
+    map['last_event_id'] = Variable<String>(lastEventId);
+    return map;
+  }
+
+  BenefitsCompanion toCompanion(bool nullToAbsent) {
+    return BenefitsCompanion(
+      benefitId: Value(benefitId),
+      name: Value(name),
+      description: Value(description),
+      active: Value(active),
+      version: Value(version),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      createdEventId: Value(createdEventId),
+      lastEventId: Value(lastEventId),
+    );
+  }
+
+  factory Benefit.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Benefit(
+      benefitId: serializer.fromJson<String>(json['benefitId']),
+      name: serializer.fromJson<String>(json['name']),
+      description: serializer.fromJson<String>(json['description']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      createdEventId: serializer.fromJson<String>(json['createdEventId']),
+      lastEventId: serializer.fromJson<String>(json['lastEventId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'benefitId': serializer.toJson<String>(benefitId),
+      'name': serializer.toJson<String>(name),
+      'description': serializer.toJson<String>(description),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'createdEventId': serializer.toJson<String>(createdEventId),
+      'lastEventId': serializer.toJson<String>(lastEventId),
+    };
+  }
+
+  Benefit copyWith({
+    String? benefitId,
+    String? name,
+    String? description,
+    bool? active,
+    int? version,
+    int? createdAt,
+    int? updatedAt,
+    String? createdEventId,
+    String? lastEventId,
+  }) => Benefit(
+    benefitId: benefitId ?? this.benefitId,
+    name: name ?? this.name,
+    description: description ?? this.description,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    createdEventId: createdEventId ?? this.createdEventId,
+    lastEventId: lastEventId ?? this.lastEventId,
+  );
+  Benefit copyWithCompanion(BenefitsCompanion data) {
+    return Benefit(
+      benefitId: data.benefitId.present ? data.benefitId.value : this.benefitId,
+      name: data.name.present ? data.name.value : this.name,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      createdEventId: data.createdEventId.present
+          ? data.createdEventId.value
+          : this.createdEventId,
+      lastEventId: data.lastEventId.present
+          ? data.lastEventId.value
+          : this.lastEventId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Benefit(')
+          ..write('benefitId: $benefitId, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('createdEventId: $createdEventId, ')
+          ..write('lastEventId: $lastEventId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    benefitId,
+    name,
+    description,
+    active,
+    version,
+    createdAt,
+    updatedAt,
+    createdEventId,
+    lastEventId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Benefit &&
+          other.benefitId == this.benefitId &&
+          other.name == this.name &&
+          other.description == this.description &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.createdEventId == this.createdEventId &&
+          other.lastEventId == this.lastEventId);
+}
+
+class BenefitsCompanion extends UpdateCompanion<Benefit> {
+  final Value<String> benefitId;
+  final Value<String> name;
+  final Value<String> description;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> createdEventId;
+  final Value<String> lastEventId;
+  final Value<int> rowid;
+  const BenefitsCompanion({
+    this.benefitId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.description = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.createdEventId = const Value.absent(),
+    this.lastEventId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  BenefitsCompanion.insert({
+    required String benefitId,
+    required String name,
+    required String description,
+    required bool active,
+    required int version,
+    required int createdAt,
+    required int updatedAt,
+    required String createdEventId,
+    required String lastEventId,
+    this.rowid = const Value.absent(),
+  }) : benefitId = Value(benefitId),
+       name = Value(name),
+       description = Value(description),
+       active = Value(active),
+       version = Value(version),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       createdEventId = Value(createdEventId),
+       lastEventId = Value(lastEventId);
+  static Insertable<Benefit> custom({
+    Expression<String>? benefitId,
+    Expression<String>? name,
+    Expression<String>? description,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? createdEventId,
+    Expression<String>? lastEventId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (benefitId != null) 'benefit_id': benefitId,
+      if (name != null) 'name': name,
+      if (description != null) 'description': description,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (createdEventId != null) 'created_event_id': createdEventId,
+      if (lastEventId != null) 'last_event_id': lastEventId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  BenefitsCompanion copyWith({
+    Value<String>? benefitId,
+    Value<String>? name,
+    Value<String>? description,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? createdEventId,
+    Value<String>? lastEventId,
+    Value<int>? rowid,
+  }) {
+    return BenefitsCompanion(
+      benefitId: benefitId ?? this.benefitId,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      createdEventId: createdEventId ?? this.createdEventId,
+      lastEventId: lastEventId ?? this.lastEventId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (benefitId.present) {
+      map['benefit_id'] = Variable<String>(benefitId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (createdEventId.present) {
+      map['created_event_id'] = Variable<String>(createdEventId.value);
+    }
+    if (lastEventId.present) {
+      map['last_event_id'] = Variable<String>(lastEventId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BenefitsCompanion(')
+          ..write('benefitId: $benefitId, ')
+          ..write('name: $name, ')
+          ..write('description: $description, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('createdEventId: $createdEventId, ')
+          ..write('lastEventId: $lastEventId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CampaignsTable extends Campaigns
+    with TableInfo<$CampaignsTable, Campaign> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CampaignsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _campaignIdMeta = const VerificationMeta(
+    'campaignId',
+  );
+  @override
+  late final GeneratedColumn<String> campaignId = GeneratedColumn<String>(
+    'campaign_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _benefitIdMeta = const VerificationMeta(
+    'benefitId',
+  );
+  @override
+  late final GeneratedColumn<String> benefitId = GeneratedColumn<String>(
+    'benefit_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES benefits (benefit_id)',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(
+      StringExpressionOperators(name).trim().length,
+    ).isBiggerThanValue(0),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _termsMeta = const VerificationMeta('terms');
+  @override
+  late final GeneratedColumn<String> terms = GeneratedColumn<String>(
+    'terms',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    check: () => ComparableExpr(version).isBiggerThanValue(0),
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdEventIdMeta = const VerificationMeta(
+    'createdEventId',
+  );
+  @override
+  late final GeneratedColumn<String> createdEventId = GeneratedColumn<String>(
+    'created_event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (event_id)',
+    ),
+  );
+  static const VerificationMeta _lastEventIdMeta = const VerificationMeta(
+    'lastEventId',
+  );
+  @override
+  late final GeneratedColumn<String> lastEventId = GeneratedColumn<String>(
+    'last_event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (event_id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    campaignId,
+    benefitId,
+    name,
+    terms,
+    active,
+    version,
+    createdAt,
+    updatedAt,
+    createdEventId,
+    lastEventId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'campaigns';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Campaign> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('campaign_id')) {
+      context.handle(
+        _campaignIdMeta,
+        campaignId.isAcceptableOrUnknown(data['campaign_id']!, _campaignIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_campaignIdMeta);
+    }
+    if (data.containsKey('benefit_id')) {
+      context.handle(
+        _benefitIdMeta,
+        benefitId.isAcceptableOrUnknown(data['benefit_id']!, _benefitIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_benefitIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('terms')) {
+      context.handle(
+        _termsMeta,
+        terms.isAcceptableOrUnknown(data['terms']!, _termsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_termsMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('created_event_id')) {
+      context.handle(
+        _createdEventIdMeta,
+        createdEventId.isAcceptableOrUnknown(
+          data['created_event_id']!,
+          _createdEventIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdEventIdMeta);
+    }
+    if (data.containsKey('last_event_id')) {
+      context.handle(
+        _lastEventIdMeta,
+        lastEventId.isAcceptableOrUnknown(
+          data['last_event_id']!,
+          _lastEventIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastEventIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {campaignId};
+  @override
+  Campaign map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Campaign(
+      campaignId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}campaign_id'],
+      )!,
+      benefitId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}benefit_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      terms: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}terms'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      createdEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_event_id'],
+      )!,
+      lastEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_event_id'],
+      )!,
+    );
+  }
+
+  @override
+  $CampaignsTable createAlias(String alias) {
+    return $CampaignsTable(attachedDatabase, alias);
+  }
+}
+
+class Campaign extends DataClass implements Insertable<Campaign> {
+  final String campaignId;
+  final String benefitId;
+  final String name;
+  final String terms;
+  final bool active;
+  final int version;
+  final int createdAt;
+  final int updatedAt;
+  final String createdEventId;
+  final String lastEventId;
+  const Campaign({
+    required this.campaignId,
+    required this.benefitId,
+    required this.name,
+    required this.terms,
+    required this.active,
+    required this.version,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.createdEventId,
+    required this.lastEventId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['campaign_id'] = Variable<String>(campaignId);
+    map['benefit_id'] = Variable<String>(benefitId);
+    map['name'] = Variable<String>(name);
+    map['terms'] = Variable<String>(terms);
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    map['created_event_id'] = Variable<String>(createdEventId);
+    map['last_event_id'] = Variable<String>(lastEventId);
+    return map;
+  }
+
+  CampaignsCompanion toCompanion(bool nullToAbsent) {
+    return CampaignsCompanion(
+      campaignId: Value(campaignId),
+      benefitId: Value(benefitId),
+      name: Value(name),
+      terms: Value(terms),
+      active: Value(active),
+      version: Value(version),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      createdEventId: Value(createdEventId),
+      lastEventId: Value(lastEventId),
+    );
+  }
+
+  factory Campaign.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Campaign(
+      campaignId: serializer.fromJson<String>(json['campaignId']),
+      benefitId: serializer.fromJson<String>(json['benefitId']),
+      name: serializer.fromJson<String>(json['name']),
+      terms: serializer.fromJson<String>(json['terms']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      createdEventId: serializer.fromJson<String>(json['createdEventId']),
+      lastEventId: serializer.fromJson<String>(json['lastEventId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'campaignId': serializer.toJson<String>(campaignId),
+      'benefitId': serializer.toJson<String>(benefitId),
+      'name': serializer.toJson<String>(name),
+      'terms': serializer.toJson<String>(terms),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'createdEventId': serializer.toJson<String>(createdEventId),
+      'lastEventId': serializer.toJson<String>(lastEventId),
+    };
+  }
+
+  Campaign copyWith({
+    String? campaignId,
+    String? benefitId,
+    String? name,
+    String? terms,
+    bool? active,
+    int? version,
+    int? createdAt,
+    int? updatedAt,
+    String? createdEventId,
+    String? lastEventId,
+  }) => Campaign(
+    campaignId: campaignId ?? this.campaignId,
+    benefitId: benefitId ?? this.benefitId,
+    name: name ?? this.name,
+    terms: terms ?? this.terms,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    createdEventId: createdEventId ?? this.createdEventId,
+    lastEventId: lastEventId ?? this.lastEventId,
+  );
+  Campaign copyWithCompanion(CampaignsCompanion data) {
+    return Campaign(
+      campaignId: data.campaignId.present
+          ? data.campaignId.value
+          : this.campaignId,
+      benefitId: data.benefitId.present ? data.benefitId.value : this.benefitId,
+      name: data.name.present ? data.name.value : this.name,
+      terms: data.terms.present ? data.terms.value : this.terms,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      createdEventId: data.createdEventId.present
+          ? data.createdEventId.value
+          : this.createdEventId,
+      lastEventId: data.lastEventId.present
+          ? data.lastEventId.value
+          : this.lastEventId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Campaign(')
+          ..write('campaignId: $campaignId, ')
+          ..write('benefitId: $benefitId, ')
+          ..write('name: $name, ')
+          ..write('terms: $terms, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('createdEventId: $createdEventId, ')
+          ..write('lastEventId: $lastEventId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    campaignId,
+    benefitId,
+    name,
+    terms,
+    active,
+    version,
+    createdAt,
+    updatedAt,
+    createdEventId,
+    lastEventId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Campaign &&
+          other.campaignId == this.campaignId &&
+          other.benefitId == this.benefitId &&
+          other.name == this.name &&
+          other.terms == this.terms &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.createdEventId == this.createdEventId &&
+          other.lastEventId == this.lastEventId);
+}
+
+class CampaignsCompanion extends UpdateCompanion<Campaign> {
+  final Value<String> campaignId;
+  final Value<String> benefitId;
+  final Value<String> name;
+  final Value<String> terms;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<String> createdEventId;
+  final Value<String> lastEventId;
+  final Value<int> rowid;
+  const CampaignsCompanion({
+    this.campaignId = const Value.absent(),
+    this.benefitId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.terms = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.createdEventId = const Value.absent(),
+    this.lastEventId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CampaignsCompanion.insert({
+    required String campaignId,
+    required String benefitId,
+    required String name,
+    required String terms,
+    required bool active,
+    required int version,
+    required int createdAt,
+    required int updatedAt,
+    required String createdEventId,
+    required String lastEventId,
+    this.rowid = const Value.absent(),
+  }) : campaignId = Value(campaignId),
+       benefitId = Value(benefitId),
+       name = Value(name),
+       terms = Value(terms),
+       active = Value(active),
+       version = Value(version),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       createdEventId = Value(createdEventId),
+       lastEventId = Value(lastEventId);
+  static Insertable<Campaign> custom({
+    Expression<String>? campaignId,
+    Expression<String>? benefitId,
+    Expression<String>? name,
+    Expression<String>? terms,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? createdEventId,
+    Expression<String>? lastEventId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (campaignId != null) 'campaign_id': campaignId,
+      if (benefitId != null) 'benefit_id': benefitId,
+      if (name != null) 'name': name,
+      if (terms != null) 'terms': terms,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (createdEventId != null) 'created_event_id': createdEventId,
+      if (lastEventId != null) 'last_event_id': lastEventId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CampaignsCompanion copyWith({
+    Value<String>? campaignId,
+    Value<String>? benefitId,
+    Value<String>? name,
+    Value<String>? terms,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<String>? createdEventId,
+    Value<String>? lastEventId,
+    Value<int>? rowid,
+  }) {
+    return CampaignsCompanion(
+      campaignId: campaignId ?? this.campaignId,
+      benefitId: benefitId ?? this.benefitId,
+      name: name ?? this.name,
+      terms: terms ?? this.terms,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      createdEventId: createdEventId ?? this.createdEventId,
+      lastEventId: lastEventId ?? this.lastEventId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (campaignId.present) {
+      map['campaign_id'] = Variable<String>(campaignId.value);
+    }
+    if (benefitId.present) {
+      map['benefit_id'] = Variable<String>(benefitId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (terms.present) {
+      map['terms'] = Variable<String>(terms.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (createdEventId.present) {
+      map['created_event_id'] = Variable<String>(createdEventId.value);
+    }
+    if (lastEventId.present) {
+      map['last_event_id'] = Variable<String>(lastEventId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CampaignsCompanion(')
+          ..write('campaignId: $campaignId, ')
+          ..write('benefitId: $benefitId, ')
+          ..write('name: $name, ')
+          ..write('terms: $terms, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('createdEventId: $createdEventId, ')
+          ..write('lastEventId: $lastEventId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1869,6 +3092,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LocalInstallationsTable(this);
   late final $EventsTable events = $EventsTable(this);
   late final $DistributorsTable distributors = $DistributorsTable(this);
+  late final $BenefitsTable benefits = $BenefitsTable(this);
+  late final $CampaignsTable campaigns = $CampaignsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1877,6 +3102,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localInstallations,
     events,
     distributors,
+    benefits,
+    campaigns,
   ];
 }
 
@@ -2281,6 +3508,80 @@ final class $$EventsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$BenefitsTable, List<Benefit>>
+  _createdBenefitsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.benefits,
+    aliasName: 'events__event_id__benefits__created_event_id',
+  );
+
+  $$BenefitsTableProcessedTableManager get createdBenefits {
+    final manager = $$BenefitsTableTableManager($_db, $_db.benefits).filter(
+      (f) =>
+          f.createdEventId.eventId.sqlEquals($_itemColumn<String>('event_id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_createdBenefitsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$BenefitsTable, List<Benefit>>
+  _lastChangedBenefitsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.benefits,
+    aliasName: 'events__event_id__benefits__last_event_id',
+  );
+
+  $$BenefitsTableProcessedTableManager get lastChangedBenefits {
+    final manager = $$BenefitsTableTableManager($_db, $_db.benefits).filter(
+      (f) => f.lastEventId.eventId.sqlEquals($_itemColumn<String>('event_id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(
+      _lastChangedBenefitsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CampaignsTable, List<Campaign>>
+  _createdCampaignsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.campaigns,
+    aliasName: 'events__event_id__campaigns__created_event_id',
+  );
+
+  $$CampaignsTableProcessedTableManager get createdCampaigns {
+    final manager = $$CampaignsTableTableManager($_db, $_db.campaigns).filter(
+      (f) =>
+          f.createdEventId.eventId.sqlEquals($_itemColumn<String>('event_id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_createdCampaignsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CampaignsTable, List<Campaign>>
+  _lastChangedCampaignsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.campaigns,
+    aliasName: 'events__event_id__campaigns__last_event_id',
+  );
+
+  $$CampaignsTableProcessedTableManager get lastChangedCampaigns {
+    final manager = $$CampaignsTableTableManager($_db, $_db.campaigns).filter(
+      (f) => f.lastEventId.eventId.sqlEquals($_itemColumn<String>('event_id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(
+      _lastChangedCampaignsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$EventsTableFilterComposer
@@ -2416,6 +3717,106 @@ class $$EventsTableFilterComposer
           }) => $$DistributorsTableFilterComposer(
             $db: $db,
             $table: $db.distributors,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> createdBenefits(
+    Expression<bool> Function($$BenefitsTableFilterComposer f) f,
+  ) {
+    final $$BenefitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.benefits,
+      getReferencedColumn: (t) => t.createdEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BenefitsTableFilterComposer(
+            $db: $db,
+            $table: $db.benefits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> lastChangedBenefits(
+    Expression<bool> Function($$BenefitsTableFilterComposer f) f,
+  ) {
+    final $$BenefitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.benefits,
+      getReferencedColumn: (t) => t.lastEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BenefitsTableFilterComposer(
+            $db: $db,
+            $table: $db.benefits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> createdCampaigns(
+    Expression<bool> Function($$CampaignsTableFilterComposer f) f,
+  ) {
+    final $$CampaignsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.createdEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> lastChangedCampaigns(
+    Expression<bool> Function($$CampaignsTableFilterComposer f) f,
+  ) {
+    final $$CampaignsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.lastEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaigns,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2657,6 +4058,106 @@ class $$EventsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> createdBenefits<T extends Object>(
+    Expression<T> Function($$BenefitsTableAnnotationComposer a) f,
+  ) {
+    final $$BenefitsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.benefits,
+      getReferencedColumn: (t) => t.createdEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BenefitsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.benefits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> lastChangedBenefits<T extends Object>(
+    Expression<T> Function($$BenefitsTableAnnotationComposer a) f,
+  ) {
+    final $$BenefitsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.benefits,
+      getReferencedColumn: (t) => t.lastEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BenefitsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.benefits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> createdCampaigns<T extends Object>(
+    Expression<T> Function($$CampaignsTableAnnotationComposer a) f,
+  ) {
+    final $$CampaignsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.createdEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> lastChangedCampaigns<T extends Object>(
+    Expression<T> Function($$CampaignsTableAnnotationComposer a) f,
+  ) {
+    final $$CampaignsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.lastEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$EventsTableTableManager
@@ -2676,6 +4177,10 @@ class $$EventsTableTableManager
             bool deviceId,
             bool createdDistributors,
             bool lastChangedDistributors,
+            bool createdBenefits,
+            bool lastChangedBenefits,
+            bool createdCampaigns,
+            bool lastChangedCampaigns,
           })
         > {
   $$EventsTableTableManager(_$AppDatabase db, $EventsTable table)
@@ -2764,12 +4269,20 @@ class $$EventsTableTableManager
                 deviceId = false,
                 createdDistributors = false,
                 lastChangedDistributors = false,
+                createdBenefits = false,
+                lastChangedBenefits = false,
+                createdCampaigns = false,
+                lastChangedCampaigns = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (createdDistributors) db.distributors,
                     if (lastChangedDistributors) db.distributors,
+                    if (createdBenefits) db.benefits,
+                    if (lastChangedBenefits) db.benefits,
+                    if (createdCampaigns) db.campaigns,
+                    if (lastChangedCampaigns) db.campaigns,
                   ],
                   addJoins:
                       <
@@ -2847,6 +4360,82 @@ class $$EventsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (createdBenefits)
+                        await $_getPrefetchedData<Event, $EventsTable, Benefit>(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._createdBenefitsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).createdBenefits,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.createdEventId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (lastChangedBenefits)
+                        await $_getPrefetchedData<Event, $EventsTable, Benefit>(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._lastChangedBenefitsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).lastChangedBenefits,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.lastEventId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (createdCampaigns)
+                        await $_getPrefetchedData<
+                          Event,
+                          $EventsTable,
+                          Campaign
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._createdCampaignsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).createdCampaigns,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.createdEventId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (lastChangedCampaigns)
+                        await $_getPrefetchedData<
+                          Event,
+                          $EventsTable,
+                          Campaign
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._lastChangedCampaignsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).lastChangedCampaigns,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.lastEventId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2871,6 +4460,10 @@ typedef $$EventsTableProcessedTableManager =
         bool deviceId,
         bool createdDistributors,
         bool lastChangedDistributors,
+        bool createdBenefits,
+        bool lastChangedBenefits,
+        bool createdCampaigns,
+        bool lastChangedCampaigns,
       })
     >;
 typedef $$DistributorsTableCreateCompanionBuilder =
@@ -3416,6 +5009,1189 @@ typedef $$DistributorsTableProcessedTableManager =
       Distributor,
       PrefetchHooks Function({bool createdEventId, bool lastEventId})
     >;
+typedef $$BenefitsTableCreateCompanionBuilder =
+    BenefitsCompanion Function({
+      required String benefitId,
+      required String name,
+      required String description,
+      required bool active,
+      required int version,
+      required int createdAt,
+      required int updatedAt,
+      required String createdEventId,
+      required String lastEventId,
+      Value<int> rowid,
+    });
+typedef $$BenefitsTableUpdateCompanionBuilder =
+    BenefitsCompanion Function({
+      Value<String> benefitId,
+      Value<String> name,
+      Value<String> description,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<String> createdEventId,
+      Value<String> lastEventId,
+      Value<int> rowid,
+    });
+
+final class $$BenefitsTableReferences
+    extends BaseReferences<_$AppDatabase, $BenefitsTable, Benefit> {
+  $$BenefitsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $EventsTable _createdEventIdTable(_$AppDatabase db) =>
+      db.events.createAlias('benefits__created_event_id__events__event_id');
+
+  $$EventsTableProcessedTableManager get createdEventId {
+    final $_column = $_itemColumn<String>('created_event_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_createdEventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EventsTable _lastEventIdTable(_$AppDatabase db) =>
+      db.events.createAlias('benefits__last_event_id__events__event_id');
+
+  $$EventsTableProcessedTableManager get lastEventId {
+    final $_column = $_itemColumn<String>('last_event_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_lastEventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$CampaignsTable, List<Campaign>>
+  _campaignsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.campaigns,
+    aliasName: 'benefits__benefit_id__campaigns__benefit_id',
+  );
+
+  $$CampaignsTableProcessedTableManager get campaignsRefs {
+    final manager = $$CampaignsTableTableManager($_db, $_db.campaigns).filter(
+      (f) =>
+          f.benefitId.benefitId.sqlEquals($_itemColumn<String>('benefit_id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_campaignsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$BenefitsTableFilterComposer
+    extends Composer<_$AppDatabase, $BenefitsTable> {
+  $$BenefitsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get benefitId => $composableBuilder(
+    column: $table.benefitId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$EventsTableFilterComposer get createdEventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableFilterComposer get lastEventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lastEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> campaignsRefs(
+    Expression<bool> Function($$CampaignsTableFilterComposer f) f,
+  ) {
+    final $$CampaignsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.benefitId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.benefitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableFilterComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$BenefitsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BenefitsTable> {
+  $$BenefitsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get benefitId => $composableBuilder(
+    column: $table.benefitId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$EventsTableOrderingComposer get createdEventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableOrderingComposer get lastEventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lastEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$BenefitsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BenefitsTable> {
+  $$BenefitsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get benefitId =>
+      $composableBuilder(column: $table.benefitId, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$EventsTableAnnotationComposer get createdEventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableAnnotationComposer get lastEventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lastEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> campaignsRefs<T extends Object>(
+    Expression<T> Function($$CampaignsTableAnnotationComposer a) f,
+  ) {
+    final $$CampaignsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.benefitId,
+      referencedTable: $db.campaigns,
+      getReferencedColumn: (t) => t.benefitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CampaignsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.campaigns,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$BenefitsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BenefitsTable,
+          Benefit,
+          $$BenefitsTableFilterComposer,
+          $$BenefitsTableOrderingComposer,
+          $$BenefitsTableAnnotationComposer,
+          $$BenefitsTableCreateCompanionBuilder,
+          $$BenefitsTableUpdateCompanionBuilder,
+          (Benefit, $$BenefitsTableReferences),
+          Benefit,
+          PrefetchHooks Function({
+            bool createdEventId,
+            bool lastEventId,
+            bool campaignsRefs,
+          })
+        > {
+  $$BenefitsTableTableManager(_$AppDatabase db, $BenefitsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BenefitsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BenefitsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BenefitsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> benefitId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<String> createdEventId = const Value.absent(),
+                Value<String> lastEventId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => BenefitsCompanion(
+                benefitId: benefitId,
+                name: name,
+                description: description,
+                active: active,
+                version: version,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                createdEventId: createdEventId,
+                lastEventId: lastEventId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String benefitId,
+                required String name,
+                required String description,
+                required bool active,
+                required int version,
+                required int createdAt,
+                required int updatedAt,
+                required String createdEventId,
+                required String lastEventId,
+                Value<int> rowid = const Value.absent(),
+              }) => BenefitsCompanion.insert(
+                benefitId: benefitId,
+                name: name,
+                description: description,
+                active: active,
+                version: version,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                createdEventId: createdEventId,
+                lastEventId: lastEventId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$BenefitsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                createdEventId = false,
+                lastEventId = false,
+                campaignsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [if (campaignsRefs) db.campaigns],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (createdEventId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.createdEventId,
+                                    referencedTable: $$BenefitsTableReferences
+                                        ._createdEventIdTable(db),
+                                    referencedColumn: $$BenefitsTableReferences
+                                        ._createdEventIdTable(db)
+                                        .eventId,
+                                  )
+                                  as T;
+                        }
+                        if (lastEventId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.lastEventId,
+                                    referencedTable: $$BenefitsTableReferences
+                                        ._lastEventIdTable(db),
+                                    referencedColumn: $$BenefitsTableReferences
+                                        ._lastEventIdTable(db)
+                                        .eventId,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (campaignsRefs)
+                        await $_getPrefetchedData<
+                          Benefit,
+                          $BenefitsTable,
+                          Campaign
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BenefitsTableReferences
+                              ._campaignsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BenefitsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).campaignsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.benefitId == item.benefitId,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$BenefitsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BenefitsTable,
+      Benefit,
+      $$BenefitsTableFilterComposer,
+      $$BenefitsTableOrderingComposer,
+      $$BenefitsTableAnnotationComposer,
+      $$BenefitsTableCreateCompanionBuilder,
+      $$BenefitsTableUpdateCompanionBuilder,
+      (Benefit, $$BenefitsTableReferences),
+      Benefit,
+      PrefetchHooks Function({
+        bool createdEventId,
+        bool lastEventId,
+        bool campaignsRefs,
+      })
+    >;
+typedef $$CampaignsTableCreateCompanionBuilder =
+    CampaignsCompanion Function({
+      required String campaignId,
+      required String benefitId,
+      required String name,
+      required String terms,
+      required bool active,
+      required int version,
+      required int createdAt,
+      required int updatedAt,
+      required String createdEventId,
+      required String lastEventId,
+      Value<int> rowid,
+    });
+typedef $$CampaignsTableUpdateCompanionBuilder =
+    CampaignsCompanion Function({
+      Value<String> campaignId,
+      Value<String> benefitId,
+      Value<String> name,
+      Value<String> terms,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> createdAt,
+      Value<int> updatedAt,
+      Value<String> createdEventId,
+      Value<String> lastEventId,
+      Value<int> rowid,
+    });
+
+final class $$CampaignsTableReferences
+    extends BaseReferences<_$AppDatabase, $CampaignsTable, Campaign> {
+  $$CampaignsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BenefitsTable _benefitIdTable(_$AppDatabase db) =>
+      db.benefits.createAlias('campaigns__benefit_id__benefits__benefit_id');
+
+  $$BenefitsTableProcessedTableManager get benefitId {
+    final $_column = $_itemColumn<String>('benefit_id')!;
+
+    final manager = $$BenefitsTableTableManager(
+      $_db,
+      $_db.benefits,
+    ).filter((f) => f.benefitId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_benefitIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EventsTable _createdEventIdTable(_$AppDatabase db) =>
+      db.events.createAlias('campaigns__created_event_id__events__event_id');
+
+  $$EventsTableProcessedTableManager get createdEventId {
+    final $_column = $_itemColumn<String>('created_event_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_createdEventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EventsTable _lastEventIdTable(_$AppDatabase db) =>
+      db.events.createAlias('campaigns__last_event_id__events__event_id');
+
+  $$EventsTableProcessedTableManager get lastEventId {
+    final $_column = $_itemColumn<String>('last_event_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_lastEventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CampaignsTableFilterComposer
+    extends Composer<_$AppDatabase, $CampaignsTable> {
+  $$CampaignsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get terms => $composableBuilder(
+    column: $table.terms,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BenefitsTableFilterComposer get benefitId {
+    final $$BenefitsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.benefitId,
+      referencedTable: $db.benefits,
+      getReferencedColumn: (t) => t.benefitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BenefitsTableFilterComposer(
+            $db: $db,
+            $table: $db.benefits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableFilterComposer get createdEventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableFilterComposer get lastEventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lastEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CampaignsTable> {
+  $$CampaignsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get terms => $composableBuilder(
+    column: $table.terms,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BenefitsTableOrderingComposer get benefitId {
+    final $$BenefitsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.benefitId,
+      referencedTable: $db.benefits,
+      getReferencedColumn: (t) => t.benefitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BenefitsTableOrderingComposer(
+            $db: $db,
+            $table: $db.benefits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableOrderingComposer get createdEventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableOrderingComposer get lastEventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lastEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CampaignsTable> {
+  $$CampaignsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get campaignId => $composableBuilder(
+    column: $table.campaignId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get terms =>
+      $composableBuilder(column: $table.terms, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$BenefitsTableAnnotationComposer get benefitId {
+    final $$BenefitsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.benefitId,
+      referencedTable: $db.benefits,
+      getReferencedColumn: (t) => t.benefitId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BenefitsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.benefits,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableAnnotationComposer get createdEventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableAnnotationComposer get lastEventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.lastEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CampaignsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CampaignsTable,
+          Campaign,
+          $$CampaignsTableFilterComposer,
+          $$CampaignsTableOrderingComposer,
+          $$CampaignsTableAnnotationComposer,
+          $$CampaignsTableCreateCompanionBuilder,
+          $$CampaignsTableUpdateCompanionBuilder,
+          (Campaign, $$CampaignsTableReferences),
+          Campaign,
+          PrefetchHooks Function({
+            bool benefitId,
+            bool createdEventId,
+            bool lastEventId,
+          })
+        > {
+  $$CampaignsTableTableManager(_$AppDatabase db, $CampaignsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CampaignsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CampaignsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CampaignsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> campaignId = const Value.absent(),
+                Value<String> benefitId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> terms = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<String> createdEventId = const Value.absent(),
+                Value<String> lastEventId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CampaignsCompanion(
+                campaignId: campaignId,
+                benefitId: benefitId,
+                name: name,
+                terms: terms,
+                active: active,
+                version: version,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                createdEventId: createdEventId,
+                lastEventId: lastEventId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String campaignId,
+                required String benefitId,
+                required String name,
+                required String terms,
+                required bool active,
+                required int version,
+                required int createdAt,
+                required int updatedAt,
+                required String createdEventId,
+                required String lastEventId,
+                Value<int> rowid = const Value.absent(),
+              }) => CampaignsCompanion.insert(
+                campaignId: campaignId,
+                benefitId: benefitId,
+                name: name,
+                terms: terms,
+                active: active,
+                version: version,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                createdEventId: createdEventId,
+                lastEventId: lastEventId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CampaignsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                benefitId = false,
+                createdEventId = false,
+                lastEventId = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (benefitId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.benefitId,
+                                    referencedTable: $$CampaignsTableReferences
+                                        ._benefitIdTable(db),
+                                    referencedColumn: $$CampaignsTableReferences
+                                        ._benefitIdTable(db)
+                                        .benefitId,
+                                  )
+                                  as T;
+                        }
+                        if (createdEventId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.createdEventId,
+                                    referencedTable: $$CampaignsTableReferences
+                                        ._createdEventIdTable(db),
+                                    referencedColumn: $$CampaignsTableReferences
+                                        ._createdEventIdTable(db)
+                                        .eventId,
+                                  )
+                                  as T;
+                        }
+                        if (lastEventId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.lastEventId,
+                                    referencedTable: $$CampaignsTableReferences
+                                        ._lastEventIdTable(db),
+                                    referencedColumn: $$CampaignsTableReferences
+                                        ._lastEventIdTable(db)
+                                        .eventId,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$CampaignsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CampaignsTable,
+      Campaign,
+      $$CampaignsTableFilterComposer,
+      $$CampaignsTableOrderingComposer,
+      $$CampaignsTableAnnotationComposer,
+      $$CampaignsTableCreateCompanionBuilder,
+      $$CampaignsTableUpdateCompanionBuilder,
+      (Campaign, $$CampaignsTableReferences),
+      Campaign,
+      PrefetchHooks Function({
+        bool benefitId,
+        bool createdEventId,
+        bool lastEventId,
+      })
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3426,4 +6202,8 @@ class $AppDatabaseManager {
       $$EventsTableTableManager(_db, _db.events);
   $$DistributorsTableTableManager get distributors =>
       $$DistributorsTableTableManager(_db, _db.distributors);
+  $$BenefitsTableTableManager get benefits =>
+      $$BenefitsTableTableManager(_db, _db.benefits);
+  $$CampaignsTableTableManager get campaigns =>
+      $$CampaignsTableTableManager(_db, _db.campaigns);
 }

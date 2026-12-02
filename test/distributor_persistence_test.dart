@@ -104,7 +104,7 @@ void main() {
       );
     },
   );
-  test('nombres repetidos permitidos y solo tres tablas standalone', () async {
+  test('nombres repetidos permitidos y solo cinco tablas standalone', () async {
     await services.commands.execute(create('op1', 'd1'));
     await services.commands.execute(create('op2', 'd2'));
     expect(await services.distributors.watchActive().first, hasLength(2));
@@ -118,6 +118,8 @@ void main() {
         )
         .get();
     expect(tables.map((r) => r.read<String>('name')), [
+      'benefits',
+      'campaigns',
       'distributors',
       'events',
       'local_installations',
@@ -437,7 +439,7 @@ void main() {
         expect(
           (await disk.customSelect('PRAGMA user_version').getSingle())
               .read<int>('user_version'),
-          1,
+          3,
         );
         expect(
           (await disk.customSelect('PRAGMA foreign_keys').getSingle())
@@ -477,13 +479,13 @@ void main() {
     final raw = sqlite3.open(file.path);
     raw.execute('CREATE TABLE legacy (value TEXT)');
     raw.execute("INSERT INTO legacy VALUES ('conservar')");
-    raw.userVersion = 2;
+    raw.userVersion = 4;
     raw.close();
     final unknown = AppDatabase(NativeDatabase(file));
     await expectLater(AppServices.open(unknown), throwsStateError);
     await unknown.close();
     final check = sqlite3.open(file.path);
-    expect(check.userVersion, 2);
+    expect(check.userVersion, 4);
     expect(
       check.select('SELECT value FROM legacy').single['value'],
       'conservar',

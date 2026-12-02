@@ -1,9 +1,10 @@
-import 'dart:convert';
 import 'package:drift/drift.dart';
 import '../../../application/events/business_event.dart';
 import '../../../application/events/projections/distributor_projection_store.dart';
 import '../../../domain/distributors/distributor.dart' as domain;
 import 'app_database.dart';
+import 'drift_event_history.dart';
+export 'drift_event_history.dart' show eventFromRow;
 
 class DriftDistributorProjectionStore implements DistributorProjectionStore {
   DriftDistributorProjectionStore(this.db);
@@ -17,16 +18,8 @@ class DriftDistributorProjectionStore implements DistributorProjectionStore {
   }
 
   @override
-  Future<bool> alreadyApplied(BusinessEvent event) async {
-    final row = await (db.select(
-      db.events,
-    )..where((t) => t.eventId.equals(event.eventId))).getSingleOrNull();
-    if (row == null) return false;
-    if (eventFromRow(row).canonicalContent != event.canonicalContent) {
-      throw const OperationIdentityConflict();
-    }
-    return row.applicationStatus == 'applied';
-  }
+  Future<bool> alreadyApplied(BusinessEvent event) =>
+      DriftEventHistory(db).alreadyApplied(event);
 
   @override
   Future<void> insert(domain.Distributor value) =>
@@ -74,20 +67,4 @@ domain.Distributor distributorFromRow(Distributor row) => domain.Distributor(
   updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt, isUtc: true),
   createdEventId: row.createdEventId,
   lastEventId: row.lastEventId,
-);
-BusinessEvent eventFromRow(Event row) => BusinessEvent(
-  eventId: row.eventId,
-  aggregateType: row.aggregateType,
-  aggregateId: row.aggregateId,
-  eventType: row.eventType,
-  deviceId: row.deviceId,
-  operatorId: row.operatorId,
-  payloadVersion: row.payloadVersion,
-  payload: (jsonDecode(row.payloadJson) as Map<String, dynamic>)
-      .cast<String, Object?>(),
-  occurredAt: DateTime.fromMillisecondsSinceEpoch(
-    row.createdAtLocal,
-    isUtc: true,
-  ),
-  baseVersion: row.baseVersion,
 );

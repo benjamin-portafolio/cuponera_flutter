@@ -1,8 +1,31 @@
 # Cuponera
 
-Proyecto Flutter con el módulo **Distribuidores** y acceso a **Configuración de
-cupones** (su contenido sigue vacío). SQLite/Drift conserva el catálogo y su
-historia local con eventos transaccionales, exclusivamente en standalone.
+Proyecto Flutter con **Distribuidores** y **Promociones**, y acceso a
+**Configuración de cupones** (contenido vacío). SQLite/Drift conserva los
+catálogos y su historia local con eventos transaccionales en standalone.
+
+## Usar Promociones
+
+1. Menú lateral → **Promociones** → **Añadir promoción**.
+2. Captura nombre y beneficio/producto, ambos obligatorios. Descripción de qué
+   incluye y condiciones son opcionales. No se piden identificadores técnicos.
+3. Guarda sin fechas: la vigencia se configurará exclusivamente por lote y
+   será común a todos sus cupones, independientemente de la promoción.
+4. Pulsa una fila para editar datos precargados. Guardar sin cambios no crea un
+   evento. Una revisión modificada desde la apertura exige cerrar/revisar.
+5. Papelera → confirmar el nombre → **Eliminar** realiza baja lógica: oculta
+   la promoción y conserva ambas filas y el historial. Cancelar no guarda.
+
+Un beneficio pertenece exclusivamente a su promoción: editarlo no cambia
+otras. Nombre/beneficio se recortan; descripción/condiciones vacías se guardan
+como texto vacío, sin inventar contenido. El formulario bloquea doble envío y
+cancelación durante el commit; conserva datos e identidad del intento ante
+error. No hay reactivación, borrado físico, descuentos calculados ni importes.
+La vigencia se definirá en la cabecera de cada lote al emitir: lotes mixtos, emisión, impresión y canje
+siguen pendientes y no tienen tablas instaladas. La emisión futura debe congelar
+sus propios snapshots y no leer la promesa histórica del catálogo mutable.
+
+Detalles y evidencia: [Promociones](docs/promociones.md).
 
 ## Usar Distribuidores
 
@@ -62,15 +85,21 @@ flutter build apk --debug
 ```sh
 dart run build_runner build
 dart run drift_dev schema dump lib/data/local/drift/app_database.dart drift_schemas/
+dart run drift_dev schema generate drift_schemas/ test/generated/
 flutter analyze
 flutter test
-flutter test integration_test/distributors_flow_test.dart -d "iPhone 17"
+flutter test integration_test -d "iPhone 17"
 flutter build web
 flutter build apk --debug
 ```
 
-El esquema inicial es **v1**, exportado sin datos en
-`drift_schemas/drift_schema_v1.json`: local_installations, events y distributors.
+El esquema actual es **v3**, exportado sin datos en
+`drift_schemas/drift_schema_v3.json`: local_installations, events, distributors,
+benefits y campaigns. Conservamos exportaciones v1/v2 y helpers de migración. v1→v3 añade
+benefits/campaigns sin fechas; v2→v3 reconstruye solo campaigns sin defaults
+de vigencia. Conserva instalación, identidades, revisiones, distribuidores,
+beneficios, secuencias y payloads históricos. Nuevos eventos de promociones v2,
+lectura histórica v1 explícita. No reinstales ni borres la base.
 Nativo guarda cuponera.sqlite en documentos de la app; web usa el origen del
 navegador. Bases desconocidas/versiones no soportadas se rechazan sin borrarlas.
 No se crean cupones, lotes, usuarios ni sincronización remota.

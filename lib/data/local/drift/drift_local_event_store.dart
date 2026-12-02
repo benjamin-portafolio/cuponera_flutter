@@ -3,7 +3,7 @@ import '../../../application/events/business_event.dart';
 import '../../../application/events/event_processor.dart';
 import '../../../application/events/local_event_store.dart';
 import 'app_database.dart';
-import 'drift_distributor_projection_store.dart';
+import 'drift_event_history.dart';
 
 class DriftLocalEventStore implements LocalEventStore {
   DriftLocalEventStore(this.db, this.processor);
@@ -23,7 +23,7 @@ class DriftLocalEventStore implements LocalEventStore {
         event.aggregateId.trim().isEmpty) {
       throw ArgumentError('Se requiere la referencia affects del agregado.');
     }
-    if (await DriftDistributorProjectionStore(db).alreadyApplied(event)) return;
+    if (await DriftEventHistory(db).alreadyApplied(event)) return;
     final installation = await db.select(db.localInstallations).getSingle();
     if (installation.deviceId != event.deviceId ||
         installation.operatorId != event.operatorId) {

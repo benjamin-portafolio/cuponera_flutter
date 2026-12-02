@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import '../../app_services.dart';
 import '../coupon_configuration/coupon_configuration_page.dart';
 import '../distributors/distributors_page.dart';
+import '../promotions/promotions_page.dart';
 
-enum _Destination { home, configuration, distributors }
+enum _Destination { home, configuration, distributors, promotions }
 
 class AppShell extends StatefulWidget {
   const AppShell({required this.openServices, super.key});
@@ -27,6 +28,7 @@ class _AppShellState extends State<AppShell> {
         _Destination.home => 'Cuponera',
         _Destination.configuration => 'Configuración de cupones',
         _Destination.distributors => 'Distribuidores',
+        _Destination.promotions => 'Promociones',
       }),
     ),
     drawer: Drawer(
@@ -45,6 +47,13 @@ class _AppShellState extends State<AppShell> {
               key: const Key('nav_distributors'),
               selected: _destination == _Destination.distributors,
               onTap: () => _select(_Destination.distributors),
+            ),
+            ListTile(
+              leading: const Icon(Icons.local_offer_outlined),
+              title: const Text('Promociones'),
+              key: const Key('nav_promotions'),
+              selected: _destination == _Destination.promotions,
+              onTap: () => _select(_Destination.promotions),
             ),
             ListTile(
               leading: const Icon(Icons.confirmation_number_outlined),
@@ -86,6 +95,32 @@ class _AppShellState extends State<AppShell> {
               return const Center(child: CircularProgressIndicator());
             }
             return DistributorsPage(services: snapshot.data!);
+          },
+        ),
+        FutureBuilder<AppServices>(
+          future: _services,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'No se pudo abrir el almacenamiento local. Los datos se conservan.',
+                    ),
+                    TextButton(
+                      onPressed: () =>
+                          setState(() => _services = widget.openServices()),
+                      child: const Text('Reintentar'),
+                    ),
+                  ],
+                ),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return PromotionsPage(services: snapshot.data!);
           },
         ),
       ],
