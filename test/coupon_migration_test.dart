@@ -8,8 +8,8 @@ void main() {
   for (final invalid in [false, true]) {
     test(
       invalid
-          ? 'v3→v5 con fallo revierte las cuatro tablas nuevas y conserva user_version'
-          : 'v3→v5 conserva instalación, historia y todos los catálogos',
+          ? 'v3→v6 con fallo revierte las cuatro tablas nuevas y conserva user_version'
+          : 'v3→v6 conserva instalación, historia y todos los catálogos',
       () async {
         final verifier = SchemaVerifier(GeneratedHelper());
         final old = await verifier.schemaAt(3);
@@ -72,7 +72,7 @@ void main() {
           } else {
             await verifier.migrateAndValidate(
               db,
-              5,
+              6,
               options: const ValidationOptions(validateDropped: true),
             );
             final s = await AppServices.open(db);

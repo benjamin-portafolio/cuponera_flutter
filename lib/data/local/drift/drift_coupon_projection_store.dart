@@ -1,4 +1,7 @@
+import 'package:drift/drift.dart';
 import '../../../application/events/business_event.dart';
+import '../../../domain/coupons/coupon_business_snapshot.dart';
+import 'drift_business_profile_projection_store.dart';
 import '../../../application/events/projections/coupon_projection_store.dart';
 import '../../../domain/coupons/issuance.dart';
 import 'app_database.dart';
@@ -14,6 +17,15 @@ class DriftCouponProjectionStore implements CouponProjectionStore {
       DriftEventHistory(db).alreadyApplied(e);
   @override
   Future<void> validateCatalogs(CouponIssuance i) async {
+    final business = i.batches.first.business;
+    if (business != null) {
+      final current = await DriftBusinessProfileProjectionStore(db).find();
+      if (current == null ||
+          current.lastEventId != business.eventId ||
+          current.fields != business.fields) {
+        throw CouponBusinessConflict();
+      }
+    }
     for (final b in i.batches) {
       final d = await DriftDistributorProjectionStore(
         db,
@@ -66,7 +78,17 @@ class DriftCouponProjectionStore implements CouponProjectionStore {
               timezoneSnapshot: 'America/Mexico_City',
               validityLabelSnapshot: i.validity.label,
               paper: i.paper.name,
-              templateVersion: 'coupon-v1',
+              templateVersion: i.template,
+              businessEventId: Value(b.business?.eventId),
+              businessNameSnapshot: Value(b.business?.fields.name),
+              businessDescriptionSnapshot: Value(
+                b.business?.fields.description,
+              ),
+              businessAddressSnapshot: Value(b.business?.fields.address),
+              businessOpeningHoursSnapshot: Value(
+                b.business?.fields.openingHours,
+              ),
+              businessPhoneSnapshot: Value(b.business?.fields.phone),
               status: 'prepared',
             ),
           );

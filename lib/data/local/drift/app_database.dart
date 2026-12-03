@@ -146,9 +146,22 @@ class CouponBatches extends Table {
   TextColumn get timezoneSnapshot => text()();
   TextColumn get validityLabelSnapshot => text()();
   TextColumn get paper => text().check(paper.isIn(['letter', 'a4']))();
-  TextColumn get templateVersion =>
-      text().check(templateVersion.equals('coupon-v1'))();
+  TextColumn get templateVersion => text().check(
+    templateVersion.isIn(['coupon-v1', 'coupon-commercial-v1']),
+  )();
+  @ReferenceName('businessSnapshotBatches')
+  TextColumn get businessEventId =>
+      text().nullable().references(Events, #eventId)();
+  TextColumn get businessNameSnapshot => text().nullable()();
+  TextColumn get businessDescriptionSnapshot => text().nullable()();
+  TextColumn get businessAddressSnapshot => text().nullable()();
+  TextColumn get businessOpeningHoursSnapshot => text().nullable()();
+  TextColumn get businessPhoneSnapshot => text().nullable()();
   TextColumn get status => text().check(status.equals('prepared'))();
+  @override
+  List<String> get customConstraints => [
+    "CHECK ((template_version = 'coupon-v1' AND business_event_id IS NULL AND business_name_snapshot IS NULL AND business_description_snapshot IS NULL AND business_address_snapshot IS NULL AND business_opening_hours_snapshot IS NULL AND business_phone_snapshot IS NULL) OR (template_version = 'coupon-commercial-v1' AND business_event_id IS NOT NULL AND business_name_snapshot IS NOT NULL AND length(trim(business_name_snapshot)) > 0))",
+  ];
   @override
   Set<Column> get primaryKey => {batchId};
   @override
@@ -230,7 +243,7 @@ class AppDatabase extends _$AppDatabase {
     ),
   );
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
@@ -243,7 +256,7 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
     },
     onUpgrade: (m, from, to) async {
-      if (from < 1 || from > 4 || to != 5) {
+      if (from < 1 || from > 5 || to != 6) {
         throw StateError(
           'Migración $from → $to no soportada. Se conserva la base.',
         );
@@ -253,6 +266,8 @@ class AppDatabase extends _$AppDatabase {
       ).get()).map((row) => row.read<String>('name')).toList();
       final expected = from == 1
           ? 'distributors,events,local_installations'
+          : from == 5
+          ? 'benefits,business_profile,campaigns,coupon_batch_promotions,coupon_batches,coupons,distributors,events,local_installations'
           : from == 4
           ? 'benefits,campaigns,coupon_batch_promotions,coupon_batches,coupons,distributors,events,local_installations'
           : 'benefits,campaigns,distributors,events,local_installations';
@@ -261,39 +276,63 @@ class AppDatabase extends _$AppDatabase {
           'Esquema v$from no reconocido. Se conserva sin modificarlo.',
         );
       }
-      await transaction(() async {
-        if (from == 1) {
-          await m.createTable(benefits);
-          await m.createTable(campaigns);
-        } else if (from == 2) {
-          final columns = (await customSelect(
-            'PRAGMA table_info(campaigns)',
-          ).get()).map((row) => row.read<String>('name')).toSet();
-          final expectedColumns = {
-            ...campaigns.$columns.map((column) => column.$name),
-            'default_valid_from',
-            'default_expires_at',
-          };
-          if (columns.length != expectedColumns.length ||
-              !columns.containsAll(expectedColumns)) {
-            throw StateError(
-              'Columnas v2 no reconocidas. Se conserva la base.',
+      // Table rebuild preserves children; SQLite requires disabling FK before
+      // the transaction, then checking them before committing the complete upgrade.
+      await customStatement('PRAGMA foreign_keys = OFF');
+      try {
+        await transaction(() async {
+          if (from == 1) {
+            await m.createTable(benefits);
+            await m.createTable(campaigns);
+          } else if (from == 2) {
+            final columns = (await customSelect(
+              'PRAGMA table_info(campaigns)',
+            ).get()).map((row) => row.read<String>('name')).toSet();
+            final expectedColumns = {
+              ...campaigns.$columns.map((column) => column.$name),
+              'default_valid_from',
+              'default_expires_at',
+            };
+            if (columns.length != expectedColumns.length ||
+                !columns.containsAll(expectedColumns)) {
+              throw StateError(
+                'Columnas v2 no reconocidas. Se conserva la base.',
+              );
+            }
+            // No v2 table references campaigns. Rebuild only this projection,
+            // retaining identities, revisions and audit links; never rewrite events.
+            await m.alterTable(TableMigration(campaigns));
+          }
+          if (from < 4) {
+            await m.createTable(couponBatches);
+            await m.createTable(couponBatchPromotions);
+            await m.createTable(coupons);
+          }
+          if (from < 5) await m.createTable(businessProfiles);
+          if (from >= 4) {
+            await m.alterTable(
+              TableMigration(
+                couponBatches,
+                newColumns: [
+                  couponBatches.businessEventId,
+                  couponBatches.businessNameSnapshot,
+                  couponBatches.businessDescriptionSnapshot,
+                  couponBatches.businessAddressSnapshot,
+                  couponBatches.businessOpeningHoursSnapshot,
+                  couponBatches.businessPhoneSnapshot,
+                ],
+              ),
             );
           }
-          // No v2 table references campaigns. Rebuild only this projection,
-          // retaining identities, revisions and audit links; never rewrite events.
-          await m.alterTable(TableMigration(campaigns));
-        }
-        if (from < 4) {
-          await m.createTable(couponBatches);
-          await m.createTable(couponBatchPromotions);
-          await m.createTable(coupons);
-        }
-        await m.createTable(businessProfiles);
-        if ((await customSelect('PRAGMA foreign_key_check').get()).isNotEmpty) {
-          throw StateError('La migración contiene referencias inválidas.');
-        }
-      });
+          if ((await customSelect(
+            'PRAGMA foreign_key_check',
+          ).get()).isNotEmpty) {
+            throw StateError('La migración contiene referencias inválidas.');
+          }
+        });
+      } finally {
+        await customStatement('PRAGMA foreign_keys = ON');
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

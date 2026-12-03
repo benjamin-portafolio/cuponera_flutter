@@ -1,4 +1,5 @@
 import '../../../domain/coupons/issuance.dart';
+import '../../../domain/coupons/coupon_business_snapshot.dart';
 import '../../ports/coupon_identity_generator.dart';
 
 class IssueCouponsCommand {
@@ -19,6 +20,12 @@ CouponIssuance buildIssuance(
   DateTime now, {
   bool preview = false,
 }) {
+  if (draft.business == null) {
+    throw ArgumentError(
+      'Guarda los datos del negocio desde el menú antes de previsualizar o emitir cupones.',
+    );
+  }
+  final business = CouponBusinessSnapshot.fromProfile(draft.business!);
   var index = 0;
   return CouponIssuance(
     id: generator.identity(),
@@ -30,6 +37,7 @@ CouponIssuance buildIssuance(
     validity: draft.validity,
     paper: draft.paper,
     preview: preview,
+    template: CouponIssuance.commercialTemplate,
     batches: [
       for (final a in draft.allocations)
         if (a.total > 0)
@@ -38,6 +46,7 @@ CouponIssuance buildIssuance(
             distributorId: a.distributor.id,
             distributorName: a.distributor.fields.name,
             catalogEventId: a.distributor.lastEventId,
+            business: business,
             promotions: [
               for (final p in draft.promotions)
                 if ((a.quantities[p.id] ?? 0) > 0)
@@ -52,13 +61,14 @@ CouponIssuance buildIssuance(
                     terms: p.fields.terms,
                     coupons: List.generate(a.quantities[p.id]!, (_) {
                       final id = generator.identity();
+                      final code = generator.code();
                       index++;
                       return IssuedCoupon(
                         id: id,
                         folio: preview
                             ? 'MUESTRA-${index.toString().padLeft(4, '0')}'
-                            : 'C-${id.toUpperCase()}',
-                        code: generator.code(),
+                            : code,
+                        code: code,
                       );
                     }),
                   ),
@@ -73,6 +83,5 @@ class PreviewCouponIdentityGenerator implements CouponIdentityGenerator {
   @override
   String identity() => 'sample-${++_i}';
   @override
-  String code() =>
-      'DEMO:ABCDEFABCDEFABCDEFABCDEF${_i.toRadixString(16).padLeft(8, '0').toUpperCase()}';
+  String code() => '000000${_i.toString().padLeft(6, '0')}';
 }

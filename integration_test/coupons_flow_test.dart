@@ -55,6 +55,19 @@ void main() {
         await tapKey(tester, 'confirm_issue');
         expect(find.byType(CouponPdfPage), findsOneWidget);
         final issuance = (await s.coupons!.watchIssuances().first).single;
+        expect(issuance.template, 'coupon-commercial-v1');
+        expect(
+          issuance.batches.single.business!.fields.name,
+          'Negocio ficticio',
+        );
+        expect(
+          issuance.batches.single.business!.fields.address,
+          'Dirección ficticia del negocio',
+        );
+        expect(
+          issuance.batches.single.promotions.single.coupons.map((c) => c.code),
+          everyElement(matches(RegExp(r'^[1-9][0-9]{11}$'))),
+        );
         final bytes = await s.couponPdf!.generate(issuance);
         // Native PDF rasterizer, without printer/share UI or any physical canje.
         final pages = await Printing.raster(bytes, dpi: 100).toList();
@@ -71,7 +84,7 @@ void main() {
         expect(loaded.toJson(), before);
         await s.couponPdf!.generate(loaded);
         expect(await db.select(db.coupons).get(), hasLength(2));
-        expect(await db.select(db.events).get(), hasLength(5));
+        expect(await db.select(db.events).get(), hasLength(6));
         expect(
           (await db.select(db.couponBatches).get()).single.status,
           'prepared',

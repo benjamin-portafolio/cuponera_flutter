@@ -4,8 +4,10 @@ import 'package:cuponera/application/events/local_event_store.dart';
 import 'package:cuponera/application/events/business_event.dart';
 import 'package:cuponera/app_services.dart';
 import 'package:cuponera/application/ports/coupon_pdf_exporter.dart';
-import 'package:cuponera/data/local/drift/app_database.dart';
+import 'package:cuponera/data/local/drift/app_database.dart' hide BusinessProfile;
 import 'package:cuponera/domain/coupons/issuance.dart';
+import 'package:cuponera/domain/business/business_profile.dart';
+import 'package:cuponera/application/commands/business/save_business_profile_command.dart';
 import 'package:cuponera/presentation/coupon_configuration/coupon_configuration_page.dart';
 import 'package:cuponera/presentation/coupon_configuration/coupon_pdf_page.dart';
 import 'package:drift/native.dart';
@@ -75,6 +77,48 @@ void main() {
   }
 
   testWidgets(
+    'editar negocio invalida vista previa y la nueva muestra usa el perfil actualizado',
+    (tester) async {
+      try {
+        await open(tester);
+        await configure(tester);
+        await tapKey(tester, 'preview_coupons');
+        expect(
+          pdf.calls.last.batches.first.business!.fields.name,
+          'Negocio ficticio',
+        );
+        await tester.pageBack();
+        await settleUi(tester);
+        await services.businessCommands.execute(
+          SaveBusinessProfileCommand(
+            operationId: 'business-edit-ui',
+            occurredAt: couponTestTime,
+          base: await tester.runAsync<BusinessProfile?>(
+              () => services.businessProfile.watch().first,
+            ),
+            fields: BusinessFields(name: 'Negocio actualizado'),
+          ),
+        );
+        await settleUi(tester);
+        expect(
+          tester
+              .widget<FilledButton>(find.byKey(const Key('issue_coupons')))
+              .onPressed,
+          isNull,
+        );
+        await tapKey(tester, 'preview_coupons');
+        expect(
+          pdf.calls.last.batches.first.business!.fields.name,
+          'Negocio actualizado',
+        );
+        expect(await db.select(db.coupons).get(), isEmpty);
+      } finally {
+        await close(tester);
+      }
+    },
+  );
+
+  testWidgets(
     'matriz valida enteros; vista previa DEMO y cambios invalidan revisión',
     (tester) async {
       try {
@@ -90,7 +134,7 @@ void main() {
         expect(pdf.calls.single.preview, isTrue);
         expect(
           pdf.calls.single.batches.first.promotions.first.coupons.first.code,
-          startsWith('DEMO:'),
+          matches(RegExp(r'^000000[0-9]{6}$')),
         );
         expect(await db.select(db.coupons).get(), isEmpty);
         await tester.pageBack();
@@ -134,7 +178,7 @@ void main() {
           findsOneWidget,
         );
         expect(await db.select(db.coupons).get(), hasLength(3));
-        expect(await db.select(db.events).get(), hasLength(5));
+        expect(await db.select(db.events).get(), hasLength(6));
         final before = (await db.select(db.coupons).get())
             .map((c) => c.token)
             .toList();
@@ -142,7 +186,7 @@ void main() {
         await tapKey(tester, 'regenerate_pdf');
         expect(find.byType(CouponPdfPage), findsOneWidget);
         expect((await db.select(db.coupons).get()).map((c) => c.token), before);
-        expect(await db.select(db.events).get(), hasLength(5));
+        expect(await db.select(db.events).get(), hasLength(6));
         await tester.pageBack();
         await settleUi(tester);
         await tester.pageBack();
@@ -197,7 +241,7 @@ void main() {
         await settleUi(tester);
         expect(find.byType(CouponPdfPage), findsOneWidget);
         expect((await db.select(db.coupons).get()).map((c) => c.token), tokens);
-        expect(await db.select(db.events).get(), hasLength(5));
+        expect(await db.select(db.events).get(), hasLength(6));
       } finally {
         await close(tester);
       }

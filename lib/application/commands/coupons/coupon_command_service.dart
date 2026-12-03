@@ -17,6 +17,7 @@ class CouponCommandService {
         aggregateId: i.id,
         aggregateType: CouponsIssuedPayload.aggregateType,
         eventType: CouponsIssuedPayload.eventType,
+        payloadVersion: CouponsIssuedPayload.version,
         deviceId: context.deviceId,
         operatorId: context.operatorId,
         occurredAt: i.issuedAt,

@@ -1,6 +1,8 @@
 import '../distributors/distributor.dart';
 import '../promotions/promotion.dart';
 import 'coupon_validity.dart';
+import '../business/business_profile.dart';
+import 'coupon_business_snapshot.dart';
 
 enum CouponPaper { letter, a4 }
 
@@ -32,6 +34,7 @@ class IssuanceDraft {
     required List<Promotion> promotions,
     required List<DistributorAllocation> allocations,
     required this.paper,
+    this.business,
   }) : name = name.trim(),
        promotions = List.unmodifiable(promotions),
        allocations = List.unmodifiable(allocations) {
@@ -61,6 +64,7 @@ class IssuanceDraft {
     }
   }
   static const maxCoupons = 1000;
+  final BusinessProfile? business;
   final String name;
   final CouponValidity validity;
   final List<Promotion> promotions;
@@ -79,6 +83,11 @@ class IssuedCoupon {
     required this.code,
   });
   final String id, folio, code;
+  // Leading zero is reserved for non-redeemable preview codes.
+  static bool isCurrentCode(String code) =>
+      RegExp(r'^[1-9][0-9]{11}$').hasMatch(code);
+  static bool isLegacyCode(String code) =>
+      RegExp(r'^CPN1:[0-9A-F]{32}$').hasMatch(code);
   Map<String, Object?> toJson() => {'id': id, 'folio': folio, 'code': code};
   factory IssuedCoupon.fromJson(Map<String, Object?> j) {
     exactKeys(j, ['id', 'folio', 'code']);
@@ -87,7 +96,7 @@ class IssuedCoupon {
       folio: string(j, 'folio'),
       code: string(j, 'code'),
     );
-    if (!RegExp(r'^CPN1:[0-9A-F]{32}$').hasMatch(c.code)) {
+    if (!isCurrentCode(c.code) && !isLegacyCode(c.code)) {
       throw const FormatException('Código inválido.');
     }
     return c;
@@ -159,9 +168,11 @@ class IssuedBatch {
     required this.distributorName,
     required this.catalogEventId,
     required List<IssuedPromotion> promotions,
+    this.business,
   }) : promotions = List.unmodifiable(promotions);
   final String id, distributorId, distributorName, catalogEventId;
   final List<IssuedPromotion> promotions;
+  final CouponBusinessSnapshot? business;
   int get total => promotions.fold(0, (n, p) => n + p.coupons.length);
   Map<String, Object?> toJson() => {
     'id': id,
@@ -169,20 +180,28 @@ class IssuedBatch {
     'distributor_name': distributorName,
     'catalog_event_id': catalogEventId,
     'promotions': promotions.map((p) => p.toJson()).toList(),
+    if (business != null) 'business': business!.toJson(),
   };
-  factory IssuedBatch.fromJson(Map<String, Object?> j) {
+  factory IssuedBatch.fromJson(
+    Map<String, Object?> j, {
+    bool withBusiness = false,
+  }) {
     exactKeys(j, [
       'id',
       'distributor_id',
       'distributor_name',
       'catalog_event_id',
       'promotions',
+      if (withBusiness) 'business',
     ]);
     return IssuedBatch(
       id: string(j, 'id'),
       distributorId: string(j, 'distributor_id'),
       distributorName: string(j, 'distributor_name'),
       catalogEventId: string(j, 'catalog_event_id'),
+      business: withBusiness
+          ? CouponBusinessSnapshot.fromJson(j['business'])
+          : null,
       promotions: objects(
         j,
         'promotions',
@@ -200,6 +219,7 @@ class CouponIssuance {
     required this.paper,
     required List<IssuedBatch> batches,
     this.preview = false,
+    this.template = legacyTemplate,
   }) : batches = List.unmodifiable(batches) {
     if (id.isEmpty ||
         name.trim().isEmpty ||
@@ -223,6 +243,16 @@ class CouponIssuance {
     unique(coupons.map((c) => c.id));
     unique(coupons.map((c) => c.code));
     unique(coupons.map((c) => c.folio));
+    if ((template != legacyTemplate && template != commercialTemplate) ||
+        (template == commercialTemplate &&
+            (batches.first.business == null ||
+                batches.any((b) => b.business != batches.first.business))) ||
+        (template == legacyTemplate &&
+            batches.any((b) => b.business != null))) {
+      throw const FormatException(
+        'Plantilla o datos del negocio inconsistentes.',
+      );
+    }
     for (final b in batches) {
       if (b.promotions.isEmpty) throw const FormatException('Lote vacío.');
       unique(b.promotions.map((p) => p.campaignId));
@@ -232,6 +262,9 @@ class CouponIssuance {
     }
   }
   final String id, name;
+  static const legacyTemplate = 'coupon-v1';
+  static const commercialTemplate = 'coupon-commercial-v1';
+  final String template;
   final DateTime issuedAt;
   final CouponValidity validity;
   final CouponPaper paper;
@@ -248,7 +281,7 @@ class CouponIssuance {
     'zone': CouponValidity.zone,
     'validity_label': validity.label,
     'paper': paper.name,
-    'template': 'coupon-v1',
+    'template': template,
     'batches': batches.map((b) => b.toJson()).toList(),
   };
   factory CouponIssuance.fromJson(String id, Map<String, Object?> j) {
@@ -273,7 +306,7 @@ class CouponIssuance {
         j['valid_from'] != validity.validFrom.millisecondsSinceEpoch ||
         j['expires_at'] != validity.expiresAt.millisecondsSinceEpoch ||
         j['validity_label'] != validity.label ||
-        j['template'] != 'coupon-v1' ||
+        ![legacyTemplate, commercialTemplate].contains(j['template']) ||
         j['issued_at'] is! int) {
       throw const FormatException('Vigencia o plantilla inválida.');
     }
@@ -286,7 +319,15 @@ class CouponIssuance {
       ),
       validity: validity,
       paper: CouponPaper.values.byName(string(j, 'paper')),
-      batches: objects(j, 'batches').map(IssuedBatch.fromJson).toList(),
+      template: string(j, 'template'),
+      batches: objects(j, 'batches')
+          .map(
+            (b) => IssuedBatch.fromJson(
+              b,
+              withBusiness: j['template'] == commercialTemplate,
+            ),
+          )
+          .toList(),
     );
   }
 }

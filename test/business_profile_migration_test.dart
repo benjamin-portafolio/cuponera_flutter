@@ -10,8 +10,8 @@ void main() {
   for (final invalid in [false, true]) {
     test(
       invalid
-          ? 'v4→v5 revierte ante FK inválida sin alterar historia'
-          : 'v4→v5 conserva exactamente las ocho tablas, incluyendo cupones emitidos',
+          ? 'v4→v6 revierte ante FK inválida sin alterar historia'
+          : 'v4→v6 conserva exactamente las ocho tablas, incluyendo cupones emitidos',
       () async {
         final verifier = SchemaVerifier(GeneratedHelper());
         final old = await verifier.schemaAt(4);
@@ -74,7 +74,7 @@ void main() {
           } else {
             await verifier.migrateAndValidate(
               db,
-              5,
+              6,
               options: const ValidationOptions(validateDropped: true),
             );
             final s = await AppServices.open(db);
@@ -88,7 +88,9 @@ void main() {
           for (final e in before.entries) {
             expect(
               raw
-                  .select('SELECT * FROM ${e.key}')
+                  .select(
+                    'SELECT ${before[e.key]!.isEmpty ? '*' : before[e.key]!.first.keys.join(',')} FROM ${e.key}',
+                  )
                   .map((r) => Map<String, Object?>.from(r))
                   .toList(),
               e.value,

@@ -7,6 +7,7 @@ import 'package:cuponera/domain/coupons/coupon_validity.dart';
 import 'package:cuponera/domain/coupons/issuance.dart';
 import 'package:cuponera/domain/distributors/distributor.dart';
 import 'package:cuponera/domain/promotions/promotion.dart';
+import 'package:cuponera/domain/business/business_profile.dart';
 
 Future<void> main() async {
   final now = DateTime.utc(2026, 12, 2);
@@ -50,6 +51,20 @@ Future<void> main() async {
   final out = Directory('output/pdf')..createSync(recursive: true);
   for (final paper in CouponPaper.values) {
     final draft = IssuanceDraft(
+      business: BusinessProfile(
+        fields: BusinessFields(
+          name: 'NEGOCIO DE EJEMPLO',
+          description: 'Comida preparada al momento.',
+          address: 'Dirección registrada del negocio',
+          openingHours: 'Horario registrado del negocio',
+          phone: 'Teléfono registrado del negocio',
+        ),
+        version: 1,
+        createdAt: now,
+        updatedAt: now,
+        createdEventId: 'demo-business',
+        lastEventId: 'demo-business',
+      ),
       name: 'MUESTRA · Emisión sintética',
       validity: CouponValidity(
         CouponDate(2026, 12, 2),

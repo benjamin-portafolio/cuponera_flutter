@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:cuponera/app_services.dart';
@@ -17,6 +18,9 @@ import 'package:cuponera/domain/coupons/coupon_validity.dart';
 import 'package:cuponera/domain/coupons/issuance.dart';
 import 'package:cuponera/domain/distributors/distributor.dart';
 import 'package:cuponera/domain/promotions/promotion.dart';
+import 'package:cuponera/domain/business/business_profile.dart' as business;
+import 'package:cuponera/domain/coupons/coupon_business_snapshot.dart';
+import 'package:cuponera/application/commands/business/save_business_profile_command.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'support/coupon_fixtures.dart';
@@ -79,6 +83,274 @@ void main() {
       draft = await seedCouponCatalogs(s);
     });
     tearDown(() async => db.close());
+    BusinessEvent issuanceEvent(
+      CouponIssuance issuance,
+      Map<String, Object?> payload, {
+      int version = 3,
+    }) => BusinessEvent(
+      eventId: issuance.id,
+      aggregateId: issuance.id,
+      aggregateType: CouponsIssuedPayload.aggregateType,
+      eventType: CouponsIssuedPayload.eventType,
+      payloadVersion: version,
+      deviceId: s.commands.context.deviceId,
+      operatorId: s.commands.context.operatorId,
+      occurredAt: issuance.issuedAt,
+      baseVersion: 0,
+      payload: payload,
+    );
+    Map<String, Object?> copyPayload(CouponIssuance i) =>
+        jsonDecode(jsonEncode(i.toJson())) as Map<String, Object?>;
+    Iterable<Map<String, dynamic>> payloadCoupons(
+      Map<String, Object?> payload,
+    ) => (payload['batches'] as List)
+        .expand((b) => b['promotions'] as List)
+        .expand((p) => p['coupons'] as List)
+        .cast<Map<String, dynamic>>();
+    test(
+      'negocio congelado por lote; editar y reaplicar no altera reimpresión',
+      () async {
+        final c = prepareCouponTest(draft);
+        await s.couponCommands!.execute(c);
+        final before = (await s.coupons!.load(c.issuance.id)).toJson();
+        final profile = (await s.businessProfile.watch().first)!;
+        await s.businessCommands.execute(
+          SaveBusinessProfileCommand(
+            operationId: 'business-edit',
+            occurredAt: couponTestTime,
+            base: profile,
+            fields: business.BusinessFields(
+              name: 'Nombre posterior',
+              description: 'Descripción posterior',
+              address: 'Otra dirección',
+              openingHours: 'Otro horario',
+              phone: 'Otro teléfono',
+            ),
+          ),
+        );
+        final event = (await db.select(db.events).get()).firstWhere(
+          (e) => e.eventId == c.issuance.id,
+        );
+        await CouponEventHandler(
+          DriftCouponProjectionStore(db),
+        ).apply(eventFromRow(event));
+        await s.couponCommands!.execute(c);
+        final loaded = await s.coupons!.load(c.issuance.id);
+        expect(loaded.toJson(), before);
+        expect(
+          loaded.batches.map((b) => b.business!.fields),
+          everyElement(profile.fields),
+        );
+        final rows = await db.select(db.couponBatches).get();
+        expect(
+          rows.map((b) => b.businessEventId),
+          everyElement(profile.lastEventId),
+        );
+        expect(
+          rows.map((b) => b.businessNameSnapshot),
+          everyElement(profile.fields.name),
+        );
+        await DefaultCouponPdfExporter(
+          readFont: (path) async =>
+              ByteData.sublistView(await File(path).readAsBytes()),
+        ).generate(loaded);
+        expect(await db.select(db.coupons).get(), hasLength(5));
+      },
+    );
+    test(
+      'cambio de negocio tras revisión revierte emisión y permite preparar con opcionales ausentes',
+      () async {
+        final c = prepareCouponTest(draft);
+        final profile = (await s.businessProfile.watch().first)!;
+        await s.businessCommands.execute(
+          SaveBusinessProfileCommand(
+            operationId: 'business-edit',
+            occurredAt: couponTestTime,
+            base: profile,
+            fields: business.BusinessFields(name: 'Solo nombre'),
+          ),
+        );
+        await expectLater(
+          s.couponCommands!.execute(c),
+          throwsA(isA<CouponBusinessConflict>()),
+        );
+        expect(await db.select(db.coupons).get(), isEmpty);
+        expect(await db.select(db.couponBatches).get(), isEmpty);
+        expect(await db.select(db.events).get(), hasLength(6));
+        final newDraft = IssuanceDraft(
+          name: draft.name,
+          validity: draft.validity,
+          promotions: draft.promotions,
+          allocations: draft.allocations,
+          paper: draft.paper,
+          business: await s.businessProfile.watch().first,
+        );
+        final next = prepareCouponTest(newDraft, 'after-edit');
+        await s.couponCommands!.execute(next);
+        final loaded = await s.coupons!.load(next.issuance.id);
+        expect(loaded.batches.first.business!.fields.name, 'Solo nombre');
+        expect(loaded.batches.first.business!.fields.phone, isNull);
+        await DefaultCouponPdfExporter(
+          readFont: (path) async =>
+              ByteData.sublistView(await File(path).readAsBytes()),
+        ).generate(loaded);
+      },
+    );
+    test('sin perfil guardado no se preparan cupones nuevos', () {
+      final missing = IssuanceDraft(
+        name: draft.name,
+        validity: draft.validity,
+        promotions: draft.promotions,
+        allocations: draft.allocations,
+        paper: draft.paper,
+      );
+      expect(() => prepareCouponTest(missing), throwsArgumentError);
+    });
+    test(
+      'decoder v2 conserva la plantilla histórica sin datos del negocio',
+      () async {
+        final i = prepareCouponTest(draft).issuance;
+        final payload = copyPayload(i)
+          ..['template'] = CouponIssuance.legacyTemplate;
+        for (final b in payload['batches'] as List) {
+          b.remove('business');
+        }
+        final event = issuanceEvent(i, payload, version: 2);
+        await s.couponCommands!.events.appendAndApply(
+          event,
+          refs: [LocalEventRef.affects(event.aggregateType, event.aggregateId)],
+        );
+        final loaded = await s.coupons!.load(i.id);
+        expect(loaded.template, CouponIssuance.legacyTemplate);
+        expect(loaded.batches.first.business, isNull);
+        expect(canonicalJson(loaded.toJson()), canonicalJson(payload));
+      },
+    );
+    test('v3 exige snapshot completo y común, rechaza mezclar contratos', () {
+      final i = prepareCouponTest(draft).issuance;
+      final missing = copyPayload(i);
+      (missing['batches'] as List).first.remove('business');
+      expect(
+        () => CouponsIssuedPayload.fromEvent(issuanceEvent(i, missing)),
+        throwsFormatException,
+      );
+      final changed = copyPayload(i);
+      (changed['batches'] as List).last['business']['name'] = 'Otro negocio';
+      expect(
+        () => CouponsIssuedPayload.fromEvent(issuanceEvent(i, changed)),
+        throwsFormatException,
+      );
+      final malformed = copyPayload(i);
+      (malformed['batches'] as List).first['business']['phone'] = 123;
+      expect(
+        () => CouponsIssuedPayload.fromEvent(issuanceEvent(i, malformed)),
+        throwsFormatException,
+      );
+      expect(
+        () => CouponsIssuedPayload.fromEvent(
+          issuanceEvent(i, i.toJson(), version: 2),
+        ),
+        throwsFormatException,
+      );
+    });
+    test(
+      'emisión v3 persiste folio y barras de 12 dígitos sin prefijos',
+      () async {
+        final c = prepareCouponTest(draft);
+        await s.couponCommands!.execute(c);
+        final rows = await db.select(db.coupons).get();
+        for (final row in rows) {
+          expect(row.token, matches(RegExp(r'^[1-9][0-9]{11}$')));
+          expect(row.folio, row.token);
+          expect(row.couponId, isNot(row.token));
+        }
+        expect((await db.select(db.events).get()).last.payloadVersion, 3);
+      },
+    );
+    test(
+      'historia v1 conserva códigos y folios al cargar, reaplicar y exportar',
+      () async {
+        final i = prepareCouponTest(draft, 'legacy').issuance;
+        final payload = copyPayload(i);
+        payload['template'] = CouponIssuance.legacyTemplate;
+        for (final b in payload['batches'] as List) {
+          b.remove('business');
+        }
+        var n = 0;
+        for (final c in payloadCoupons(payload)) {
+          c['code'] =
+              'CPN1:${(++n).toRadixString(16).padLeft(32, '0').toUpperCase()}';
+          c['folio'] = 'C-${c['id']}';
+        }
+        final event = issuanceEvent(i, payload, version: 1);
+        final store = s.couponCommands!.events;
+        final refs = [
+          LocalEventRef.affects(event.aggregateType, event.aggregateId),
+        ];
+        await store.appendAndApply(event, refs: refs);
+        await store.appendAndApply(event, refs: refs);
+        await CouponEventHandler(DriftCouponProjectionStore(db)).apply(event);
+        final loaded = await s.coupons!.load(i.id);
+        expect(canonicalJson(loaded.toJson()), canonicalJson(payload));
+        final bytes = await DefaultCouponPdfExporter(
+          readFont: (path) async =>
+              ByteData.sublistView(await File(path).readAsBytes()),
+        ).generate(loaded);
+        expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+        await s.couponCommands!.execute(prepareCouponTest(draft, 'current'));
+        expect(await db.select(db.coupons).get(), hasLength(10));
+        expect((await s.coupons!.load(i.id)).toJson(), loaded.toJson());
+      },
+    );
+    test(
+      'v2 rechaza códigos largos, muestras, letras y folios distintos; v1 no admite v2',
+      () async {
+        final i = prepareCouponTest(draft).issuance;
+        for (final code in [
+          '1234567890123',
+          '12345678901',
+          '000000000001',
+          'A23456789012',
+          'CPN1:${'A' * 32}',
+          'DEMO:${'A' * 32}',
+          '123456789012\n',
+        ]) {
+          final payload = copyPayload(i);
+          final c = payloadCoupons(payload).first;
+          c['code'] = code;
+          c['folio'] = code;
+          await expectLater(
+            s.couponCommands!.events.appendAndApply(
+              issuanceEvent(i, payload),
+              refs: [
+                LocalEventRef.affects(CouponsIssuedPayload.aggregateType, i.id),
+              ],
+            ),
+            throwsFormatException,
+          );
+        }
+        final payload = copyPayload(i);
+        payloadCoupons(payload).first['folio'] = '1234567890123';
+        expect(
+          () => CouponsIssuedPayload.fromEvent(issuanceEvent(i, payload)),
+          throwsFormatException,
+        );
+        expect(
+          () => CouponsIssuedPayload.fromEvent(
+            issuanceEvent(i, i.toJson(), version: 1),
+          ),
+          throwsFormatException,
+        );
+        expect(
+          () => CouponsIssuedPayload.fromEvent(
+            issuanceEvent(i, i.toJson(), version: 4),
+          ),
+          throwsFormatException,
+        );
+        expect(await db.select(db.coupons).get(), isEmpty);
+        expect(await db.select(db.events).get(), hasLength(5));
+      },
+    );
     test('matriz, totales, duplicados, promociones ajenas y emisión vacía', () {
       expect(draft.total, 5);
       expect(draft.promotionTotal('p1'), 2);
@@ -144,7 +416,7 @@ void main() {
         expect(await db.select(db.couponBatchPromotions).get(), hasLength(3));
         expect(await db.select(db.coupons).get(), hasLength(5));
         final events = await db.select(db.events).get();
-        expect(events, hasLength(5));
+        expect(events, hasLength(6));
         expect(
           events.map((e) => e.deliveryStatus),
           everyElement('not_required'),
@@ -200,7 +472,7 @@ void main() {
           s.couponCommands!.execute(c),
         ]);
         expect(await db.select(db.coupons).get(), hasLength(5));
-        expect(await db.select(db.events).get(), hasLength(5));
+        expect(await db.select(db.events).get(), hasLength(6));
         expect(
           (await s.coupons!.load(c.issuance.id)).toJson(),
           c.issuance.toJson(),
@@ -219,11 +491,11 @@ void main() {
         expect(await db.select(db.couponBatches).get(), isEmpty);
         expect(await db.select(db.couponBatchPromotions).get(), isEmpty);
         expect(await db.select(db.coupons).get(), isEmpty);
-        expect(await db.select(db.events).get(), hasLength(4));
+        expect(await db.select(db.events).get(), hasLength(5));
         await db.customStatement('DROP TRIGGER fail_second');
         await s.couponCommands!.execute(c);
         final rows = await db.select(db.events).get();
-        expect(rows.map((e) => e.localSequence), [1, 2, 3, 4, 5]);
+        expect(rows.map((e) => e.localSequence), [1, 2, 3, 4, 5, 6]);
         expect(
           (await s.coupons!.load(c.issuance.id)).toJson(),
           c.issuance.toJson(),
@@ -239,7 +511,7 @@ void main() {
         await expectLater(s.couponCommands!.execute(next), throwsA(anything));
         expect(await db.select(db.couponBatches).get(), hasLength(2));
         expect(await db.select(db.coupons).get(), hasLength(5));
-        expect(await db.select(db.events).get(), hasLength(5));
+        expect(await db.select(db.events).get(), hasLength(6));
       },
     );
     test(
@@ -355,12 +627,14 @@ void main() {
             issuedAt: original.issuedAt,
             validity: original.validity,
             paper: original.paper,
+            template: original.template,
             batches: [
               IssuedBatch(
                 id: b.id,
                 distributorId: b.distributorId,
                 distributorName: b.distributorName,
                 catalogEventId: b.catalogEventId,
+                business: b.business,
                 promotions: [changed],
               ),
             ],
@@ -394,6 +668,7 @@ void main() {
             issuedAt: loaded.issuedAt,
             validity: loaded.validity,
             paper: paper,
+            template: loaded.template,
             batches: loaded.batches,
           );
           final bytes = await DefaultCouponPdfExporter(
@@ -402,7 +677,7 @@ void main() {
           ).generate(doc);
           expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
         }
-        expect(await db.select(db.events).get(), hasLength(5));
+        expect(await db.select(db.events).get(), hasLength(6));
         expect(await db.select(db.coupons).get(), hasLength(5));
         expect(
           (await s.coupons!.load(c.issuance.id)).toJson(),
@@ -439,12 +714,15 @@ void main() {
       }
     },
   );
-  test('generador seguro produce códigos de 128 bits con alfabeto válido', () {
-    final g = SecureCouponIdentityGenerator();
-    final codes = List.generate(1000, (_) => g.code());
-    expect(codes.toSet(), hasLength(1000));
-    expect(codes, everyElement(matches(RegExp(r'^CPN1:[A-F0-9]{32}$'))));
-  });
+  test(
+    'generador seguro produce códigos numéricos de exactamente 12 dígitos',
+    () {
+      final g = SecureCouponIdentityGenerator();
+      final codes = List.generate(1000, (_) => g.code());
+      expect(codes.toSet(), hasLength(1000));
+      expect(codes, everyElement(matches(RegExp(r'^[1-9][0-9]{11}$'))));
+    },
+  );
 }
 
 class FailingCouponPdf implements CouponPdfExporter {

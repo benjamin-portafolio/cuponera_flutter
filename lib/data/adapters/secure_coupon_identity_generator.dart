@@ -8,5 +8,5 @@ class SecureCouponIdentityGenerator implements CouponIdentityGenerator {
   String identity() => const Uuid().v4();
   @override
   String code() =>
-      'CPN1:${List.generate(16, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join().toUpperCase()}';
+      '${_random.nextInt(9) + 1}${List.generate(11, (_) => _random.nextInt(10)).join()}';
 }

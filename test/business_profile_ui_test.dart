@@ -8,6 +8,7 @@ import 'package:cuponera/data/local/drift/app_database.dart';
 import 'package:cuponera/domain/business/business_profile.dart' as domain;
 import 'package:cuponera/domain/business/business_profile_repository.dart';
 import 'package:cuponera/main.dart';
+import 'package:cuponera/presentation/business/business_profile_page.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -207,7 +208,13 @@ void main() {
     final repository = ErrorOnceRepository();
     services = withBusiness(services, repository: repository);
     try {
-      await open(tester);
+      // Isolate this form's first read: the coupon screen now also reads the profile.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: BusinessProfilePage(services: services)),
+        ),
+      );
+      await settleUi(tester);
       expect(
         find.text('No se pudieron cargar los datos del negocio.'),
         findsOneWidget,

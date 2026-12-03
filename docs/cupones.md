@@ -26,19 +26,19 @@ Si falla, consulta Emisiones guardadas → emisión → Generar/ver PDF. Reimpri
 no modifica eventos, identidades, folios, condiciones, vigencia ni cantidades. No
 hay edición de cupones emitidos. Exportar/imprimir no registra entrega: prepared.
 
-## Capas y esquema v4
+## Capas y esquema v6
 
 - domain/coupons: calendario/vigencia, matriz y snapshots inmutables; sin Flutter/Drift.
 - application/commands/coupons: preparación inmutable y CouponCommandService.
-- application/events: CouponsIssuedPayload v1, EventProcessor, CouponEventHandler
+- application/events: CouponsIssuedPayload v3 (decoders históricos v1/v2), EventProcessor, CouponEventHandler
   y puerto CouponProjectionStore. Agregado coupon_issuance, evento coupons_issued.
 - data/local/drift: mismo LocalEventStore transaccional; proyección de las tres
   tablas nuevas. Repositorio carga únicamente snapshots y orden persistidos.
 - application/ports/CouponPdfExporter y CouponIdentityGenerator separan adaptadores.
 - presentation/coupon_configuration: formulario, revisión, consulta y PDF nativo.
 
-Ocho tablas: local_installations, events, distributors, benefits, campaigns,
-coupon_batches, coupon_batch_promotions, coupons. Un evento agrupa todos los lotes,
+Nueve tablas: local_installations, events, distributors, benefits, campaigns,
+coupon_batches, coupon_batch_promotions, coupons y business_profile. Un evento agrupa todos los lotes,
 uno por distribuidor. Cantidades derivadas de cupones tipados y proyectadas en
 issued_count. FK/PK/UNIQUE garantizan pertenencia, identidad, token, folio, promoción
 única y posiciones. Handler valida sumas, catálogos/revisiones/snapshots e idempotencia.
@@ -46,8 +46,14 @@ issued_count. FK/PK/UNIQUE garantizan pertenencia, identidad, token, folio, prom
 v3→v4 añade solo las tres últimas. v2→v4 además conserva la migración que retira
 los defaults de campaigns; v1→v4 añade catálogo sin fechas. Transacción y FK check;
 fallo revierte DDL/filas/user_version. No reinicia instalación, historia ni secuencias.
-Exportaciones v1–v4 sin datos en drift_schemas y helpers de test. Esquemas ajenos
+Exportaciones v1–v6 sin datos en drift_schemas y helpers de test. Esquemas ajenos
 se rechazan; no usar borrado/reinstalación como migración.
+
+v5 añadió el perfil. v5→v6 reconstruye solo coupon_batches: seis columnas
+nullable (evento fuente y cinco datos), CHECK de plantilla/snapshot, valores
+anteriores exactos y nuevos NULL en historia. Conserva hijos, índices y FK; no
+modifica cupones/folios/eventos/perfil. FK OFF antes de transacción, check dentro
+y FK ON en finally. Desde v1–v4 se aplican los pasos previos y estructura actual.
 
 Standalone: affects validada en memoria, delivery_status=not_required. Sin
 event_refs ni servicios remotos. Trazabilidad inmutable de las tablas nuevas a través
@@ -55,20 +61,29 @@ de issuance_id → events y relaciones de pertenencia; sin campos mutables de ed
 
 ## Código y documento
 
-`CPN1:` + 32 hexadecimales mayúsculos (128 bits de Random.secure), sin información
-personal ni secuencia. UUID independiente y folio C-UUID completo. Code 128 admite
-prefijo ASCII y hexadecimal; trazos vectoriales, ancho completo, barras 44 pt y
-zonas blancas laterales. El código identifica; el futuro canje consultará la base.
+Nuevas emisiones: exactamente 12 dígitos decimales de Random.secure (primero 1–9),
+sin prefijos, secuencia ni información personal. Folio visible igual al código;
+UUID interno independiente. El folio ahora contiene la misma credencial que las
+barras: no guardarlo en logs. El espacio de códigos es de 900.000.000.000 valores
+(aprox. 39,7 bits); ya no son 128 bits. UNIQUE de token/folio aborta cualquier
+colisión con rollback completo, sin cambiar identidades de un intento retenido.
+`coupons_issued` v2/v3 exige este formato y coincidencia del folio. Decoder histórico v1
+conserva `CPN1:` + 32 hexadecimales y folios C-UUID: carga/reaplicación/reimpresión
+no los sustituyen. Los códigos cortos no requirieron migrar v5; el negocio congelado posterior sí usa v6.
+Code 128 vectorial, ancho completo, barras 44 pt y zonas blancas laterales.
+El código identifica; el futuro canje consultará la base.
 Copias físicas comparten identidad y no se distingue un supuesto papel original.
 
-Carta/A4 con margen 12 mm y altura mínima de tarjeta 74 mm; aproximadamente 3 por
-hoja. Tarjetas inseparables, sin cortar condiciones. Texto largo usa más espacio;
+Carta/A4 con margen 12 mm y altura mínima de tarjeta 74 mm; aproximadamente 2–3 por
+hoja, dos en la muestra completa. Tarjetas inseparables, sin cortar condiciones. Texto largo usa más espacio;
 se rechaza una tarjeta mayor que la hoja antes de permitir emisión. Se comprueba
 cobertura de glifos para impedir sustitución silenciosa de caracteres de la promesa.
-La vista previa contiene igual número de cupones y códigos DEMO de igual longitud.
+La vista previa contiene igual número de cupones, con códigos numéricos de doce
+posiciones y seis ceros iniciales reservados: no coinciden con el formato real
+y el contrato los rechaza. Conserva las leyendas de muestra sin valor.
 
 PDF reproducible en contenido/orden desde toda la emisión, posiciones, papel y
-plantilla coupon-v1. No se promete igualdad binaria (metadatos de creación pueden
+plantilla persistida (coupon-v1 o coupon-commercial-v1). No se promete igualdad binaria (metadatos de creación pueden
 cambiar). print_jobs/items, selección parcial y auditoría de reimpresión son futuros.
 
 Noto Sans regular/bold incluidos con OFL en assets/fonts; PDF.js 3.11.174 y licencia
@@ -98,8 +113,8 @@ pdftoppm -png output/pdf/cupones-muestra-letter.pdf /tmp/cuponera-letter
 pdftoppm -png output/pdf/cupones-muestra-a4.pdf /tmp/cuponera-a4
 ```
 
-Fixtures PDF **solo DEMO**, sin abrir bases. El verificador comprueba tres páginas
-por papel, tarjetas completas [3,3,1], textos dentro de márgenes y 7/7 Code 128
+Fixtures PDF **solo muestras numéricas reservadas**, sin abrir bases. El verificador comprueba cuatro páginas
+por papel, tarjetas completas [2,2,2,1] y los datos del negocio, textos dentro de márgenes y 7/7 Code 128
 únicos decodificables en cada documento a 300 dpi. Complementar con inspección
 visual; esto no sustituye impresora/lector físicos.
 
@@ -109,6 +124,27 @@ canónica/idempotencia/reapertura, catálogos modificados, snapshots, migracione
 PDF fallido/regeneración, textos imposibles de imprimir y respuesta perdida tras
 commit. Integración iOS usa base sintética temporal: configuración por UI, preview
 nativa, emisión, raster PDF, cierre/reapertura y mismas identidades/cantidades.
+
+## Diseño Comercial implementado
+
+Nombre y descripción opcional arriba; promoción/beneficio destacado en verde
+oscuro; dirección, horario y teléfono opcionales a la derecha; franja tenue con
+vigencia, distribuidor, barras negras sobre blanco y código de doce posiciones.
+Condiciones completas y uso único al pie; omite opcionales ausentes. Carta/A4,
+márgenes de 12 mm y tarjetas inseparables.
+
+Perfil guardado obligatorio para nuevas muestras/emisiones. Configuración permite
+abrir Datos del negocio y observa su revisión; cambiarla invalida la vista previa,
+incluso durante la confirmación. El handler coteja evento fuente y los cinco valores
+dentro del commit junto con los catálogos. Conflicto conocido exige revisión nueva;
+error incierto conserva el intento.
+
+Contrato v3 añade business por lote: event_id, name, description, address,
+opening_hours, phone. Snapshot común a todos los lotes; valores normalizados,
+opcionales NULL y claves exactas. Plantilla coupon-commercial-v1 requiere negocio;
+históricos v1/v2 conservan coupon-v1 y no llevan snapshot. Reimprimir usa
+únicamente valores persistidos y nunca lee el perfil mutable. Ahorro de tinta
+permanece propuesta, sin selector de plantilla ni implementación.
 
 ## Límites
 

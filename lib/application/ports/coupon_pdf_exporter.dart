@@ -8,7 +8,7 @@ abstract interface class CouponPdfExporter {
 class CouponPdfLayoutException implements Exception {
   const CouponPdfLayoutException([
     this.message =
-        'El texto de un cupón excede una hoja. Reduce sus textos en el catálogo y vuelve a revisar la vista previa antes de emitir.',
+        'El contenido de un cupón excede una hoja. Revisa los textos del negocio y de la promoción y vuelve a abrir la vista previa antes de emitir.',
   ]);
   final String message;
   @override

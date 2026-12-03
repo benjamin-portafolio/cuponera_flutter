@@ -3284,10 +3284,79 @@ class $CouponBatchesTable extends CouponBatches
     'template_version',
     aliasedName,
     false,
-    check: () => templateVersion.equals('coupon-v1'),
+    check: () => templateVersion.isIn(['coupon-v1', 'coupon-commercial-v1']),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _businessEventIdMeta = const VerificationMeta(
+    'businessEventId',
+  );
+  @override
+  late final GeneratedColumn<String> businessEventId = GeneratedColumn<String>(
+    'business_event_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES events (event_id)',
+    ),
+  );
+  static const VerificationMeta _businessNameSnapshotMeta =
+      const VerificationMeta('businessNameSnapshot');
+  @override
+  late final GeneratedColumn<String> businessNameSnapshot =
+      GeneratedColumn<String>(
+        'business_name_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _businessDescriptionSnapshotMeta =
+      const VerificationMeta('businessDescriptionSnapshot');
+  @override
+  late final GeneratedColumn<String> businessDescriptionSnapshot =
+      GeneratedColumn<String>(
+        'business_description_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _businessAddressSnapshotMeta =
+      const VerificationMeta('businessAddressSnapshot');
+  @override
+  late final GeneratedColumn<String> businessAddressSnapshot =
+      GeneratedColumn<String>(
+        'business_address_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _businessOpeningHoursSnapshotMeta =
+      const VerificationMeta('businessOpeningHoursSnapshot');
+  @override
+  late final GeneratedColumn<String> businessOpeningHoursSnapshot =
+      GeneratedColumn<String>(
+        'business_opening_hours_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _businessPhoneSnapshotMeta =
+      const VerificationMeta('businessPhoneSnapshot');
+  @override
+  late final GeneratedColumn<String> businessPhoneSnapshot =
+      GeneratedColumn<String>(
+        'business_phone_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -3317,6 +3386,12 @@ class $CouponBatchesTable extends CouponBatches
     validityLabelSnapshot,
     paper,
     templateVersion,
+    businessEventId,
+    businessNameSnapshot,
+    businessDescriptionSnapshot,
+    businessAddressSnapshot,
+    businessOpeningHoursSnapshot,
+    businessPhoneSnapshot,
     status,
   ];
   @override
@@ -3488,6 +3563,60 @@ class $CouponBatchesTable extends CouponBatches
     } else if (isInserting) {
       context.missing(_templateVersionMeta);
     }
+    if (data.containsKey('business_event_id')) {
+      context.handle(
+        _businessEventIdMeta,
+        businessEventId.isAcceptableOrUnknown(
+          data['business_event_id']!,
+          _businessEventIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('business_name_snapshot')) {
+      context.handle(
+        _businessNameSnapshotMeta,
+        businessNameSnapshot.isAcceptableOrUnknown(
+          data['business_name_snapshot']!,
+          _businessNameSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('business_description_snapshot')) {
+      context.handle(
+        _businessDescriptionSnapshotMeta,
+        businessDescriptionSnapshot.isAcceptableOrUnknown(
+          data['business_description_snapshot']!,
+          _businessDescriptionSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('business_address_snapshot')) {
+      context.handle(
+        _businessAddressSnapshotMeta,
+        businessAddressSnapshot.isAcceptableOrUnknown(
+          data['business_address_snapshot']!,
+          _businessAddressSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('business_opening_hours_snapshot')) {
+      context.handle(
+        _businessOpeningHoursSnapshotMeta,
+        businessOpeningHoursSnapshot.isAcceptableOrUnknown(
+          data['business_opening_hours_snapshot']!,
+          _businessOpeningHoursSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('business_phone_snapshot')) {
+      context.handle(
+        _businessPhoneSnapshotMeta,
+        businessPhoneSnapshot.isAcceptableOrUnknown(
+          data['business_phone_snapshot']!,
+          _businessPhoneSnapshotMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -3578,6 +3707,30 @@ class $CouponBatchesTable extends CouponBatches
         DriftSqlType.string,
         data['${effectivePrefix}template_version'],
       )!,
+      businessEventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_event_id'],
+      ),
+      businessNameSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_name_snapshot'],
+      ),
+      businessDescriptionSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_description_snapshot'],
+      ),
+      businessAddressSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_address_snapshot'],
+      ),
+      businessOpeningHoursSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_opening_hours_snapshot'],
+      ),
+      businessPhoneSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_phone_snapshot'],
+      ),
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -3609,6 +3762,12 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
   final String validityLabelSnapshot;
   final String paper;
   final String templateVersion;
+  final String? businessEventId;
+  final String? businessNameSnapshot;
+  final String? businessDescriptionSnapshot;
+  final String? businessAddressSnapshot;
+  final String? businessOpeningHoursSnapshot;
+  final String? businessPhoneSnapshot;
   final String status;
   const CouponBatche({
     required this.batchId,
@@ -3628,6 +3787,12 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
     required this.validityLabelSnapshot,
     required this.paper,
     required this.templateVersion,
+    this.businessEventId,
+    this.businessNameSnapshot,
+    this.businessDescriptionSnapshot,
+    this.businessAddressSnapshot,
+    this.businessOpeningHoursSnapshot,
+    this.businessPhoneSnapshot,
     required this.status,
   });
   @override
@@ -3652,6 +3817,30 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
     map['validity_label_snapshot'] = Variable<String>(validityLabelSnapshot);
     map['paper'] = Variable<String>(paper);
     map['template_version'] = Variable<String>(templateVersion);
+    if (!nullToAbsent || businessEventId != null) {
+      map['business_event_id'] = Variable<String>(businessEventId);
+    }
+    if (!nullToAbsent || businessNameSnapshot != null) {
+      map['business_name_snapshot'] = Variable<String>(businessNameSnapshot);
+    }
+    if (!nullToAbsent || businessDescriptionSnapshot != null) {
+      map['business_description_snapshot'] = Variable<String>(
+        businessDescriptionSnapshot,
+      );
+    }
+    if (!nullToAbsent || businessAddressSnapshot != null) {
+      map['business_address_snapshot'] = Variable<String>(
+        businessAddressSnapshot,
+      );
+    }
+    if (!nullToAbsent || businessOpeningHoursSnapshot != null) {
+      map['business_opening_hours_snapshot'] = Variable<String>(
+        businessOpeningHoursSnapshot,
+      );
+    }
+    if (!nullToAbsent || businessPhoneSnapshot != null) {
+      map['business_phone_snapshot'] = Variable<String>(businessPhoneSnapshot);
+    }
     map['status'] = Variable<String>(status);
     return map;
   }
@@ -3675,6 +3864,26 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
       validityLabelSnapshot: Value(validityLabelSnapshot),
       paper: Value(paper),
       templateVersion: Value(templateVersion),
+      businessEventId: businessEventId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(businessEventId),
+      businessNameSnapshot: businessNameSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(businessNameSnapshot),
+      businessDescriptionSnapshot:
+          businessDescriptionSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(businessDescriptionSnapshot),
+      businessAddressSnapshot: businessAddressSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(businessAddressSnapshot),
+      businessOpeningHoursSnapshot:
+          businessOpeningHoursSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(businessOpeningHoursSnapshot),
+      businessPhoneSnapshot: businessPhoneSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(businessPhoneSnapshot),
       status: Value(status),
     );
   }
@@ -3706,6 +3915,22 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
       ),
       paper: serializer.fromJson<String>(json['paper']),
       templateVersion: serializer.fromJson<String>(json['templateVersion']),
+      businessEventId: serializer.fromJson<String?>(json['businessEventId']),
+      businessNameSnapshot: serializer.fromJson<String?>(
+        json['businessNameSnapshot'],
+      ),
+      businessDescriptionSnapshot: serializer.fromJson<String?>(
+        json['businessDescriptionSnapshot'],
+      ),
+      businessAddressSnapshot: serializer.fromJson<String?>(
+        json['businessAddressSnapshot'],
+      ),
+      businessOpeningHoursSnapshot: serializer.fromJson<String?>(
+        json['businessOpeningHoursSnapshot'],
+      ),
+      businessPhoneSnapshot: serializer.fromJson<String?>(
+        json['businessPhoneSnapshot'],
+      ),
       status: serializer.fromJson<String>(json['status']),
     );
   }
@@ -3732,6 +3957,20 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
       'validityLabelSnapshot': serializer.toJson<String>(validityLabelSnapshot),
       'paper': serializer.toJson<String>(paper),
       'templateVersion': serializer.toJson<String>(templateVersion),
+      'businessEventId': serializer.toJson<String?>(businessEventId),
+      'businessNameSnapshot': serializer.toJson<String?>(businessNameSnapshot),
+      'businessDescriptionSnapshot': serializer.toJson<String?>(
+        businessDescriptionSnapshot,
+      ),
+      'businessAddressSnapshot': serializer.toJson<String?>(
+        businessAddressSnapshot,
+      ),
+      'businessOpeningHoursSnapshot': serializer.toJson<String?>(
+        businessOpeningHoursSnapshot,
+      ),
+      'businessPhoneSnapshot': serializer.toJson<String?>(
+        businessPhoneSnapshot,
+      ),
       'status': serializer.toJson<String>(status),
     };
   }
@@ -3754,6 +3993,12 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
     String? validityLabelSnapshot,
     String? paper,
     String? templateVersion,
+    Value<String?> businessEventId = const Value.absent(),
+    Value<String?> businessNameSnapshot = const Value.absent(),
+    Value<String?> businessDescriptionSnapshot = const Value.absent(),
+    Value<String?> businessAddressSnapshot = const Value.absent(),
+    Value<String?> businessOpeningHoursSnapshot = const Value.absent(),
+    Value<String?> businessPhoneSnapshot = const Value.absent(),
     String? status,
   }) => CouponBatche(
     batchId: batchId ?? this.batchId,
@@ -3774,6 +4019,24 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
     validityLabelSnapshot: validityLabelSnapshot ?? this.validityLabelSnapshot,
     paper: paper ?? this.paper,
     templateVersion: templateVersion ?? this.templateVersion,
+    businessEventId: businessEventId.present
+        ? businessEventId.value
+        : this.businessEventId,
+    businessNameSnapshot: businessNameSnapshot.present
+        ? businessNameSnapshot.value
+        : this.businessNameSnapshot,
+    businessDescriptionSnapshot: businessDescriptionSnapshot.present
+        ? businessDescriptionSnapshot.value
+        : this.businessDescriptionSnapshot,
+    businessAddressSnapshot: businessAddressSnapshot.present
+        ? businessAddressSnapshot.value
+        : this.businessAddressSnapshot,
+    businessOpeningHoursSnapshot: businessOpeningHoursSnapshot.present
+        ? businessOpeningHoursSnapshot.value
+        : this.businessOpeningHoursSnapshot,
+    businessPhoneSnapshot: businessPhoneSnapshot.present
+        ? businessPhoneSnapshot.value
+        : this.businessPhoneSnapshot,
     status: status ?? this.status,
   );
   CouponBatche copyWithCompanion(CouponBatchesCompanion data) {
@@ -3811,6 +4074,24 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
       templateVersion: data.templateVersion.present
           ? data.templateVersion.value
           : this.templateVersion,
+      businessEventId: data.businessEventId.present
+          ? data.businessEventId.value
+          : this.businessEventId,
+      businessNameSnapshot: data.businessNameSnapshot.present
+          ? data.businessNameSnapshot.value
+          : this.businessNameSnapshot,
+      businessDescriptionSnapshot: data.businessDescriptionSnapshot.present
+          ? data.businessDescriptionSnapshot.value
+          : this.businessDescriptionSnapshot,
+      businessAddressSnapshot: data.businessAddressSnapshot.present
+          ? data.businessAddressSnapshot.value
+          : this.businessAddressSnapshot,
+      businessOpeningHoursSnapshot: data.businessOpeningHoursSnapshot.present
+          ? data.businessOpeningHoursSnapshot.value
+          : this.businessOpeningHoursSnapshot,
+      businessPhoneSnapshot: data.businessPhoneSnapshot.present
+          ? data.businessPhoneSnapshot.value
+          : this.businessPhoneSnapshot,
       status: data.status.present ? data.status.value : this.status,
     );
   }
@@ -3835,13 +4116,21 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
           ..write('validityLabelSnapshot: $validityLabelSnapshot, ')
           ..write('paper: $paper, ')
           ..write('templateVersion: $templateVersion, ')
+          ..write('businessEventId: $businessEventId, ')
+          ..write('businessNameSnapshot: $businessNameSnapshot, ')
+          ..write('businessDescriptionSnapshot: $businessDescriptionSnapshot, ')
+          ..write('businessAddressSnapshot: $businessAddressSnapshot, ')
+          ..write(
+            'businessOpeningHoursSnapshot: $businessOpeningHoursSnapshot, ',
+          )
+          ..write('businessPhoneSnapshot: $businessPhoneSnapshot, ')
           ..write('status: $status')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     batchId,
     issuanceId,
     position,
@@ -3859,8 +4148,14 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
     validityLabelSnapshot,
     paper,
     templateVersion,
+    businessEventId,
+    businessNameSnapshot,
+    businessDescriptionSnapshot,
+    businessAddressSnapshot,
+    businessOpeningHoursSnapshot,
+    businessPhoneSnapshot,
     status,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3882,6 +4177,14 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
           other.validityLabelSnapshot == this.validityLabelSnapshot &&
           other.paper == this.paper &&
           other.templateVersion == this.templateVersion &&
+          other.businessEventId == this.businessEventId &&
+          other.businessNameSnapshot == this.businessNameSnapshot &&
+          other.businessDescriptionSnapshot ==
+              this.businessDescriptionSnapshot &&
+          other.businessAddressSnapshot == this.businessAddressSnapshot &&
+          other.businessOpeningHoursSnapshot ==
+              this.businessOpeningHoursSnapshot &&
+          other.businessPhoneSnapshot == this.businessPhoneSnapshot &&
           other.status == this.status);
 }
 
@@ -3903,6 +4206,12 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
   final Value<String> validityLabelSnapshot;
   final Value<String> paper;
   final Value<String> templateVersion;
+  final Value<String?> businessEventId;
+  final Value<String?> businessNameSnapshot;
+  final Value<String?> businessDescriptionSnapshot;
+  final Value<String?> businessAddressSnapshot;
+  final Value<String?> businessOpeningHoursSnapshot;
+  final Value<String?> businessPhoneSnapshot;
   final Value<String> status;
   final Value<int> rowid;
   const CouponBatchesCompanion({
@@ -3923,6 +4232,12 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
     this.validityLabelSnapshot = const Value.absent(),
     this.paper = const Value.absent(),
     this.templateVersion = const Value.absent(),
+    this.businessEventId = const Value.absent(),
+    this.businessNameSnapshot = const Value.absent(),
+    this.businessDescriptionSnapshot = const Value.absent(),
+    this.businessAddressSnapshot = const Value.absent(),
+    this.businessOpeningHoursSnapshot = const Value.absent(),
+    this.businessPhoneSnapshot = const Value.absent(),
     this.status = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -3944,6 +4259,12 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
     required String validityLabelSnapshot,
     required String paper,
     required String templateVersion,
+    this.businessEventId = const Value.absent(),
+    this.businessNameSnapshot = const Value.absent(),
+    this.businessDescriptionSnapshot = const Value.absent(),
+    this.businessAddressSnapshot = const Value.absent(),
+    this.businessOpeningHoursSnapshot = const Value.absent(),
+    this.businessPhoneSnapshot = const Value.absent(),
     required String status,
     this.rowid = const Value.absent(),
   }) : batchId = Value(batchId),
@@ -3982,6 +4303,12 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
     Expression<String>? validityLabelSnapshot,
     Expression<String>? paper,
     Expression<String>? templateVersion,
+    Expression<String>? businessEventId,
+    Expression<String>? businessNameSnapshot,
+    Expression<String>? businessDescriptionSnapshot,
+    Expression<String>? businessAddressSnapshot,
+    Expression<String>? businessOpeningHoursSnapshot,
+    Expression<String>? businessPhoneSnapshot,
     Expression<String>? status,
     Expression<int>? rowid,
   }) {
@@ -4005,6 +4332,17 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
         'validity_label_snapshot': validityLabelSnapshot,
       if (paper != null) 'paper': paper,
       if (templateVersion != null) 'template_version': templateVersion,
+      if (businessEventId != null) 'business_event_id': businessEventId,
+      if (businessNameSnapshot != null)
+        'business_name_snapshot': businessNameSnapshot,
+      if (businessDescriptionSnapshot != null)
+        'business_description_snapshot': businessDescriptionSnapshot,
+      if (businessAddressSnapshot != null)
+        'business_address_snapshot': businessAddressSnapshot,
+      if (businessOpeningHoursSnapshot != null)
+        'business_opening_hours_snapshot': businessOpeningHoursSnapshot,
+      if (businessPhoneSnapshot != null)
+        'business_phone_snapshot': businessPhoneSnapshot,
       if (status != null) 'status': status,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4028,6 +4366,12 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
     Value<String>? validityLabelSnapshot,
     Value<String>? paper,
     Value<String>? templateVersion,
+    Value<String?>? businessEventId,
+    Value<String?>? businessNameSnapshot,
+    Value<String?>? businessDescriptionSnapshot,
+    Value<String?>? businessAddressSnapshot,
+    Value<String?>? businessOpeningHoursSnapshot,
+    Value<String?>? businessPhoneSnapshot,
     Value<String>? status,
     Value<int>? rowid,
   }) {
@@ -4051,6 +4395,16 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
           validityLabelSnapshot ?? this.validityLabelSnapshot,
       paper: paper ?? this.paper,
       templateVersion: templateVersion ?? this.templateVersion,
+      businessEventId: businessEventId ?? this.businessEventId,
+      businessNameSnapshot: businessNameSnapshot ?? this.businessNameSnapshot,
+      businessDescriptionSnapshot:
+          businessDescriptionSnapshot ?? this.businessDescriptionSnapshot,
+      businessAddressSnapshot:
+          businessAddressSnapshot ?? this.businessAddressSnapshot,
+      businessOpeningHoursSnapshot:
+          businessOpeningHoursSnapshot ?? this.businessOpeningHoursSnapshot,
+      businessPhoneSnapshot:
+          businessPhoneSnapshot ?? this.businessPhoneSnapshot,
       status: status ?? this.status,
       rowid: rowid ?? this.rowid,
     );
@@ -4114,6 +4468,34 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
     if (templateVersion.present) {
       map['template_version'] = Variable<String>(templateVersion.value);
     }
+    if (businessEventId.present) {
+      map['business_event_id'] = Variable<String>(businessEventId.value);
+    }
+    if (businessNameSnapshot.present) {
+      map['business_name_snapshot'] = Variable<String>(
+        businessNameSnapshot.value,
+      );
+    }
+    if (businessDescriptionSnapshot.present) {
+      map['business_description_snapshot'] = Variable<String>(
+        businessDescriptionSnapshot.value,
+      );
+    }
+    if (businessAddressSnapshot.present) {
+      map['business_address_snapshot'] = Variable<String>(
+        businessAddressSnapshot.value,
+      );
+    }
+    if (businessOpeningHoursSnapshot.present) {
+      map['business_opening_hours_snapshot'] = Variable<String>(
+        businessOpeningHoursSnapshot.value,
+      );
+    }
+    if (businessPhoneSnapshot.present) {
+      map['business_phone_snapshot'] = Variable<String>(
+        businessPhoneSnapshot.value,
+      );
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -4143,6 +4525,14 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
           ..write('validityLabelSnapshot: $validityLabelSnapshot, ')
           ..write('paper: $paper, ')
           ..write('templateVersion: $templateVersion, ')
+          ..write('businessEventId: $businessEventId, ')
+          ..write('businessNameSnapshot: $businessNameSnapshot, ')
+          ..write('businessDescriptionSnapshot: $businessDescriptionSnapshot, ')
+          ..write('businessAddressSnapshot: $businessAddressSnapshot, ')
+          ..write(
+            'businessOpeningHoursSnapshot: $businessOpeningHoursSnapshot, ',
+          )
+          ..write('businessPhoneSnapshot: $businessPhoneSnapshot, ')
           ..write('status: $status, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -6557,6 +6947,29 @@ final class $$EventsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$CouponBatchesTable, List<CouponBatche>>
+  _businessSnapshotBatchesTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.couponBatches,
+        aliasName: 'events__event_id__coupon_batches__business_event_id',
+      );
+
+  $$CouponBatchesTableProcessedTableManager get businessSnapshotBatches {
+    final manager = $$CouponBatchesTableTableManager($_db, $_db.couponBatches)
+        .filter(
+          (f) => f.businessEventId.eventId.sqlEquals(
+            $_itemColumn<String>('event_id')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _businessSnapshotBatchesTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<
     $CouponBatchPromotionsTable,
     List<CouponBatchPromotion>
@@ -6910,6 +7323,31 @@ class $$EventsTableFilterComposer
       getCurrentColumn: (t) => t.eventId,
       referencedTable: $db.couponBatches,
       getReferencedColumn: (t) => t.catalogEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableFilterComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> businessSnapshotBatches(
+    Expression<bool> Function($$CouponBatchesTableFilterComposer f) f,
+  ) {
+    final $$CouponBatchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.businessEventId,
       builder:
           (
             joinBuilder, {
@@ -7386,6 +7824,31 @@ class $$EventsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> businessSnapshotBatches<T extends Object>(
+    Expression<T> Function($$CouponBatchesTableAnnotationComposer a) f,
+  ) {
+    final $$CouponBatchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.couponBatches,
+      getReferencedColumn: (t) => t.businessEventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponBatchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.couponBatches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> couponBatchPromotionsRefs<T extends Object>(
     Expression<T> Function($$CouponBatchPromotionsTableAnnotationComposer a) f,
   ) {
@@ -7486,6 +7949,7 @@ class $$EventsTableTableManager
             bool lastChangedCampaigns,
             bool issuedCouponBatches,
             bool couponBatchesRefs,
+            bool businessSnapshotBatches,
             bool couponBatchPromotionsRefs,
             bool createdBusinessProfiles,
             bool lastChangedBusinessProfiles,
@@ -7583,6 +8047,7 @@ class $$EventsTableTableManager
                 lastChangedCampaigns = false,
                 issuedCouponBatches = false,
                 couponBatchesRefs = false,
+                businessSnapshotBatches = false,
                 couponBatchPromotionsRefs = false,
                 createdBusinessProfiles = false,
                 lastChangedBusinessProfiles = false,
@@ -7598,6 +8063,7 @@ class $$EventsTableTableManager
                     if (lastChangedCampaigns) db.campaigns,
                     if (issuedCouponBatches) db.couponBatches,
                     if (couponBatchesRefs) db.couponBatches,
+                    if (businessSnapshotBatches) db.couponBatches,
                     if (couponBatchPromotionsRefs) db.couponBatchPromotions,
                     if (createdBusinessProfiles) db.businessProfiles,
                     if (lastChangedBusinessProfiles) db.businessProfiles,
@@ -7796,6 +8262,27 @@ class $$EventsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (businessSnapshotBatches)
+                        await $_getPrefetchedData<
+                          Event,
+                          $EventsTable,
+                          CouponBatche
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._businessSnapshotBatchesTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).businessSnapshotBatches,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.businessEventId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
                       if (couponBatchPromotionsRefs)
                         await $_getPrefetchedData<
                           Event,
@@ -7889,6 +8376,7 @@ typedef $$EventsTableProcessedTableManager =
         bool lastChangedCampaigns,
         bool issuedCouponBatches,
         bool couponBatchesRefs,
+        bool businessSnapshotBatches,
         bool couponBatchPromotionsRefs,
         bool createdBusinessProfiles,
         bool lastChangedBusinessProfiles,
@@ -9964,6 +10452,12 @@ typedef $$CouponBatchesTableCreateCompanionBuilder =
       required String validityLabelSnapshot,
       required String paper,
       required String templateVersion,
+      Value<String?> businessEventId,
+      Value<String?> businessNameSnapshot,
+      Value<String?> businessDescriptionSnapshot,
+      Value<String?> businessAddressSnapshot,
+      Value<String?> businessOpeningHoursSnapshot,
+      Value<String?> businessPhoneSnapshot,
       required String status,
       Value<int> rowid,
     });
@@ -9986,6 +10480,12 @@ typedef $$CouponBatchesTableUpdateCompanionBuilder =
       Value<String> validityLabelSnapshot,
       Value<String> paper,
       Value<String> templateVersion,
+      Value<String?> businessEventId,
+      Value<String?> businessNameSnapshot,
+      Value<String?> businessDescriptionSnapshot,
+      Value<String?> businessAddressSnapshot,
+      Value<String?> businessOpeningHoursSnapshot,
+      Value<String?> businessPhoneSnapshot,
       Value<String> status,
       Value<int> rowid,
     });
@@ -10044,6 +10544,23 @@ final class $$CouponBatchesTableReferences
       $_db.events,
     ).filter((f) => f.eventId.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_catalogEventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EventsTable _businessEventIdTable(_$AppDatabase db) => db.events
+      .createAlias('coupon_batches__business_event_id__events__event_id');
+
+  $$EventsTableProcessedTableManager? get businessEventId {
+    final $_column = $_itemColumn<String>('business_event_id');
+    if ($_column == null) return null;
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_businessEventIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -10159,6 +10676,31 @@ class $$CouponBatchesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get businessNameSnapshot => $composableBuilder(
+    column: $table.businessNameSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessDescriptionSnapshot => $composableBuilder(
+    column: $table.businessDescriptionSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessAddressSnapshot => $composableBuilder(
+    column: $table.businessAddressSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessOpeningHoursSnapshot => $composableBuilder(
+    column: $table.businessOpeningHoursSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessPhoneSnapshot => $composableBuilder(
+    column: $table.businessPhoneSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnFilters(column),
@@ -10214,6 +10756,29 @@ class $$CouponBatchesTableFilterComposer
     final $$EventsTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.catalogEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableFilterComposer get businessEventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessEventId,
       referencedTable: $db.events,
       getReferencedColumn: (t) => t.eventId,
       builder:
@@ -10339,6 +10904,32 @@ class $$CouponBatchesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get businessNameSnapshot => $composableBuilder(
+    column: $table.businessNameSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get businessDescriptionSnapshot => $composableBuilder(
+    column: $table.businessDescriptionSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get businessAddressSnapshot => $composableBuilder(
+    column: $table.businessAddressSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get businessOpeningHoursSnapshot =>
+      $composableBuilder(
+        column: $table.businessOpeningHoursSnapshot,
+        builder: (column) => ColumnOrderings(column),
+      );
+
+  ColumnOrderings<String> get businessPhoneSnapshot => $composableBuilder(
+    column: $table.businessPhoneSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -10394,6 +10985,29 @@ class $$CouponBatchesTableOrderingComposer
     final $$EventsTableOrderingComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.catalogEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableOrderingComposer get businessEventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessEventId,
       referencedTable: $db.events,
       getReferencedColumn: (t) => t.eventId,
       builder:
@@ -10475,6 +11089,32 @@ class $$CouponBatchesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get businessNameSnapshot => $composableBuilder(
+    column: $table.businessNameSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get businessDescriptionSnapshot => $composableBuilder(
+    column: $table.businessDescriptionSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get businessAddressSnapshot => $composableBuilder(
+    column: $table.businessAddressSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get businessOpeningHoursSnapshot =>
+      $composableBuilder(
+        column: $table.businessOpeningHoursSnapshot,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get businessPhoneSnapshot => $composableBuilder(
+    column: $table.businessPhoneSnapshot,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
@@ -10547,6 +11187,29 @@ class $$CouponBatchesTableAnnotationComposer
     return composer;
   }
 
+  $$EventsTableAnnotationComposer get businessEventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.businessEventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> couponBatchPromotionsRefs<T extends Object>(
     Expression<T> Function($$CouponBatchPromotionsTableAnnotationComposer a) f,
   ) {
@@ -10591,6 +11254,7 @@ class $$CouponBatchesTableTableManager
             bool issuanceId,
             bool distributorId,
             bool catalogEventId,
+            bool businessEventId,
             bool couponBatchPromotionsRefs,
           })
         > {
@@ -10624,6 +11288,14 @@ class $$CouponBatchesTableTableManager
                 Value<String> validityLabelSnapshot = const Value.absent(),
                 Value<String> paper = const Value.absent(),
                 Value<String> templateVersion = const Value.absent(),
+                Value<String?> businessEventId = const Value.absent(),
+                Value<String?> businessNameSnapshot = const Value.absent(),
+                Value<String?> businessDescriptionSnapshot =
+                    const Value.absent(),
+                Value<String?> businessAddressSnapshot = const Value.absent(),
+                Value<String?> businessOpeningHoursSnapshot =
+                    const Value.absent(),
+                Value<String?> businessPhoneSnapshot = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CouponBatchesCompanion(
@@ -10644,6 +11316,12 @@ class $$CouponBatchesTableTableManager
                 validityLabelSnapshot: validityLabelSnapshot,
                 paper: paper,
                 templateVersion: templateVersion,
+                businessEventId: businessEventId,
+                businessNameSnapshot: businessNameSnapshot,
+                businessDescriptionSnapshot: businessDescriptionSnapshot,
+                businessAddressSnapshot: businessAddressSnapshot,
+                businessOpeningHoursSnapshot: businessOpeningHoursSnapshot,
+                businessPhoneSnapshot: businessPhoneSnapshot,
                 status: status,
                 rowid: rowid,
               ),
@@ -10666,6 +11344,14 @@ class $$CouponBatchesTableTableManager
                 required String validityLabelSnapshot,
                 required String paper,
                 required String templateVersion,
+                Value<String?> businessEventId = const Value.absent(),
+                Value<String?> businessNameSnapshot = const Value.absent(),
+                Value<String?> businessDescriptionSnapshot =
+                    const Value.absent(),
+                Value<String?> businessAddressSnapshot = const Value.absent(),
+                Value<String?> businessOpeningHoursSnapshot =
+                    const Value.absent(),
+                Value<String?> businessPhoneSnapshot = const Value.absent(),
                 required String status,
                 Value<int> rowid = const Value.absent(),
               }) => CouponBatchesCompanion.insert(
@@ -10686,6 +11372,12 @@ class $$CouponBatchesTableTableManager
                 validityLabelSnapshot: validityLabelSnapshot,
                 paper: paper,
                 templateVersion: templateVersion,
+                businessEventId: businessEventId,
+                businessNameSnapshot: businessNameSnapshot,
+                businessDescriptionSnapshot: businessDescriptionSnapshot,
+                businessAddressSnapshot: businessAddressSnapshot,
+                businessOpeningHoursSnapshot: businessOpeningHoursSnapshot,
+                businessPhoneSnapshot: businessPhoneSnapshot,
                 status: status,
                 rowid: rowid,
               ),
@@ -10702,6 +11394,7 @@ class $$CouponBatchesTableTableManager
                 issuanceId = false,
                 distributorId = false,
                 catalogEventId = false,
+                businessEventId = false,
                 couponBatchPromotionsRefs = false,
               }) {
                 return PrefetchHooks(
@@ -10770,6 +11463,21 @@ class $$CouponBatchesTableTableManager
                                   )
                                   as T;
                         }
+                        if (businessEventId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.businessEventId,
+                                    referencedTable:
+                                        $$CouponBatchesTableReferences
+                                            ._businessEventIdTable(db),
+                                    referencedColumn:
+                                        $$CouponBatchesTableReferences
+                                            ._businessEventIdTable(db)
+                                            .eventId,
+                                  )
+                                  as T;
+                        }
 
                         return state;
                       },
@@ -10820,6 +11528,7 @@ typedef $$CouponBatchesTableProcessedTableManager =
         bool issuanceId,
         bool distributorId,
         bool catalogEventId,
+        bool businessEventId,
         bool couponBatchPromotionsRefs,
       })
     >;

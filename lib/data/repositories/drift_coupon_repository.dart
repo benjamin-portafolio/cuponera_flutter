@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import '../../domain/coupons/coupon_repository.dart';
 import '../../domain/coupons/issuance.dart';
+import '../../domain/business/business_profile.dart' as domain;
+import '../../domain/coupons/coupon_business_snapshot.dart';
 import '../../domain/coupons/coupon_validity.dart';
 import '../local/drift/app_database.dart';
 
@@ -70,13 +72,26 @@ class DriftCouponRepository implements CouponRepository {
         distributorId: b.distributorId,
         distributorName: b.distributorNameSnapshot,
         catalogEventId: b.catalogEventId,
+        business: b.templateVersion == CouponIssuance.legacyTemplate
+            ? null
+            : CouponBusinessSnapshot(
+                eventId: b.businessEventId!,
+                fields: domain.BusinessFields(
+                  name: b.businessNameSnapshot!,
+                  description: b.businessDescriptionSnapshot,
+                  address: b.businessAddressSnapshot,
+                  openingHours: b.businessOpeningHoursSnapshot,
+                  phone: b.businessPhoneSnapshot,
+                ),
+              ),
         promotions: promotions,
       );
       if (batch.total != b.issuedCount ||
           b.validFrom != first.validFrom ||
           b.expiresAt != first.expiresAt ||
           b.name != first.name ||
-          b.paper != first.paper) {
+          b.paper != first.paper ||
+          b.templateVersion != first.templateVersion) {
         throw StateError('Cabecera de emisión inconsistente.');
       }
       batches.add(batch);
@@ -102,6 +117,7 @@ class DriftCouponRepository implements CouponRepository {
         label: first.validityLabelSnapshot,
       ),
       paper: CouponPaper.values.byName(first.paper),
+      template: first.templateVersion,
       batches: batches,
     );
   });

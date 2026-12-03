@@ -18,13 +18,14 @@ catálogos y su historia local con eventos transaccionales en standalone.
 Hay un perfil por base local y no se crea hasta el primer guardado válido.
 Sin cambios no se agrega historia; durante el guardado se bloquea doble envío.
 Ante un error se conserva el intento completo para reintentar; recargar permite
-revisar lo persistido y volver a editar. Los datos del negocio todavía no se
-incorporan al PDF ni modifican cupones anteriores. Detalles: [Perfil del negocio](docs/negocio.md).
+revisar lo persistido y volver a editar. El PDF Comercial imprime los datos del
+negocio desde snapshots por lote; editar el perfil afecta solo emisiones futuras. Detalles: [Perfil del negocio](docs/negocio.md).
 
 ## Usar Configuración de cupones
 
 1. Ejecuta `flutter run` y abre menú → **Configuración de cupones**. Da de alta
-   al menos una promoción y un distribuidor activos desde sus catálogos.
+   al menos una promoción y un distribuidor activos desde sus catálogos, y guarda
+   **Datos del negocio**. Configuración muestra el negocio que se imprimirá.
 2. Escribe nombre/referencia, inicio (hoy en America/Mexico_City) y caducidad.
    Usa calendario o dd/mm/aaaa. La caducidad incluye todo ese día local.
 3. Selecciona las promociones comunes y añade distribuidores. Captura enteros
@@ -36,14 +37,18 @@ incorporan al PDF ni modifican cupones anteriores. Detalles: [Perfil del negocio
    Si falla el PDF, regénéralo desde esa emisión sin volver a emitir.
 
 Cada cupón concede una sola promoción y un uso; conserva snapshot del distribuidor,
-beneficio, condiciones y vigencia. Código Code 128 con 128 bits aleatorios seguros,
-folio e identidad independientes. La reimpresión conserva esos datos y no aumenta
+beneficio, condiciones, vigencia y los cinco datos del negocio. Nuevas emisiones: código Code 128 de exactamente
+12 dígitos decimales aleatorios seguros, sin prefijos; el folio visible contiene
+el mismo número y el UUID interno permanece independiente. Códigos y folios
+anteriores conservan su formato original. La reimpresión conserva esos datos y no aumenta
 emitidos. PDF no marca entrega: queda pendiente. No hay edición de lo emitido.
 
-Tarjetas a todo el ancho, margen de 12 mm, guías y aproximadamente 3 por hoja.
+Diseño Comercial con nombre/descripción, beneficio destacado y dirección/horario/
+teléfono (opcionales ausentes omitidos). Tarjetas a todo el ancho, margen de 12 mm,
+guías y aproximadamente 2–3 por hoja; la muestra con todos los datos da dos.
 Textos largos reducen la cantidad por página; no se recortan condiciones. Una tarjeta
-que excede una hoja impide la vista previa: revisa sus textos en el catálogo antes
-de emitir. Imprime al 100 % con el papel elegido. Se requiere validación física
+que excede una hoja impide la vista previa: revisa los textos del negocio y de la promoción antes
+de emitir. Cambiar el negocio invalida la vista previa y exige revisarla otra vez. Imprime al 100 % con el papel elegido. Se requiere validación física
 con impresora/lector; la validación digital no la sustituye. No hay escaneo/canje,
 identificación de personas, cancelación ni autoridad común entre bases offline.
 
@@ -138,10 +143,12 @@ flutter build web
 flutter build apk --debug
 ```
 
-El esquema actual es **v5** de nueve tablas, exportado sin datos en
-`drift_schemas/drift_schema_v5.json`. Añade business_profile al v4 sin modificar
-las ocho tablas anteriores. Se conservan exportaciones v1/v2/v3/v4 y helpers. Migraciones desde
-v1/v2/v3/v4 conservan instalación, identidades, revisiones, secuencias e historia;
+El esquema actual es **v6** de nueve tablas, exportado sin datos en
+`drift_schemas/drift_schema_v6.json`. Amplía coupon_batches con seis columnas
+nullable para cinco datos del negocio y su evento fuente, y CHECK de plantilla.
+v5→v6 conserva las columnas anteriores y añade NULL en emisiones históricas,
+sin completarlas con el perfil actual. Se conservan exportaciones v1–v5 y helpers.
+Migraciones desde v1/v2/v3/v4/v5 conservan instalación, identidades, revisiones, secuencias e historia;
 v2 también retira los defaults de campaigns. No reinstales ni borres la base.
 Nativo guarda cuponera.sqlite en documentos; web usa el origen del navegador.
 Bases desconocidas/versiones no soportadas se rechazan sin borrarlas. No se crean

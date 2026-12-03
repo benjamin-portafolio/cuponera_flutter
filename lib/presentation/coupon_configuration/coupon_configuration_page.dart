@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../app_services.dart';
 import '../../application/commands/coupons/issue_coupons_command.dart';
@@ -7,6 +8,9 @@ import '../../domain/coupons/coupon_validity.dart';
 import '../../domain/coupons/issuance.dart';
 import '../../domain/distributors/distributor.dart';
 import '../../domain/promotions/promotion.dart';
+import '../../domain/business/business_profile.dart';
+import '../../domain/coupons/coupon_business_snapshot.dart';
+import '../business/business_profile_page.dart';
 import 'coupon_pdf_page.dart';
 import 'issued_coupons_page.dart';
 
@@ -39,8 +43,45 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
   String? _previewSignature;
   IssueCouponsCommand? _attempt;
   String? _committed;
+  BusinessProfile? _business;
+  bool _businessLoading = true;
+  bool _businessError = false;
+  StreamSubscription<BusinessProfile?>? _businessSubscription;
+  @override
+  void initState() {
+    super.initState();
+    _listenBusiness();
+  }
+
+  void _listenBusiness() {
+    _businessSubscription?.cancel();
+    _businessSubscription = widget.services.businessProfile.watch().listen(
+      (profile) {
+        if (!mounted) return;
+        setState(() {
+          if (_business?.lastEventId != profile?.lastEventId) {
+            _previewSignature = null;
+          }
+          _business = profile;
+          _businessLoading = false;
+          _businessError = false;
+        });
+      },
+      onError: (Object _) {
+        if (mounted) {
+          setState(() {
+            _businessError = true;
+            _businessLoading = false;
+            _previewSignature = null;
+          });
+        }
+      },
+    );
+  }
+
   @override
   void dispose() {
+    _businessSubscription?.cancel();
     _name.dispose();
     _start.dispose();
     _end.dispose();
@@ -72,11 +113,13 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
     _start.text,
     _end.text,
     _paper.name,
+    _business?.lastEventId ?? '',
     for (final p in _selected.values) '${p.id}:${p.lastEventId}',
     for (final d in _distributors.values)
       '${d.id}:${d.lastEventId}:${[for (final p in _selected.keys) _cell(d.id, p).text].join(',')}',
   ].join('|');
   IssuanceDraft _draft() => IssuanceDraft(
+    business: _businessError || _businessLoading ? null : _business,
     name: _name.text,
     validity: CouponValidity(
       CouponDate.parse(_start.text),
@@ -130,7 +173,13 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
           builder: (_) => CouponPdfPage(bytes: bytes, preview: true),
         ),
       );
-      if (mounted) setState(() => _previewSignature = signature);
+      if (mounted) {
+        setState(
+          () => _previewSignature = signature == _signature && !_businessError
+              ? signature
+              : null,
+        );
+      }
     } catch (e) {
       if (mounted) setState(() => _error = _message(e));
     } finally {
@@ -141,6 +190,7 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
   String _message(Object e) {
     if (e is ArgumentError) return e.message.toString();
     if (e is CouponCatalogConflict) return e.message;
+    if (e is CouponBusinessConflict) return e.message;
     if (e is CouponPdfLayoutException || e is OperationIdentityConflict) {
       return e.toString();
     }
@@ -169,6 +219,7 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(draft.name),
+                  Text('Negocio: ${draft.business?.fields.name ?? ''}'),
                   Text(draft.validity.label),
                   Text(
                     'Papel: ${draft.paper == CouponPaper.letter ? 'Carta' : 'A4'}',
@@ -182,7 +233,7 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
                     'Total: ${draft.total} cupones en ${draft.allocations.where((a) => a.total > 0).length} lotes.',
                   ),
                   const Text(
-                    'Cada cupón concede una sola promoción y un solo uso. Las condiciones y vigencias quedarán congeladas. La entrega seguirá pendiente.',
+                    'Cada cupón concede una sola promoción y un solo uso. Los datos del negocio, condiciones y vigencias quedarán congelados. La entrega seguirá pendiente.',
                   ),
                 ],
               ),
@@ -201,6 +252,9 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
           ),
         );
         if (yes != true || !mounted) return;
+        if (_previewSignature != _signature || _businessError) {
+          throw CouponBusinessConflict();
+        }
         _attempt = IssueCouponsCommand.prepare(
           draft,
           widget.services.couponIdentities!,
@@ -226,6 +280,10 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
             _previewSignature = null;
             _selected.clear();
             _distributors.clear();
+          }
+          if (e is CouponBusinessConflict) {
+            _attempt = null;
+            _previewSignature = null;
           }
         });
       }
@@ -305,6 +363,40 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (_businessLoading)
+                      const LinearProgressIndicator()
+                    else if (_businessError)
+                      TextButton(
+                        onPressed: () {
+                          setState(() => _businessLoading = true);
+                          _listenBusiness();
+                        },
+                        child: const Text(
+                          'No se pudieron cargar los datos del negocio. Reintentar',
+                        ),
+                      )
+                    else ...[
+                      Text(
+                        _business == null
+                            ? 'Guarda los datos del negocio antes de emitir cupones.'
+                            : 'Negocio en el cupón: ${_business!.fields.name}',
+                        key: const Key('coupon_business'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                BusinessProfilePage(services: widget.services),
+                          ),
+                        ),
+                        child: Text(
+                          _business == null
+                              ? 'Agregar datos del negocio'
+                              : 'Editar datos del negocio',
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
                     TextFormField(
                       key: const Key('issuance_name'),
                       controller: _name,
@@ -552,7 +644,7 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
                     const Padding(
                       padding: EdgeInsets.symmetric(vertical: 12),
                       child: Text(
-                        'Distribución inicial: aproximadamente 3 cupones por hoja, a todo el ancho, margen de 12 mm y guías de corte. Textos largos pueden usar más espacio.',
+                        'Diseño comercial: aproximadamente 2–3 cupones por hoja, a todo el ancho, margen de 12 mm y guías de corte. La cantidad depende de los textos del negocio y de la promoción.',
                       ),
                     ),
                   ],
