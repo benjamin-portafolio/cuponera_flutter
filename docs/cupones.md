@@ -1,5 +1,17 @@
 # Configuración, emisión y PDF
 
+Actualización 2026-12-04: el PDF omite el sufijo visual de zona horaria en ambas
+plantillas, incluida regeneración histórica. Conserva horario del negocio, fechas
+inclusivas, leyendas almacenadas y límites de vigencia/canje; sin migración ni
+cambio de eventos/identidades. Tres composiciones doblables Carta siguen propuestas
+sin integrar: `tool/folded_coupon_proposals.py` genera muestras ficticias a escala
+en `output/pdf/propuestas-cupones-doblables-carta.pdf` (3, 2 y 4 por hoja con esos
+textos), con guías y una sola cara de impresión al 100 %.
+
+Actualización 2026-12-03: el esquema vigente es v7 y el canje local ya existe;
+ver [Escaneo y canje](canje.md). No se exige entrega del lote para canjear.
+Los detalles v6 de este documento describen la incorporación histórica del negocio.
+
 Implementado el 2026-12-02. Menú → Configuración de cupones. Requiere catálogos
 activos; no modifica el POS. Uso paso a paso en el README del proyecto.
 

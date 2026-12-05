@@ -1,3 +1,4 @@
+import '../redemption/redemption_home_page.dart';
 import 'package:flutter/material.dart';
 import '../../app_services.dart';
 import '../business/business_profile_page.dart';
@@ -44,6 +45,13 @@ class _AppShellState extends State<AppShell> {
             ),
             const Divider(height: 1),
             ListTile(
+              leading: const Icon(Icons.home_outlined),
+              title: const Text('Inicio'),
+              key: const Key('nav_home'),
+              selected: _destination == _Destination.home,
+              onTap: () => _select(_Destination.home),
+            ),
+            ListTile(
               leading: const Icon(Icons.business_outlined),
               title: const Text('Datos del negocio'),
               key: const Key('nav_business'),
@@ -78,7 +86,26 @@ class _AppShellState extends State<AppShell> {
     body: IndexedStack(
       index: _destination.index,
       children: [
-        const SizedBox.expand(),
+        FutureBuilder<AppServices>(
+          future: _services,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: TextButton(
+                  onPressed: () =>
+                      setState(() => _services = widget.openServices()),
+                  child: const Text(
+                    'No se pudo abrir el almacenamiento. Reintentar',
+                  ),
+                ),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            return RedemptionHomePage(services: snapshot.data!);
+          },
+        ),
         FutureBuilder<AppServices>(
           future: _services,
           builder: (context, snapshot) {

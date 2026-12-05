@@ -4,6 +4,25 @@ Proyecto Flutter con **Datos del negocio**, **Distribuidores**, **Promociones** 
 **Configuración de cupones** con emisión atómica, consulta y PDF. SQLite/Drift conserva los
 catálogos y su historia local con eventos transaccionales en standalone.
 
+## Escanear y canjear
+
+Al abrir aparece **Escanear cupón**. Permite la cámara, encuadra las barras,
+revisa el beneficio/condiciones/vigencia y pulsa **Confirmar canje**. Vuelve al inicio
+con confirmación después de guardar. **Cancelar** no consume. **Ingresar código
+manualmente** permite consultar sin cámara; se aplican las mismas reglas.
+
+Un cupón emitido y vigente puede canjearse sin marcar entrega. Vencido, aún no
+vigente, desconocido, muestra y ya canjeado muestran mensajes propios; el último
+incluye fecha/hora. La cámara se pausa al detectar y al pasar a segundo plano;
+linterna si el dispositivo la admite y guía para permisos denegados. Reintentar
+un error conserva la misma operación y no duplica el canje.
+
+Canje de uso único en **una misma base local**. Emisión y canje deben usar esa
+base; equipos offline independientes no comparten la exclusión. No hay reversión
+de canje. Cámara nativa Android/iOS/macOS; web requiere HTTPS/localhost y permisos.
+Linux/Windows conservan captura manual. Lector web empaquetado, sin CDN.
+Detalles y límites: [Escaneo y canje](docs/canje.md).
+
 ## Usar Datos del negocio
 
 1. Menú lateral → **Datos del negocio**.
@@ -49,8 +68,8 @@ guías y aproximadamente 2–3 por hoja; la muestra con todos los datos da dos.
 Textos largos reducen la cantidad por página; no se recortan condiciones. Una tarjeta
 que excede una hoja impide la vista previa: revisa los textos del negocio y de la promoción antes
 de emitir. Cambiar el negocio invalida la vista previa y exige revisarla otra vez. Imprime al 100 % con el papel elegido. Se requiere validación física
-con impresora/lector; la validación digital no la sustituye. No hay escaneo/canje,
-identificación de personas, cancelación ni autoridad común entre bases offline.
+con impresora/lector; la validación digital no la sustituye. Escaneo y canje local ya están implementados. No hay identificación de personas,
+cancelación ni autoridad común entre bases offline.
 
 Detalles: [Emisión y PDF](docs/cupones.md). Muestras no canjeables reproducibles:
 `dart run tool/coupon_pdf_fixture.dart`.
@@ -73,7 +92,7 @@ como texto vacío, sin inventar contenido. El formulario bloquea doble envío y
 cancelación durante el commit; conserva datos e identidad del intento ante
 error. No hay reactivación, borrado físico, descuentos calculados ni importes.
 La vigencia se configura en el lote al emitir. Emisión y PDF conservan sus propios
-snapshots; editar el catálogo no cambia cupones ya emitidos. Canje/escaneo siguen pendientes.
+snapshots; editar el catálogo no cambia cupones ya emitidos. Canje/escaneo local disponibles desde Inicio.
 
 Detalles y evidencia: [Promociones](docs/promociones.md).
 
@@ -143,17 +162,16 @@ flutter build web
 flutter build apk --debug
 ```
 
-El esquema actual es **v6** de nueve tablas, exportado sin datos en
-`drift_schemas/drift_schema_v6.json`. Amplía coupon_batches con seis columnas
-nullable para cinco datos del negocio y su evento fuente, y CHECK de plantilla.
-v5→v6 conserva las columnas anteriores y añade NULL en emisiones históricas,
-sin completarlas con el perfil actual. Se conservan exportaciones v1–v5 y helpers.
-Migraciones desde v1/v2/v3/v4/v5 conservan instalación, identidades, revisiones, secuencias e historia;
-v2 también retira los defaults de campaigns. No reinstales ni borres la base.
-Nativo guarda cuponera.sqlite en documentos; web usa el origen del navegador.
-Bases desconocidas/versiones no soportadas se rechazan sin borrarlas. No se crean
-canjes, usuarios, event_refs ni sincronización remota. Fuentes y visor PDF se incluyen
-localmente con licencias; imprimir/compartir depende del sistema.
+El esquema actual es **v7** de diez tablas, exportado sin datos en
+`drift_schemas/drift_schema_v7.json`. Añade redemptions (cupón PK, evento UNIQUE,
+fecha UTC ms) y amplía el estado de coupons a available/redeemed. Migraciones
+conservadoras desde v1–v6; v6→v7 reconstruye coupons sin cambiar sus datos y crea
+redemptions vacío. v5→v6 conserva snapshots históricos sin completarlos desde el
+perfil actual. Se conservan exportaciones v1–v6 y sus helpers. No reinstales ni
+borres la base. Nativo guarda cuponera.sqlite en documentos; web usa el origen del
+navegador. Bases desconocidas/versiones futuras se rechazan sin borrarlas.
+No se crean usuarios, event_refs ni sincronización remota. Fuentes, lector de
+barras y visor PDF web se incluyen localmente con licencias.
 
 Capas: presentation → comandos por módulo → payload tipado → LocalEventStore
 transaccional → EventProcessor → handler con puerto de proyección → Drift →

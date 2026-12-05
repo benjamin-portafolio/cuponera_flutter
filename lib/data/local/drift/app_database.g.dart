@@ -5354,7 +5354,7 @@ class $CouponsTable extends Coupons with TableInfo<$CouponsTable, Coupon> {
     'status',
     aliasedName,
     false,
-    check: () => status.equals('available'),
+    check: () => status.isIn(['available', 'redeemed']),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
@@ -6397,6 +6397,280 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
   }
 }
 
+class $RedemptionsTable extends Redemptions
+    with TableInfo<$RedemptionsTable, Redemption> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $RedemptionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _couponIdMeta = const VerificationMeta(
+    'couponId',
+  );
+  @override
+  late final GeneratedColumn<String> couponId = GeneratedColumn<String>(
+    'coupon_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES coupons (coupon_id)',
+    ),
+  );
+  static const VerificationMeta _eventIdMeta = const VerificationMeta(
+    'eventId',
+  );
+  @override
+  late final GeneratedColumn<String> eventId = GeneratedColumn<String>(
+    'event_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'UNIQUE REFERENCES events (event_id)',
+    ),
+  );
+  static const VerificationMeta _redeemedAtMeta = const VerificationMeta(
+    'redeemedAt',
+  );
+  @override
+  late final GeneratedColumn<int> redeemedAt = GeneratedColumn<int>(
+    'redeemed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [couponId, eventId, redeemedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'redemptions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Redemption> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('coupon_id')) {
+      context.handle(
+        _couponIdMeta,
+        couponId.isAcceptableOrUnknown(data['coupon_id']!, _couponIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_couponIdMeta);
+    }
+    if (data.containsKey('event_id')) {
+      context.handle(
+        _eventIdMeta,
+        eventId.isAcceptableOrUnknown(data['event_id']!, _eventIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventIdMeta);
+    }
+    if (data.containsKey('redeemed_at')) {
+      context.handle(
+        _redeemedAtMeta,
+        redeemedAt.isAcceptableOrUnknown(data['redeemed_at']!, _redeemedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_redeemedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {couponId};
+  @override
+  Redemption map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Redemption(
+      couponId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}coupon_id'],
+      )!,
+      eventId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_id'],
+      )!,
+      redeemedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}redeemed_at'],
+      )!,
+    );
+  }
+
+  @override
+  $RedemptionsTable createAlias(String alias) {
+    return $RedemptionsTable(attachedDatabase, alias);
+  }
+}
+
+class Redemption extends DataClass implements Insertable<Redemption> {
+  final String couponId;
+  final String eventId;
+  final int redeemedAt;
+  const Redemption({
+    required this.couponId,
+    required this.eventId,
+    required this.redeemedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['coupon_id'] = Variable<String>(couponId);
+    map['event_id'] = Variable<String>(eventId);
+    map['redeemed_at'] = Variable<int>(redeemedAt);
+    return map;
+  }
+
+  RedemptionsCompanion toCompanion(bool nullToAbsent) {
+    return RedemptionsCompanion(
+      couponId: Value(couponId),
+      eventId: Value(eventId),
+      redeemedAt: Value(redeemedAt),
+    );
+  }
+
+  factory Redemption.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Redemption(
+      couponId: serializer.fromJson<String>(json['couponId']),
+      eventId: serializer.fromJson<String>(json['eventId']),
+      redeemedAt: serializer.fromJson<int>(json['redeemedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'couponId': serializer.toJson<String>(couponId),
+      'eventId': serializer.toJson<String>(eventId),
+      'redeemedAt': serializer.toJson<int>(redeemedAt),
+    };
+  }
+
+  Redemption copyWith({String? couponId, String? eventId, int? redeemedAt}) =>
+      Redemption(
+        couponId: couponId ?? this.couponId,
+        eventId: eventId ?? this.eventId,
+        redeemedAt: redeemedAt ?? this.redeemedAt,
+      );
+  Redemption copyWithCompanion(RedemptionsCompanion data) {
+    return Redemption(
+      couponId: data.couponId.present ? data.couponId.value : this.couponId,
+      eventId: data.eventId.present ? data.eventId.value : this.eventId,
+      redeemedAt: data.redeemedAt.present
+          ? data.redeemedAt.value
+          : this.redeemedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Redemption(')
+          ..write('couponId: $couponId, ')
+          ..write('eventId: $eventId, ')
+          ..write('redeemedAt: $redeemedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(couponId, eventId, redeemedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Redemption &&
+          other.couponId == this.couponId &&
+          other.eventId == this.eventId &&
+          other.redeemedAt == this.redeemedAt);
+}
+
+class RedemptionsCompanion extends UpdateCompanion<Redemption> {
+  final Value<String> couponId;
+  final Value<String> eventId;
+  final Value<int> redeemedAt;
+  final Value<int> rowid;
+  const RedemptionsCompanion({
+    this.couponId = const Value.absent(),
+    this.eventId = const Value.absent(),
+    this.redeemedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  RedemptionsCompanion.insert({
+    required String couponId,
+    required String eventId,
+    required int redeemedAt,
+    this.rowid = const Value.absent(),
+  }) : couponId = Value(couponId),
+       eventId = Value(eventId),
+       redeemedAt = Value(redeemedAt);
+  static Insertable<Redemption> custom({
+    Expression<String>? couponId,
+    Expression<String>? eventId,
+    Expression<int>? redeemedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (couponId != null) 'coupon_id': couponId,
+      if (eventId != null) 'event_id': eventId,
+      if (redeemedAt != null) 'redeemed_at': redeemedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  RedemptionsCompanion copyWith({
+    Value<String>? couponId,
+    Value<String>? eventId,
+    Value<int>? redeemedAt,
+    Value<int>? rowid,
+  }) {
+    return RedemptionsCompanion(
+      couponId: couponId ?? this.couponId,
+      eventId: eventId ?? this.eventId,
+      redeemedAt: redeemedAt ?? this.redeemedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (couponId.present) {
+      map['coupon_id'] = Variable<String>(couponId.value);
+    }
+    if (eventId.present) {
+      map['event_id'] = Variable<String>(eventId.value);
+    }
+    if (redeemedAt.present) {
+      map['redeemed_at'] = Variable<int>(redeemedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('RedemptionsCompanion(')
+          ..write('couponId: $couponId, ')
+          ..write('eventId: $eventId, ')
+          ..write('redeemedAt: $redeemedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6413,6 +6687,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BusinessProfilesTable businessProfiles = $BusinessProfilesTable(
     this,
   );
+  late final $RedemptionsTable redemptions = $RedemptionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6427,6 +6702,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     couponBatchPromotions,
     coupons,
     businessProfiles,
+    redemptions,
   ];
 }
 
@@ -7046,6 +7322,24 @@ final class $$EventsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$RedemptionsTable, List<Redemption>>
+  _redemptionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.redemptions,
+    aliasName: 'events__event_id__redemptions__event_id',
+  );
+
+  $$RedemptionsTableProcessedTableManager get redemptionsRefs {
+    final manager = $$RedemptionsTableTableManager($_db, $_db.redemptions)
+        .filter(
+          (f) => f.eventId.eventId.sqlEquals($_itemColumn<String>('event_id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(_redemptionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$EventsTableFilterComposer
@@ -7432,6 +7726,31 @@ class $$EventsTableFilterComposer
           }) => $$BusinessProfilesTableFilterComposer(
             $db: $db,
             $table: $db.businessProfiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> redemptionsRefs(
+    Expression<bool> Function($$RedemptionsTableFilterComposer f) f,
+  ) {
+    final $$RedemptionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.redemptions,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RedemptionsTableFilterComposer(
+            $db: $db,
+            $table: $db.redemptions,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7924,6 +8243,31 @@ class $$EventsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> redemptionsRefs<T extends Object>(
+    Expression<T> Function($$RedemptionsTableAnnotationComposer a) f,
+  ) {
+    final $$RedemptionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.redemptions,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RedemptionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.redemptions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$EventsTableTableManager
@@ -7953,6 +8297,7 @@ class $$EventsTableTableManager
             bool couponBatchPromotionsRefs,
             bool createdBusinessProfiles,
             bool lastChangedBusinessProfiles,
+            bool redemptionsRefs,
           })
         > {
   $$EventsTableTableManager(_$AppDatabase db, $EventsTable table)
@@ -8051,6 +8396,7 @@ class $$EventsTableTableManager
                 couponBatchPromotionsRefs = false,
                 createdBusinessProfiles = false,
                 lastChangedBusinessProfiles = false,
+                redemptionsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -8067,6 +8413,7 @@ class $$EventsTableTableManager
                     if (couponBatchPromotionsRefs) db.couponBatchPromotions,
                     if (createdBusinessProfiles) db.businessProfiles,
                     if (lastChangedBusinessProfiles) db.businessProfiles,
+                    if (redemptionsRefs) db.redemptions,
                   ],
                   addJoins:
                       <
@@ -8346,6 +8693,27 @@ class $$EventsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (redemptionsRefs)
+                        await $_getPrefetchedData<
+                          Event,
+                          $EventsTable,
+                          Redemption
+                        >(
+                          currentTable: table,
+                          referencedTable: $$EventsTableReferences
+                              ._redemptionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$EventsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).redemptionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.eventId == item.eventId,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -8380,6 +8748,7 @@ typedef $$EventsTableProcessedTableManager =
         bool couponBatchPromotionsRefs,
         bool createdBusinessProfiles,
         bool lastChangedBusinessProfiles,
+        bool redemptionsRefs,
       })
     >;
 typedef $$DistributorsTableCreateCompanionBuilder =
@@ -12427,6 +12796,25 @@ final class $$CouponsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<$RedemptionsTable, List<Redemption>>
+  _redemptionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.redemptions,
+    aliasName: 'coupons__coupon_id__redemptions__coupon_id',
+  );
+
+  $$RedemptionsTableProcessedTableManager get redemptionsRefs {
+    final manager = $$RedemptionsTableTableManager($_db, $_db.redemptions)
+        .filter(
+          (f) =>
+              f.couponId.couponId.sqlEquals($_itemColumn<String>('coupon_id')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(_redemptionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CouponsTableFilterComposer
@@ -12485,6 +12873,31 @@ class $$CouponsTableFilterComposer
               ),
         );
     return composer;
+  }
+
+  Expression<bool> redemptionsRefs(
+    Expression<bool> Function($$RedemptionsTableFilterComposer f) f,
+  ) {
+    final $$RedemptionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.couponId,
+      referencedTable: $db.redemptions,
+      getReferencedColumn: (t) => t.couponId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RedemptionsTableFilterComposer(
+            $db: $db,
+            $table: $db.redemptions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 }
 
@@ -12594,6 +13007,31 @@ class $$CouponsTableAnnotationComposer
         );
     return composer;
   }
+
+  Expression<T> redemptionsRefs<T extends Object>(
+    Expression<T> Function($$RedemptionsTableAnnotationComposer a) f,
+  ) {
+    final $$RedemptionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.couponId,
+      referencedTable: $db.redemptions,
+      getReferencedColumn: (t) => t.couponId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RedemptionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.redemptions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CouponsTableTableManager
@@ -12609,7 +13047,7 @@ class $$CouponsTableTableManager
           $$CouponsTableUpdateCompanionBuilder,
           (Coupon, $$CouponsTableReferences),
           Coupon,
-          PrefetchHooks Function({bool batchPromotionId})
+          PrefetchHooks Function({bool batchPromotionId, bool redemptionsRefs})
         > {
   $$CouponsTableTableManager(_$AppDatabase db, $CouponsTable table)
     : super(
@@ -12666,47 +13104,72 @@ class $$CouponsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({batchPromotionId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (batchPromotionId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.batchPromotionId,
-                                referencedTable: $$CouponsTableReferences
-                                    ._batchPromotionIdTable(db),
-                                referencedColumn: $$CouponsTableReferences
-                                    ._batchPromotionIdTable(db)
-                                    .batchPromotionId,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({batchPromotionId = false, redemptionsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (redemptionsRefs) db.redemptions,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (batchPromotionId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.batchPromotionId,
+                                    referencedTable: $$CouponsTableReferences
+                                        ._batchPromotionIdTable(db),
+                                    referencedColumn: $$CouponsTableReferences
+                                        ._batchPromotionIdTable(db)
+                                        .batchPromotionId,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (redemptionsRefs)
+                        await $_getPrefetchedData<
+                          Coupon,
+                          $CouponsTable,
+                          Redemption
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CouponsTableReferences
+                              ._redemptionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CouponsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).redemptionsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.couponId == item.couponId,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -12723,7 +13186,7 @@ typedef $$CouponsTableProcessedTableManager =
       $$CouponsTableUpdateCompanionBuilder,
       (Coupon, $$CouponsTableReferences),
       Coupon,
-      PrefetchHooks Function({bool batchPromotionId})
+      PrefetchHooks Function({bool batchPromotionId, bool redemptionsRefs})
     >;
 typedef $$BusinessProfilesTableCreateCompanionBuilder =
     BusinessProfilesCompanion Function({
@@ -13258,6 +13721,373 @@ typedef $$BusinessProfilesTableProcessedTableManager =
       BusinessProfile,
       PrefetchHooks Function({bool createdEventId, bool lastEventId})
     >;
+typedef $$RedemptionsTableCreateCompanionBuilder =
+    RedemptionsCompanion Function({
+      required String couponId,
+      required String eventId,
+      required int redeemedAt,
+      Value<int> rowid,
+    });
+typedef $$RedemptionsTableUpdateCompanionBuilder =
+    RedemptionsCompanion Function({
+      Value<String> couponId,
+      Value<String> eventId,
+      Value<int> redeemedAt,
+      Value<int> rowid,
+    });
+
+final class $$RedemptionsTableReferences
+    extends BaseReferences<_$AppDatabase, $RedemptionsTable, Redemption> {
+  $$RedemptionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CouponsTable _couponIdTable(_$AppDatabase db) =>
+      db.coupons.createAlias('redemptions__coupon_id__coupons__coupon_id');
+
+  $$CouponsTableProcessedTableManager get couponId {
+    final $_column = $_itemColumn<String>('coupon_id')!;
+
+    final manager = $$CouponsTableTableManager(
+      $_db,
+      $_db.coupons,
+    ).filter((f) => f.couponId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_couponIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $EventsTable _eventIdTable(_$AppDatabase db) =>
+      db.events.createAlias('redemptions__event_id__events__event_id');
+
+  $$EventsTableProcessedTableManager get eventId {
+    final $_column = $_itemColumn<String>('event_id')!;
+
+    final manager = $$EventsTableTableManager(
+      $_db,
+      $_db.events,
+    ).filter((f) => f.eventId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_eventIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$RedemptionsTableFilterComposer
+    extends Composer<_$AppDatabase, $RedemptionsTable> {
+  $$RedemptionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get redeemedAt => $composableBuilder(
+    column: $table.redeemedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CouponsTableFilterComposer get couponId {
+    final $$CouponsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.couponId,
+      referencedTable: $db.coupons,
+      getReferencedColumn: (t) => t.couponId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponsTableFilterComposer(
+            $db: $db,
+            $table: $db.coupons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableFilterComposer get eventId {
+    final $$EventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableFilterComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RedemptionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $RedemptionsTable> {
+  $$RedemptionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get redeemedAt => $composableBuilder(
+    column: $table.redeemedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CouponsTableOrderingComposer get couponId {
+    final $$CouponsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.couponId,
+      referencedTable: $db.coupons,
+      getReferencedColumn: (t) => t.couponId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponsTableOrderingComposer(
+            $db: $db,
+            $table: $db.coupons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableOrderingComposer get eventId {
+    final $$EventsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableOrderingComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RedemptionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $RedemptionsTable> {
+  $$RedemptionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get redeemedAt => $composableBuilder(
+    column: $table.redeemedAt,
+    builder: (column) => column,
+  );
+
+  $$CouponsTableAnnotationComposer get couponId {
+    final $$CouponsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.couponId,
+      referencedTable: $db.coupons,
+      getReferencedColumn: (t) => t.couponId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CouponsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.coupons,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$EventsTableAnnotationComposer get eventId {
+    final $$EventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.eventId,
+      referencedTable: $db.events,
+      getReferencedColumn: (t) => t.eventId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$EventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.events,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$RedemptionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $RedemptionsTable,
+          Redemption,
+          $$RedemptionsTableFilterComposer,
+          $$RedemptionsTableOrderingComposer,
+          $$RedemptionsTableAnnotationComposer,
+          $$RedemptionsTableCreateCompanionBuilder,
+          $$RedemptionsTableUpdateCompanionBuilder,
+          (Redemption, $$RedemptionsTableReferences),
+          Redemption,
+          PrefetchHooks Function({bool couponId, bool eventId})
+        > {
+  $$RedemptionsTableTableManager(_$AppDatabase db, $RedemptionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$RedemptionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$RedemptionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$RedemptionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> couponId = const Value.absent(),
+                Value<String> eventId = const Value.absent(),
+                Value<int> redeemedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => RedemptionsCompanion(
+                couponId: couponId,
+                eventId: eventId,
+                redeemedAt: redeemedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String couponId,
+                required String eventId,
+                required int redeemedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => RedemptionsCompanion.insert(
+                couponId: couponId,
+                eventId: eventId,
+                redeemedAt: redeemedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$RedemptionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({couponId = false, eventId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (couponId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.couponId,
+                                referencedTable: $$RedemptionsTableReferences
+                                    ._couponIdTable(db),
+                                referencedColumn: $$RedemptionsTableReferences
+                                    ._couponIdTable(db)
+                                    .couponId,
+                              )
+                              as T;
+                    }
+                    if (eventId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.eventId,
+                                referencedTable: $$RedemptionsTableReferences
+                                    ._eventIdTable(db),
+                                referencedColumn: $$RedemptionsTableReferences
+                                    ._eventIdTable(db)
+                                    .eventId,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$RedemptionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $RedemptionsTable,
+      Redemption,
+      $$RedemptionsTableFilterComposer,
+      $$RedemptionsTableOrderingComposer,
+      $$RedemptionsTableAnnotationComposer,
+      $$RedemptionsTableCreateCompanionBuilder,
+      $$RedemptionsTableUpdateCompanionBuilder,
+      (Redemption, $$RedemptionsTableReferences),
+      Redemption,
+      PrefetchHooks Function({bool couponId, bool eventId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13280,4 +14110,6 @@ class $AppDatabaseManager {
       $$CouponsTableTableManager(_db, _db.coupons);
   $$BusinessProfilesTableTableManager get businessProfiles =>
       $$BusinessProfilesTableTableManager(_db, _db.businessProfiles);
+  $$RedemptionsTableTableManager get redemptions =>
+      $$RedemptionsTableTableManager(_db, _db.redemptions);
 }

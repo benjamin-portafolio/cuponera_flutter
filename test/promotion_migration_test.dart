@@ -12,7 +12,7 @@ import 'generated/schema.dart';
 
 void main() {
   test(
-    'migración v1 → v6 validada contra esquema Drift conserva cada fila previa',
+    'migración v1 → v7 validada contra esquema Drift conserva cada fila previa',
     () async {
       final verifier = SchemaVerifier(GeneratedHelper());
       final old = await verifier.schemaAt(1);
@@ -48,7 +48,7 @@ void main() {
       try {
         await verifier.migrateAndValidate(
           db,
-          6,
+          7,
           options: const ValidationOptions(validateDropped: true),
         );
         final services = await AppServices.open(db);
@@ -112,7 +112,7 @@ void main() {
           (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
             'user_version',
           ),
-          6,
+          7,
         );
       } finally {
         await db.close();
@@ -195,7 +195,7 @@ void main() {
     },
   );
   test(
-    'esquema v6 recién creado coincide con contrato y solo contiene nueve tablas',
+    'esquema v7 recién creado coincide con contrato y solo contiene diez tablas',
     () async {
       final db = AppDatabase(NativeDatabase.memory());
       try {
@@ -218,6 +218,7 @@ void main() {
           'distributors',
           'events',
           'local_installations',
+          'redemptions',
         ]);
       } finally {
         await db.close();

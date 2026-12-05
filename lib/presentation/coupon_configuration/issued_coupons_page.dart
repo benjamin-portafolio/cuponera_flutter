@@ -115,7 +115,7 @@ class _IssuedCouponsPageState extends State<IssuedCouponsPage> {
             ),
             Text(i.validity.label),
             const Text(
-              'Emisión confirmada. Entrega al distribuidor: pendiente.',
+              'Emisión confirmada. Los cupones vigentes ya pueden canjearse.',
             ),
             const Text(
               'La reimpresión conserva folios, identidades y condiciones. El PDF no registra entrega.',

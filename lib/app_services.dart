@@ -1,3 +1,7 @@
+import 'application/commands/redemption/redemption_command_service.dart';
+import 'application/events/handlers/redemption_event_handler.dart';
+import 'data/local/drift/drift_redemption_projection_store.dart';
+import 'domain/redemption/coupon_redemption.dart';
 import 'package:flutter/services.dart';
 import 'application/commands/business/business_profile_command_service.dart';
 import 'application/events/handlers/business_profile_event_handler.dart';
@@ -41,7 +45,11 @@ class AppServices {
     this.couponCommands,
     this.couponPdf,
     this.couponIdentities,
+    this.redemptions,
+    this.redemptionCommands,
   });
+  final RedemptionRepository? redemptions;
+  final RedemptionCommandService? redemptionCommands;
   final CouponRepository? coupons;
   final CouponCommandService? couponCommands;
   final CouponPdfExporter? couponPdf;
@@ -80,6 +88,7 @@ class AppServices {
     final projection = DriftDistributorProjectionStore(db);
     final promotionProjection = DriftPromotionProjectionStore(db);
     final businessProjection = DriftBusinessProfileProjectionStore(db);
+    final redemptionProjection = DriftRedemptionProjectionStore(db);
     final events = DriftLocalEventStore(
       db,
       EventProcessor(
@@ -87,9 +96,16 @@ class AppServices {
         promotions: PromotionEventHandler(promotionProjection),
         coupons: CouponEventHandler(DriftCouponProjectionStore(db)),
         business: BusinessProfileEventHandler(businessProjection),
+        redemption: RedemptionEventHandler(redemptionProjection),
       ),
     );
     return AppServices(
+      redemptions: redemptionProjection,
+      redemptionCommands: RedemptionCommandService(
+        events: events,
+        projection: redemptionProjection,
+        context: context,
+      ),
       businessProfile: DriftBusinessProfileRepository(db),
       businessCommands: BusinessProfileCommandService(
         events: events,

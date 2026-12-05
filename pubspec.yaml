@@ -43,6 +43,7 @@ dependencies:
   timezone: ^0.11.2
   # pdf 3.12 constrains archive <4.1; image 4.11 calls an unavailable decodeLazy.
   image: 4.5.4
+  mobile_scanner: 7.5.0
 
 dev_dependencies:
   flutter_test:

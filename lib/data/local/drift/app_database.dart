@@ -200,13 +200,23 @@ class Coupons extends Table {
   IntColumn get position => integer().check(position.isBiggerOrEqualValue(0))();
   TextColumn get folio => text().unique()();
   TextColumn get token => text().unique()();
-  TextColumn get status => text().check(status.equals('available'))();
+  TextColumn get status =>
+      text().check(status.isIn(['available', 'redeemed']))();
   @override
   Set<Column> get primaryKey => {couponId};
   @override
   List<Set<Column>> get uniqueKeys => [
     {batchPromotionId, position},
   ];
+}
+
+/// A coupon can be redeemed exactly once in this operative database.
+class Redemptions extends Table {
+  TextColumn get couponId => text().references(Coupons, #couponId)();
+  TextColumn get eventId => text().unique().references(Events, #eventId)();
+  IntColumn get redeemedAt => integer()();
+  @override
+  Set<Column> get primaryKey => {couponId};
 }
 
 @DriftDatabase(
@@ -220,6 +230,7 @@ class Coupons extends Table {
     CouponBatchPromotions,
     Coupons,
     BusinessProfiles,
+    Redemptions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -243,7 +254,7 @@ class AppDatabase extends _$AppDatabase {
     ),
   );
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
@@ -256,7 +267,7 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
     },
     onUpgrade: (m, from, to) async {
-      if (from < 1 || from > 5 || to != 6) {
+      if (from < 1 || from > 6 || to != 7) {
         throw StateError(
           'Migración $from → $to no soportada. Se conserva la base.',
         );
@@ -266,7 +277,7 @@ class AppDatabase extends _$AppDatabase {
       ).get()).map((row) => row.read<String>('name')).toList();
       final expected = from == 1
           ? 'distributors,events,local_installations'
-          : from == 5
+          : from >= 5
           ? 'benefits,business_profile,campaigns,coupon_batch_promotions,coupon_batches,coupons,distributors,events,local_installations'
           : from == 4
           ? 'benefits,campaigns,coupon_batch_promotions,coupon_batches,coupons,distributors,events,local_installations'
@@ -309,7 +320,7 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(coupons);
           }
           if (from < 5) await m.createTable(businessProfiles);
-          if (from >= 4) {
+          if (from >= 4 && from < 6) {
             await m.alterTable(
               TableMigration(
                 couponBatches,
@@ -324,6 +335,8 @@ class AppDatabase extends _$AppDatabase {
               ),
             );
           }
+          if (from >= 4) await m.alterTable(TableMigration(coupons));
+          await m.createTable(redemptions);
           if ((await customSelect(
             'PRAGMA foreign_key_check',
           ).get()).isNotEmpty) {

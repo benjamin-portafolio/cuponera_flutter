@@ -36,7 +36,7 @@ class DefaultCouponPdfExporter implements CouponPdfExporter {
     final boldFont = bold.getFont(fontContext);
     final texts = <String>[
       i.name,
-      i.validity.label,
+      _printedValidity(i),
       for (final b in i.batches) b.distributorName,
       for (final b in i.batches)
         if (b.business != null) ...[
@@ -162,7 +162,7 @@ class DefaultCouponPdfExporter implements CouponPdfExporter {
                                 ),
                                 pw.SizedBox(height: 4),
                                 pw.Text(
-                                  i.validity.label,
+                                  _printedValidity(i),
                                   style: const pw.TextStyle(fontSize: 8),
                                 ),
                                 pw.Text(
@@ -205,6 +205,16 @@ class DefaultCouponPdfExporter implements CouponPdfExporter {
       ),
     );
     return pdf.save();
+  }
+
+  // Hide only the known display suffix. Keep historical labels and the stored
+  // validity boundaries intact, including when regenerating an issued coupon.
+  String _printedValidity(CouponIssuance issuance) {
+    final label = issuance.validity.label;
+    const suffix = ' · America/Mexico_City';
+    return label.endsWith(suffix)
+        ? label.substring(0, label.length - suffix.length)
+        : label;
   }
 
   pw.Widget _commercialCard(
@@ -347,7 +357,7 @@ class DefaultCouponPdfExporter implements CouponPdfExporter {
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
-                        text(i.validity.label, 7.5, bold: true),
+                        text(_printedValidity(i), 7.5, bold: true),
                         pw.SizedBox(height: 4),
                         text('Distribuidor: ${b.distributorName}', 8),
                       ],

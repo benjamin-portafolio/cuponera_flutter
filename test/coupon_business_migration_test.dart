@@ -19,8 +19,8 @@ void main() {
   for (final invalid in [false, true]) {
     test(
       invalid
-          ? 'v5→v6 revierte reconstrucción ante FK inválida'
-          : 'v5→v6 conserva perfil, cupones v1/v2, historia, instalación y reimpresión',
+          ? 'v5→v7 revierte reconstrucción ante FK inválida'
+          : 'v5→v7 conserva perfil, cupones v1/v2, historia, instalación y reimpresión',
       () async {
         final source = AppDatabase(NativeDatabase.memory());
         final old = await SchemaVerifier(GeneratedHelper()).schemaAt(5);
@@ -119,7 +119,7 @@ void main() {
             } else {
               await SchemaVerifier(GeneratedHelper()).migrateAndValidate(
                 db,
-                6,
+                7,
                 options: const ValidationOptions(validateDropped: true),
               );
               final current = await AppServices.open(db);
