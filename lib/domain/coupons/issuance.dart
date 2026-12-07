@@ -35,11 +35,18 @@ class IssuanceDraft {
     required List<DistributorAllocation> allocations,
     required this.paper,
     this.business,
+    this.template = CouponIssuance.taqueriaTemplate,
   }) : name = name.trim(),
        promotions = List.unmodifiable(promotions),
        allocations = List.unmodifiable(allocations) {
     if (this.name.isEmpty) {
       throw ArgumentError('Escribe un nombre o referencia de emisión.');
+    }
+    if (![
+      CouponIssuance.commercialTemplate,
+      ...CouponIssuance.foldedTemplates,
+    ].contains(template)) {
+      throw ArgumentError('Selecciona una plantilla de cupón válida.');
     }
     final ids = promotions.map((p) => p.id).toSet();
     if (promotions.isEmpty ||
@@ -70,6 +77,7 @@ class IssuanceDraft {
   final List<Promotion> promotions;
   final List<DistributorAllocation> allocations;
   final CouponPaper paper;
+  final String template;
   int get total => allocations.fold(0, (n, a) => n + a.total);
   int promotionTotal(String id) =>
       allocations.fold(0, (n, a) => n + (a.quantities[id] ?? 0));
@@ -243,8 +251,8 @@ class CouponIssuance {
     unique(coupons.map((c) => c.id));
     unique(coupons.map((c) => c.code));
     unique(coupons.map((c) => c.folio));
-    if ((template != legacyTemplate && template != commercialTemplate) ||
-        (template == commercialTemplate &&
+    if (!supportedTemplates.contains(template) ||
+        (template != legacyTemplate &&
             (batches.first.business == null ||
                 batches.any((b) => b.business != batches.first.business))) ||
         (template == legacyTemplate &&
@@ -264,6 +272,26 @@ class CouponIssuance {
   final String id, name;
   static const legacyTemplate = 'coupon-v1';
   static const commercialTemplate = 'coupon-commercial-v1';
+  static const taqueriaTemplate = 'coupon-taqueria-folded-v1';
+  static const classicTemplate = 'coupon-classic-folded-v1';
+  static const contemporaryTemplate = 'coupon-contemporary-folded-v1';
+  static const foldedTemplates = [
+    taqueriaTemplate,
+    classicTemplate,
+    contemporaryTemplate,
+  ];
+  static const supportedTemplates = [
+    legacyTemplate,
+    commercialTemplate,
+    ...foldedTemplates,
+  ];
+  static String templateName(String template) => switch (template) {
+    taqueriaTemplate => 'Taquería',
+    classicTemplate => 'Clásica',
+    contemporaryTemplate => 'Contemporánea',
+    commercialTemplate => 'Comercial',
+    _ => 'Original',
+  };
   final String template;
   final DateTime issuedAt;
   final CouponValidity validity;
@@ -306,7 +334,7 @@ class CouponIssuance {
         j['valid_from'] != validity.validFrom.millisecondsSinceEpoch ||
         j['expires_at'] != validity.expiresAt.millisecondsSinceEpoch ||
         j['validity_label'] != validity.label ||
-        ![legacyTemplate, commercialTemplate].contains(j['template']) ||
+        !supportedTemplates.contains(j['template']) ||
         j['issued_at'] is! int) {
       throw const FormatException('Vigencia o plantilla inválida.');
     }
@@ -324,7 +352,7 @@ class CouponIssuance {
           .map(
             (b) => IssuedBatch.fromJson(
               b,
-              withBusiness: j['template'] == commercialTemplate,
+              withBusiness: j['template'] != legacyTemplate,
             ),
           )
           .toList(),

@@ -72,7 +72,7 @@ void main() {
           } else {
             await verifier.migrateAndValidate(
               db,
-              7,
+              db.schemaVersion,
               options: const ValidationOptions(validateDropped: true),
             );
             final s = await AppServices.open(db);

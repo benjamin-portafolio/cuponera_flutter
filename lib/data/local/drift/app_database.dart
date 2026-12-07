@@ -147,7 +147,13 @@ class CouponBatches extends Table {
   TextColumn get validityLabelSnapshot => text()();
   TextColumn get paper => text().check(paper.isIn(['letter', 'a4']))();
   TextColumn get templateVersion => text().check(
-    templateVersion.isIn(['coupon-v1', 'coupon-commercial-v1']),
+    templateVersion.isIn([
+      'coupon-v1',
+      'coupon-commercial-v1',
+      'coupon-taqueria-folded-v1',
+      'coupon-classic-folded-v1',
+      'coupon-contemporary-folded-v1',
+    ]),
   )();
   @ReferenceName('businessSnapshotBatches')
   TextColumn get businessEventId =>
@@ -160,7 +166,7 @@ class CouponBatches extends Table {
   TextColumn get status => text().check(status.equals('prepared'))();
   @override
   List<String> get customConstraints => [
-    "CHECK ((template_version = 'coupon-v1' AND business_event_id IS NULL AND business_name_snapshot IS NULL AND business_description_snapshot IS NULL AND business_address_snapshot IS NULL AND business_opening_hours_snapshot IS NULL AND business_phone_snapshot IS NULL) OR (template_version = 'coupon-commercial-v1' AND business_event_id IS NOT NULL AND business_name_snapshot IS NOT NULL AND length(trim(business_name_snapshot)) > 0))",
+    "CHECK ((template_version = 'coupon-v1' AND business_event_id IS NULL AND business_name_snapshot IS NULL AND business_description_snapshot IS NULL AND business_address_snapshot IS NULL AND business_opening_hours_snapshot IS NULL AND business_phone_snapshot IS NULL) OR (template_version IN ('coupon-commercial-v1', 'coupon-taqueria-folded-v1', 'coupon-classic-folded-v1', 'coupon-contemporary-folded-v1') AND business_event_id IS NOT NULL AND business_name_snapshot IS NOT NULL AND length(trim(business_name_snapshot)) > 0))",
   ];
   @override
   Set<Column> get primaryKey => {batchId};
@@ -254,7 +260,7 @@ class AppDatabase extends _$AppDatabase {
     ),
   );
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
@@ -267,7 +273,7 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
     },
     onUpgrade: (m, from, to) async {
-      if (from < 1 || from > 6 || to != 7) {
+      if (from < 1 || from > 7 || to != 8) {
         throw StateError(
           'Migración $from → $to no soportada. Se conserva la base.',
         );
@@ -277,6 +283,8 @@ class AppDatabase extends _$AppDatabase {
       ).get()).map((row) => row.read<String>('name')).toList();
       final expected = from == 1
           ? 'distributors,events,local_installations'
+          : from == 7
+          ? 'benefits,business_profile,campaigns,coupon_batch_promotions,coupon_batches,coupons,distributors,events,local_installations,redemptions'
           : from >= 5
           ? 'benefits,business_profile,campaigns,coupon_batch_promotions,coupon_batches,coupons,distributors,events,local_installations'
           : from == 4
@@ -335,8 +343,11 @@ class AppDatabase extends _$AppDatabase {
               ),
             );
           }
-          if (from >= 4) await m.alterTable(TableMigration(coupons));
-          await m.createTable(redemptions);
+          if (from >= 6) await m.alterTable(TableMigration(couponBatches));
+          if (from >= 4 && from < 7) {
+            await m.alterTable(TableMigration(coupons));
+          }
+          if (from < 7) await m.createTable(redemptions);
           if ((await customSelect(
             'PRAGMA foreign_key_check',
           ).get()).isNotEmpty) {

@@ -114,6 +114,9 @@ class _IssuedCouponsPageState extends State<IssuedCouponsPage> {
               '${i.total} cupones · ${i.batches.length} lotes · ${i.paper == CouponPaper.letter ? 'Carta' : 'A4'}',
             ),
             Text(i.validity.label),
+            Text(
+              'Plantilla: ${CouponIssuance.templateName(i.template)} · ${i.paper == CouponPaper.letter ? 'Carta' : 'A4'}',
+            ),
             const Text(
               'Emisión confirmada. Los cupones vigentes ya pueden canjearse.',
             ),

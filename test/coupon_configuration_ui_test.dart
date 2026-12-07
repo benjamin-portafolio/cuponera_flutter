@@ -4,7 +4,8 @@ import 'package:cuponera/application/events/local_event_store.dart';
 import 'package:cuponera/application/events/business_event.dart';
 import 'package:cuponera/app_services.dart';
 import 'package:cuponera/application/ports/coupon_pdf_exporter.dart';
-import 'package:cuponera/data/local/drift/app_database.dart' hide BusinessProfile;
+import 'package:cuponera/data/local/drift/app_database.dart'
+    hide BusinessProfile;
 import 'package:cuponera/domain/coupons/issuance.dart';
 import 'package:cuponera/domain/business/business_profile.dart';
 import 'package:cuponera/application/commands/business/save_business_profile_command.dart';
@@ -77,6 +78,31 @@ void main() {
   }
 
   testWidgets(
+    'Taquería inicial y cambio de plantilla exigen revisar una muestra nueva',
+    (tester) async {
+      try {
+        await open(tester);
+        await configure(tester);
+        await tapKey(tester, 'preview_coupons');
+        expect(pdf.calls.last.template, CouponIssuance.taqueriaTemplate);
+        await tester.pageBack();
+        await settleUi(tester);
+        await tapKey(tester, 'coupon_template');
+        await tester.tap(find.text('Clásica').last);
+        await settleUi(tester);
+        final button = tester.widget<FilledButton>(
+          find.byKey(const Key('issue_coupons')),
+        );
+        expect(button.onPressed, isNull);
+        await tapKey(tester, 'preview_coupons');
+        expect(pdf.calls.last.template, CouponIssuance.classicTemplate);
+        expect(await db.select(db.coupons).get(), isEmpty);
+      } finally {
+        await close(tester);
+      }
+    },
+  );
+  testWidgets(
     'editar negocio invalida vista previa y la nueva muestra usa el perfil actualizado',
     (tester) async {
       try {
@@ -93,7 +119,7 @@ void main() {
           SaveBusinessProfileCommand(
             operationId: 'business-edit-ui',
             occurredAt: couponTestTime,
-          base: await tester.runAsync<BusinessProfile?>(
+            base: await tester.runAsync<BusinessProfile?>(
               () => services.businessProfile.watch().first,
             ),
             fields: BusinessFields(name: 'Negocio actualizado'),

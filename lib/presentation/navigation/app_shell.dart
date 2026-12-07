@@ -5,8 +5,16 @@ import '../business/business_profile_page.dart';
 import '../coupon_configuration/coupon_configuration_page.dart';
 import '../distributors/distributors_page.dart';
 import '../promotions/promotions_page.dart';
+import '../coupons/coupons_page.dart';
 
-enum _Destination { home, configuration, distributors, promotions, business }
+enum _Destination {
+  home,
+  configuration,
+  distributors,
+  promotions,
+  business,
+  coupons,
+}
 
 class AppShell extends StatefulWidget {
   const AppShell({required this.openServices, super.key});
@@ -32,6 +40,7 @@ class _AppShellState extends State<AppShell> {
         _Destination.distributors => 'Distribuidores',
         _Destination.promotions => 'Promociones',
         _Destination.business => 'Datos del negocio',
+        _Destination.coupons => 'Cupones',
       }),
     ),
     drawer: Drawer(
@@ -57,6 +66,13 @@ class _AppShellState extends State<AppShell> {
               key: const Key('nav_business'),
               selected: _destination == _Destination.business,
               onTap: () => _select(_Destination.business),
+            ),
+            ListTile(
+              leading: const Icon(Icons.confirmation_number_outlined),
+              title: const Text('Cupones'),
+              key: const Key('nav_coupons'),
+              selected: _destination == _Destination.coupons,
+              onTap: () => _select(_Destination.coupons),
             ),
             ListTile(
               leading: const Icon(Icons.storefront_outlined),
@@ -202,6 +218,35 @@ class _AppShellState extends State<AppShell> {
               return const Center(child: CircularProgressIndicator());
             }
             return BusinessProfilePage(services: snapshot.data!);
+          },
+        ),
+        FutureBuilder<AppServices>(
+          future: _services,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) {
+              return Center(
+                child: TextButton(
+                  onPressed: () =>
+                      setState(() => _services = widget.openServices()),
+                  child: const Text(
+                    'No se pudo abrir el almacenamiento. Reintentar',
+                  ),
+                ),
+              );
+            }
+            if (!snapshot.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final repository = snapshot.data!.couponBrowser;
+            if (repository == null) {
+              return const Center(
+                child: Text('Consulta de cupones no disponible.'),
+              );
+            }
+            return CouponsPage(
+              repository: repository,
+              active: _destination == _Destination.coupons,
+            );
           },
         ),
       ],

@@ -73,7 +73,7 @@ void main() {
             } else {
               await SchemaVerifier(GeneratedHelper()).migrateAndValidate(
                 db,
-                7,
+                db.schemaVersion,
                 options: const ValidationOptions(validateDropped: true),
               );
               expect(await db.select(db.redemptions).get(), isEmpty);

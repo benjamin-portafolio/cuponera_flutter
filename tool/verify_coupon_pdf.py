@@ -7,10 +7,11 @@ import pymupdf
 from PIL import Image
 import zxingcpp
 
-for paper, dimensions in [('letter',(612,792)),('a4',(595.276,841.89))]:
-    path=Path('output/pdf')/f'cupones-muestra-{paper}.pdf'
+for variant, capacity in [('',2),('taqueria-',3),('classic-',2),('contemporary-',2)]:
+  for paper, dimensions in [('letter',(612,792)),('a4',(595.276,841.89))]:
+    path=Path('output/pdf')/f'cupones-muestra-{variant}{paper}.pdf'
     doc=pymupdf.open(path)
-    assert len(doc)==4
+    assert len(doc)==(7+capacity-1)//capacity
     seen=[]
     counts=[]
     for page in doc:
@@ -20,7 +21,11 @@ for paper, dimensions in [('letter',(612,792)),('a4',(595.276,841.89))]:
         assert text.count('Dirección registrada del negocio')==count
         assert text.count('Horario registrado del negocio')==count
         assert text.count('Teléfono registrado del negocio')==count
-        assert text.count('EJEMPLO · NO CANJEABLE')==count, 'A coupon was split or clipped'
+        sample='MUESTRA SIN VALOR · NO CANJEABLE' if variant else 'EJEMPLO · NO CANJEABLE'
+        assert text.count(sample)==count*(2 if variant else 1), 'A coupon was split or clipped'
+        assert 'America/Mexico_City' not in text
+        assert text.count('(inclusive)')==count
+        assert text.count('Un solo uso. Las copias son el mismo cupón.')==count if variant else True
         for word in page.get_text('words'):
             x0,y0,x1,y1=word[:4]
             assert x0>=33 and x1<=page.rect.width-33 and y0>=33 and y1<=page.rect.height-33, 'Text escaped 12 mm margins'
@@ -34,4 +39,5 @@ for paper, dimensions in [('letter',(612,792)),('a4',(595.276,841.89))]:
             seen.append(code.text)
         counts.append(count)
     assert len(seen)==7 and len(set(seen))==7
-    print(f'{paper}: {len(doc)} pages; complete coupons/page={counts}; 7/7 unique Code 128 codes decoded; text inside margins')
+    assert counts==([capacity]*(7//capacity)+([7%capacity] if 7%capacity else []))
+    print(f'{variant}{paper}: {len(doc)} pages; complete coupons/page={counts}; 7/7 unique Code 128 codes decoded; text inside margins')

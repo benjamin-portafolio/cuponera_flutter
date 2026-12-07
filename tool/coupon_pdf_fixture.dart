@@ -49,45 +49,56 @@ Future<void> main() async {
       ),
   ];
   final out = Directory('output/pdf')..createSync(recursive: true);
-  for (final paper in CouponPaper.values) {
-    final draft = IssuanceDraft(
-      business: BusinessProfile(
-        fields: BusinessFields(
-          name: 'NEGOCIO DE EJEMPLO',
-          description: 'Comida preparada al momento.',
-          address: 'Dirección registrada del negocio',
-          openingHours: 'Horario registrado del negocio',
-          phone: 'Teléfono registrado del negocio',
+  for (final template in [
+    CouponIssuance.commercialTemplate,
+    ...CouponIssuance.foldedTemplates,
+  ]) {
+    for (final paper in CouponPaper.values) {
+      final draft = IssuanceDraft(
+        template: template,
+        business: BusinessProfile(
+          fields: BusinessFields(
+            name: 'NEGOCIO DE EJEMPLO',
+            description: 'Comida preparada al momento.',
+            address: 'Dirección registrada del negocio',
+            openingHours: 'Horario registrado del negocio',
+            phone: 'Teléfono registrado del negocio',
+          ),
+          version: 1,
+          createdAt: now,
+          updatedAt: now,
+          createdEventId: 'demo-business',
+          lastEventId: 'demo-business',
         ),
-        version: 1,
-        createdAt: now,
-        updatedAt: now,
-        createdEventId: 'demo-business',
-        lastEventId: 'demo-business',
-      ),
-      name: 'MUESTRA · Emisión sintética',
-      validity: CouponValidity(
-        CouponDate(2026, 12, 2),
-        CouponDate(2026, 12, 31),
-      ),
-      promotions: ps,
-      allocations: [
-        DistributorAllocation(ds[0], {'demo-p1': 2, 'demo-p2': 2}),
-        DistributorAllocation(ds[1], {'demo-p1': 0, 'demo-p2': 3}),
-      ],
-      paper: paper,
-    );
-    final i = buildIssuance(
-      draft,
-      PreviewCouponIdentityGenerator(),
-      now,
-      preview: true,
-    );
-    await File('${out.path}/cupones-muestra-${paper.name}.pdf').writeAsBytes(
-      await DefaultCouponPdfExporter(
-        readFont: (path) async =>
-            ByteData.sublistView(await File(path).readAsBytes()),
-      ).generate(i),
-    );
+        name: 'MUESTRA · Emisión sintética',
+        validity: CouponValidity(
+          CouponDate(2026, 12, 2),
+          CouponDate(2026, 12, 31),
+        ),
+        promotions: ps,
+        allocations: [
+          DistributorAllocation(ds[0], {'demo-p1': 2, 'demo-p2': 2}),
+          DistributorAllocation(ds[1], {'demo-p1': 0, 'demo-p2': 3}),
+        ],
+        paper: paper,
+      );
+      final i = buildIssuance(
+        draft,
+        PreviewCouponIdentityGenerator(),
+        now,
+        preview: true,
+      );
+      final variant = template == CouponIssuance.commercialTemplate
+          ? ''
+          : '${template.split('-')[1]}-';
+      await File(
+        '${out.path}/cupones-muestra-$variant${paper.name}.pdf',
+      ).writeAsBytes(
+        await DefaultCouponPdfExporter(
+          readFont: (path) async =>
+              ByteData.sublistView(await File(path).readAsBytes()),
+        ).generate(i),
+      );
+    }
   }
 }

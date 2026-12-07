@@ -48,7 +48,7 @@ void main() {
       try {
         await verifier.migrateAndValidate(
           db,
-          7,
+          db.schemaVersion,
           options: const ValidationOptions(validateDropped: true),
         );
         final services = await AppServices.open(db);
@@ -112,7 +112,7 @@ void main() {
           (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
             'user_version',
           ),
-          7,
+          db.schemaVersion,
         );
       } finally {
         await db.close();

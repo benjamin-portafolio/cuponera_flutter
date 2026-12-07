@@ -25,6 +25,7 @@ class TestCouponIdentities implements CouponIdentityGenerator {
 Future<IssuanceDraft> seedCouponCatalogs(
   AppServices services, {
   CouponPaper paper = CouponPaper.letter,
+  String template = CouponIssuance.commercialTemplate,
 }) async {
   for (var n = 1; n <= 2; n++) {
     await services.commands.execute(
@@ -76,6 +77,7 @@ Future<IssuanceDraft> seedCouponCatalogs(
       DistributorAllocation(ds[1], {'p1': 0, 'p2': 2}),
     ],
     paper: paper,
+    template: template,
   );
 }
 

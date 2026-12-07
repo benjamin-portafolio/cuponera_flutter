@@ -3284,7 +3284,13 @@ class $CouponBatchesTable extends CouponBatches
     'template_version',
     aliasedName,
     false,
-    check: () => templateVersion.isIn(['coupon-v1', 'coupon-commercial-v1']),
+    check: () => templateVersion.isIn([
+      'coupon-v1',
+      'coupon-commercial-v1',
+      'coupon-taqueria-folded-v1',
+      'coupon-classic-folded-v1',
+      'coupon-contemporary-folded-v1',
+    ]),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );

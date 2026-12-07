@@ -444,7 +444,7 @@ void main() {
         expect(
           (await disk.customSelect('PRAGMA user_version').getSingle())
               .read<int>('user_version'),
-          7,
+          disk.schemaVersion,
         );
         expect(
           (await disk.customSelect('PRAGMA foreign_keys').getSingle())
@@ -484,13 +484,13 @@ void main() {
     final raw = sqlite3.open(file.path);
     raw.execute('CREATE TABLE legacy (value TEXT)');
     raw.execute("INSERT INTO legacy VALUES ('conservar')");
-    raw.userVersion = 8;
+    raw.userVersion = 9;
     raw.close();
     final unknown = AppDatabase(NativeDatabase(file));
     await expectLater(AppServices.open(unknown), throwsStateError);
     await unknown.close();
     final check = sqlite3.open(file.path);
-    expect(check.userVersion, 8);
+    expect(check.userVersion, 9);
     expect(
       check.select('SELECT value FROM legacy').single['value'],
       'conservar',

@@ -3,6 +3,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../../application/ports/coupon_pdf_exporter.dart';
 import '../../domain/coupons/issuance.dart';
+import 'folded_coupon_pdf.dart';
 
 /// Vector Code 128, full-width coupons, and untruncated historical promises.
 class DefaultCouponPdfExporter implements CouponPdfExporter {
@@ -66,6 +67,10 @@ class DefaultCouponPdfExporter implements CouponPdfExporter {
     final paper = i.paper == CouponPaper.letter
         ? PdfPageFormat.letter
         : PdfPageFormat.a4;
+    if (CouponIssuance.foldedTemplates.contains(i.template)) {
+      addFoldedCouponPages(pdf, i, paper, _printedValidity(i), regular);
+      return pdf.save();
+    }
     final width = paper.width - 24 * PdfPageFormat.mm;
     // About three ordinary coupons per sheet. Longer conditions increase the
     // card height and move whole coupons to the next page, without truncation.

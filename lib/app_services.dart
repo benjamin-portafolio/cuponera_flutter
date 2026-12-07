@@ -17,6 +17,8 @@ import 'data/adapters/coupon_pdf_exporter.dart';
 import 'data/local/drift/drift_coupon_projection_store.dart';
 import 'data/repositories/drift_coupon_repository.dart';
 import 'domain/coupons/coupon_repository.dart';
+import 'domain/coupons/coupon_browser.dart';
+import 'data/repositories/drift_coupon_browser_repository.dart';
 import 'application/commands/promotions/promotion_command_service.dart';
 import 'application/events/handlers/promotion_event_handler.dart';
 import 'data/local/drift/drift_promotion_projection_store.dart';
@@ -47,10 +49,12 @@ class AppServices {
     this.couponIdentities,
     this.redemptions,
     this.redemptionCommands,
+    this.couponBrowser,
   });
   final RedemptionRepository? redemptions;
   final RedemptionCommandService? redemptionCommands;
   final CouponRepository? coupons;
+  final CouponBrowserRepository? couponBrowser;
   final CouponCommandService? couponCommands;
   final CouponPdfExporter? couponPdf;
   final CouponIdentityGenerator? couponIdentities;
@@ -113,6 +117,7 @@ class AppServices {
         context: context,
       ),
       coupons: DriftCouponRepository(db),
+      couponBrowser: DriftCouponBrowserRepository(db),
       couponCommands: CouponCommandService(events: events, context: context),
       couponPdf: DefaultCouponPdfExporter(readFont: rootBundle.load),
       couponIdentities: SecureCouponIdentityGenerator(),

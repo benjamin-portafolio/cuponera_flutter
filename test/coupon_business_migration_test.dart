@@ -119,7 +119,7 @@ void main() {
             } else {
               await SchemaVerifier(GeneratedHelper()).migrateAndValidate(
                 db,
-                7,
+                db.schemaVersion,
                 options: const ValidationOptions(validateDropped: true),
               );
               final current = await AppServices.open(db);

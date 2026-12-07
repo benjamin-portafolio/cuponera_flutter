@@ -5,7 +5,9 @@ class CouponsIssuedPayload {
   const CouponsIssuedPayload(this.issuance);
   static const aggregateType = 'coupon_issuance',
       eventType = 'coupons_issued',
-      version = 3;
+      version = 4;
+  static int versionFor(String template) =>
+      template == CouponIssuance.commercialTemplate ? 3 : version;
   final CouponIssuance issuance;
   Map<String, Object?> toJson() => issuance.toJson();
   factory CouponsIssuedPayload.fromEvent(BusinessEvent e) {
@@ -17,10 +19,13 @@ class CouponsIssuedPayload {
       throw const FormatException('Contrato de emisión inválido.');
     }
     final issuance = CouponIssuance.fromJson(e.aggregateId, e.payload);
-    if (issuance.template !=
-        (e.payloadVersion == 3
-            ? CouponIssuance.commercialTemplate
-            : CouponIssuance.legacyTemplate)) {
+    final compatible = switch (e.payloadVersion) {
+      1 || 2 => issuance.template == CouponIssuance.legacyTemplate,
+      3 => issuance.template == CouponIssuance.commercialTemplate,
+      4 => CouponIssuance.foldedTemplates.contains(issuance.template),
+      _ => false,
+    };
+    if (!compatible) {
       throw const FormatException(
         'Plantilla incompatible con la versión de emisión.',
       );

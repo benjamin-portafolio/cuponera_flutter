@@ -37,7 +37,7 @@ CouponIssuance buildIssuance(
     validity: draft.validity,
     paper: draft.paper,
     preview: preview,
-    template: CouponIssuance.commercialTemplate,
+    template: draft.template,
     batches: [
       for (final a in draft.allocations)
         if (a.total > 0)

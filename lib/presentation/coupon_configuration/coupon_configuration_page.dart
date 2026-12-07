@@ -37,6 +37,7 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
   late Stream<List<Distributor>> _catalog = widget.services.distributors
       .watchActive();
   CouponPaper _paper = CouponPaper.letter;
+  String _template = CouponIssuance.taqueriaTemplate;
   bool _busy = false;
   bool _reviewing = false;
   String? _error;
@@ -113,6 +114,7 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
     _start.text,
     _end.text,
     _paper.name,
+    _template,
     _business?.lastEventId ?? '',
     for (final p in _selected.values) '${p.id}:${p.lastEventId}',
     for (final d in _distributors.values)
@@ -134,6 +136,7 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
         }),
     ],
     paper: _paper,
+    template: _template,
   );
   Future<void> _date(TextEditingController controller) async {
     DateTime initial = CouponValidity.today(DateTime.now()).calendar;
@@ -220,6 +223,9 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
                 children: [
                   Text(draft.name),
                   Text('Negocio: ${draft.business?.fields.name ?? ''}'),
+                  Text(
+                    'Plantilla: ${CouponIssuance.templateName(draft.template)}',
+                  ),
                   Text(draft.validity.label),
                   Text(
                     'Papel: ${draft.paper == CouponPaper.letter ? 'Carta' : 'A4'}',
@@ -621,6 +627,25 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
                         ),
                       ),
                     const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      key: const Key('coupon_template'),
+                      initialValue: _template,
+                      decoration: const InputDecoration(labelText: 'Plantilla'),
+                      items: [
+                        for (final template in CouponIssuance.foldedTemplates)
+                          DropdownMenuItem(
+                            value: template,
+                            child: Text(CouponIssuance.templateName(template)),
+                          ),
+                      ],
+                      onChanged: (template) {
+                        if (template != null) {
+                          _template = template;
+                          _changed();
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 12),
                     DropdownButtonFormField<CouponPaper>(
                       initialValue: _paper,
                       decoration: const InputDecoration(labelText: 'Papel'),
@@ -641,10 +666,12 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
                         }
                       },
                     ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
-                        'Diseño comercial: aproximadamente 2–3 cupones por hoja, a todo el ancho, margen de 12 mm y guías de corte. La cantidad depende de los textos del negocio y de la promoción.',
+                        '${_template == CouponIssuance.taqueriaTemplate ? 'Taquería: 3 cupones por hoja; pieza abierta de 190 × 80 mm, doblada de 95 × 80 mm.' : '${CouponIssuance.templateName(_template)}: 2 cupones por hoja; pieza abierta de 190 × 120 mm, doblada de 95 × 120 mm.'} '
+                        'Imprime por un solo lado al 100 %. Recorta el contorno y dobla hacia atrás por el centro, dejando ambas caras impresas hacia fuera. '
+                        'La vista previa valida que los textos quepan completos.',
                       ),
                     ),
                   ],
