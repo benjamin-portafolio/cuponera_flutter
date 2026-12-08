@@ -7,7 +7,7 @@ import pymupdf
 from PIL import Image
 import zxingcpp
 
-for variant, capacity in [('',2),('taqueria-',3),('classic-',2),('contemporary-',2)]:
+for variant, capacity in [('',2),('taqueria-',4),('taqueria-v1-',3),('classic-',2),('contemporary-',2)]:
   for paper, dimensions in [('letter',(612,792)),('a4',(595.276,841.89))]:
     path=Path('output/pdf')/f'cupones-muestra-{variant}{paper}.pdf'
     doc=pymupdf.open(path)

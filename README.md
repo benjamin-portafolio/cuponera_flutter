@@ -62,7 +62,7 @@ negocio desde snapshots por lote; editar el perfil afecta solo emisiones futuras
 3. Selecciona las promociones comunes y añade distribuidores. Captura enteros
    por combinación; 0 omite esa combinación. Consulta totales. Máximo 1.000 por emisión.
 4. Elige **Taquería**, **Clásica** o **Contemporánea**, y Carta/A4. Taquería es
-   la opción inicial y acomoda **tres cupones por hoja**; las otras dos, dos.
+   la opción inicial y acomoda **cuatro cupones por hoja**; las otras dos, dos.
    Abre **Vista previa**: solo muestras reservadas sin valor.
    Vuelve, pulsa **Emitir cupones y generar PDF** y confirma el resumen.
 5. El commit crea todos los lotes/cupones juntos y después abre su PDF. Desde
@@ -76,7 +76,7 @@ el mismo número y el UUID interno permanece independiente. Códigos y folios
 anteriores conservan su formato original. La reimpresión conserva esos datos y no aumenta
 emitidos. PDF no marca entrega: queda pendiente. No hay edición de lo emitido.
 
-Plantillas doblables: Taquería abre a 190 × 80 mm y queda de 95 × 80 mm;
+Plantillas doblables: Taquería abre a 190 × 60 mm y queda de 95 × 60 mm;
 Clásica y Contemporánea abren a 190 × 120 mm y quedan de 95 × 120 mm.
 Imprime por un solo lado, recorta el contorno y dobla hacia atrás por el centro,
 dejando ambas caras impresas al exterior. El frente destaca negocio, beneficio y
@@ -85,7 +85,7 @@ nombre y menú no están incrustados en el arte. Opcionales ausentes omitidos.
 Los textos se miden completos y, si no caben, se bloquea la vista previa:
 revisa el contenido o elige una plantilla mayor antes de emitir.
 Cambiar negocio, plantilla o papel invalida la revisión. Las emisiones históricas
-mantienen su diseño Original/Comercial. Imprime al 100 % con el papel elegido. Se requiere validación física
+mantienen su diseño, incluida Taquería anterior de tres por hoja. Imprime al 100 % con el papel elegido. Se requiere validación física
 con impresora/lector; la validación digital no la sustituye. Escaneo y canje local ya están implementados. No hay identificación de personas,
 cancelación ni autoridad común entre bases offline.
 
@@ -180,13 +180,13 @@ flutter build web
 flutter build apk --debug
 ```
 
-El esquema actual es **v8** de diez tablas, exportado sin datos en
-`drift_schemas/drift_schema_v8.json`. Amplía únicamente los CHECK de plantilla de
-coupon_batches. v7→v8 reconstruye esa tabla con las mismas filas y conserva
-cupones, canjes, historia e instalación. Migraciones conservadoras desde v1–v7;
+El esquema actual es **v9** de diez tablas, exportado sin datos en
+`drift_schemas/drift_schema_v9.json`. Amplía únicamente los CHECK de plantilla de
+coupon_batches. v8→v9 reconstruye esa tabla con las mismas filas y conserva
+cupones, canjes, historia e instalación. Migraciones conservadoras desde v1–v8;
 se mantienen los pasos anteriores de snapshots/canje cuando corresponden.
 Nuevas plantillas usan coupons_issued v4; lectura de v1/v2/v3 conservada.
-Se conservan exportaciones v1–v7 y sus helpers. No reinstales ni
+Se conservan exportaciones v1–v8 y sus helpers. No reinstales ni
 borres la base. Nativo guarda cuponera.sqlite en documentos; web usa el origen del
 navegador. Bases desconocidas/versiones futuras se rechazan sin borrarlas.
 No se crean usuarios, event_refs ni sincronización remota. Fuentes, lector de

@@ -3288,6 +3288,7 @@ class $CouponBatchesTable extends CouponBatches
       'coupon-v1',
       'coupon-commercial-v1',
       'coupon-taqueria-folded-v1',
+      'coupon-taqueria-folded-v2',
       'coupon-classic-folded-v1',
       'coupon-contemporary-folded-v1',
     ]),

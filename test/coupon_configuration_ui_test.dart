@@ -88,6 +88,7 @@ void main() {
         await tester.pageBack();
         await settleUi(tester);
         await tapKey(tester, 'coupon_template');
+        expect(find.text('Taquería (3 por hoja)'), findsNothing);
         await tester.tap(find.text('Clásica').last);
         await settleUi(tester);
         final button = tester.widget<FilledButton>(

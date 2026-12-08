@@ -14,7 +14,7 @@ import '../test/support/ui_helpers.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
-    'iOS: Taquería tres por Carta, preview nativa, emitir y reabrir sin duplicación',
+    'iOS: Taquería cuatro por Carta, preview nativa, emitir y reabrir sin duplicación',
     (tester) async {
       final directory = await Directory.systemTemp.createTemp(
         'cuponera_coupons_integration_',
@@ -55,7 +55,7 @@ void main() {
         await tapKey(tester, 'confirm_issue');
         expect(find.byType(CouponPdfPage), findsOneWidget);
         final issuance = (await s.coupons!.watchIssuances().first).single;
-        expect(issuance.template, 'coupon-taqueria-folded-v1');
+        expect(issuance.template, 'coupon-taqueria-folded-v2');
         expect(
           issuance.batches.single.business!.fields.name,
           'Negocio ficticio',
@@ -71,7 +71,7 @@ void main() {
         final bytes = await s.couponPdf!.generate(issuance);
         // Native PDF rasterizer, without printer/share UI or any physical canje.
         final pages = await Printing.raster(bytes, dpi: 100).toList();
-        expect(pages, hasLength(3));
+        expect(pages, hasLength(2));
         expect(pages.first.width, greaterThan(0));
         expect(await db.select(db.coupons).get(), hasLength(7));
         final before = issuance.toJson();

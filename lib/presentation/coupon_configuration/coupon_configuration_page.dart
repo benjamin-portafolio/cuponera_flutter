@@ -632,7 +632,8 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
                       initialValue: _template,
                       decoration: const InputDecoration(labelText: 'Plantilla'),
                       items: [
-                        for (final template in CouponIssuance.foldedTemplates)
+                        for (final template
+                            in CouponIssuance.selectableTemplates)
                           DropdownMenuItem(
                             value: template,
                             child: Text(CouponIssuance.templateName(template)),
@@ -669,7 +670,7 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       child: Text(
-                        '${_template == CouponIssuance.taqueriaTemplate ? 'Taquería: 3 cupones por hoja; pieza abierta de 190 × 80 mm, doblada de 95 × 80 mm.' : '${CouponIssuance.templateName(_template)}: 2 cupones por hoja; pieza abierta de 190 × 120 mm, doblada de 95 × 120 mm.'} '
+                        '${_template == CouponIssuance.taqueriaTemplate ? 'Taquería: 4 cupones por hoja; pieza abierta de 190 × 60 mm, doblada de 95 × 60 mm.' : '${CouponIssuance.templateName(_template)}: 2 cupones por hoja; pieza abierta de 190 × 120 mm, doblada de 95 × 120 mm.'} '
                         'Imprime por un solo lado al 100 %. Recorta el contorno y dobla hacia atrás por el centro, dejando ambas caras impresas hacia fuera. '
                         'La vista previa valida que los textos quepan completos.',
                       ),

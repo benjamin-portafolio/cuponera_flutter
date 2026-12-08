@@ -272,13 +272,18 @@ class CouponIssuance {
   final String id, name;
   static const legacyTemplate = 'coupon-v1';
   static const commercialTemplate = 'coupon-commercial-v1';
-  static const taqueriaTemplate = 'coupon-taqueria-folded-v1';
+  static const taqueriaLegacyTemplate = 'coupon-taqueria-folded-v1';
+  static const taqueriaTemplate = 'coupon-taqueria-folded-v2';
   static const classicTemplate = 'coupon-classic-folded-v1';
   static const contemporaryTemplate = 'coupon-contemporary-folded-v1';
-  static const foldedTemplates = [
+  static const selectableTemplates = [
     taqueriaTemplate,
     classicTemplate,
     contemporaryTemplate,
+  ];
+  static const foldedTemplates = [
+    taqueriaLegacyTemplate,
+    ...selectableTemplates,
   ];
   static const supportedTemplates = [
     legacyTemplate,
@@ -287,6 +292,7 @@ class CouponIssuance {
   ];
   static String templateName(String template) => switch (template) {
     taqueriaTemplate => 'Taquería',
+    taqueriaLegacyTemplate => 'Taquería (3 por hoja)',
     classicTemplate => 'Clásica',
     contemporaryTemplate => 'Contemporánea',
     commercialTemplate => 'Comercial',

@@ -12,9 +12,27 @@ void addFoldedCouponPages(
   pw.Font fallback,
 ) {
   final compact = issuance.template == CouponIssuance.taqueriaTemplate;
-  final count = compact ? 3 : 2;
-  final height = (compact ? 80 : 120) * PdfPageFormat.mm;
-  final gap = (compact ? 4 : 8) * PdfPageFormat.mm;
+  final oldTaqueria =
+      issuance.template == CouponIssuance.taqueriaLegacyTemplate;
+  final count = compact
+      ? 4
+      : oldTaqueria
+      ? 3
+      : 2;
+  final height =
+      (compact
+          ? 60
+          : oldTaqueria
+          ? 80
+          : 120) *
+      PdfPageFormat.mm;
+  final gap =
+      (compact
+          ? 3
+          : oldTaqueria
+          ? 4
+          : 8) *
+      PdfPageFormat.mm;
   final coupons = [
     for (final batch in issuance.batches)
       for (final promotion in batch.promotions)
@@ -77,13 +95,15 @@ class _FoldedPiece {
   final String validity;
   final pw.Font fallback;
   static const width = 95 * PdfPageFormat.mm;
-  static const pad = 5 * PdfPageFormat.mm;
+  double get pad => (fourPerPage ? 3 : 5) * PdfPageFormat.mm;
   static const red = PdfColor.fromInt(0xffa73222);
   static const green = PdfColor.fromInt(0xff243c2c);
   static const deepGreen = PdfColor.fromInt(0xff173d37);
   static const cream = PdfColor.fromInt(0xfffff7e8);
   static const dark = PdfColor.fromInt(0xff252525);
-  bool get taqueria => i.template == CouponIssuance.taqueriaTemplate;
+  bool get fourPerPage => i.template == CouponIssuance.taqueriaTemplate;
+  bool get taqueria =>
+      fourPerPage || i.template == CouponIssuance.taqueriaLegacyTemplate;
   bool get classic => i.template == CouponIssuance.classicTemplate;
   PdfColor get ink => taqueria
       ? green
@@ -126,7 +146,7 @@ class _FoldedPiece {
   );
 
   pw.Widget rule() => pw.Padding(
-    padding: const pw.EdgeInsets.symmetric(vertical: 4),
+    padding: pw.EdgeInsets.symmetric(vertical: fourPerPage ? 2 : 4),
     child: pw.Divider(height: .5, thickness: .5, color: accent),
   );
 
@@ -165,10 +185,14 @@ class _FoldedPiece {
             ? ink
             : PdfColors.white,
       ),
-      pw.SizedBox(height: 3),
+      pw.SizedBox(height: fourPerPage ? 2 : 3),
       text(
         business.name,
-        taqueria ? 12.5 : 15,
+        fourPerPage
+            ? 11
+            : taqueria
+            ? 12.5
+            : 15,
         bold: true,
         serif: classic,
         color: !taqueria && !classic ? PdfColors.white : ink,
@@ -211,7 +235,9 @@ class _FoldedPiece {
       rule(),
       text(
         p.benefit,
-        taqueria
+        fourPerPage
+            ? 14
+            : taqueria
             ? 16
             : classic
             ? 25
@@ -224,7 +250,7 @@ class _FoldedPiece {
       text(p.name, 8, bold: true),
       if (p.description.isNotEmpty) ...[
         pw.SizedBox(height: 2),
-        text(p.description, 8),
+        text(p.description, fourPerPage ? 7 : 8),
       ],
     ]);
     final footer = column([
@@ -234,14 +260,14 @@ class _FoldedPiece {
             : taqueria
             ? const PdfColor.fromInt(0xfff1e6cf)
             : const PdfColor.fromInt(0xffeff4f1),
-        padding: const pw.EdgeInsets.all(5),
+        padding: pw.EdgeInsets.all(fourPerPage ? 3 : 5),
         child: column([
           text('Vigencia: $validity', 7, bold: true),
           pw.SizedBox(height: 2),
           text('Distribuidor: ${b.distributorName}', 7.5),
         ]),
       ),
-      pw.SizedBox(height: 4),
+      pw.SizedBox(height: fourPerPage ? 2 : 4),
       sample,
     ]);
     return face(body, footer, 'frente');
@@ -270,16 +296,20 @@ class _FoldedPiece {
             color: PdfColors.white,
           ),
         )
-      else
+      else if (!fourPerPage)
         text(
           taqueria ? 'PARA TU VISITA' : 'Detalles del cupón',
-          classic ? 18 : 10,
+          classic
+              ? 18
+              : fourPerPage
+              ? 8
+              : 10,
           bold: true,
           serif: classic,
           color: accent,
           alignment: pw.TextAlign.left,
         ),
-      pw.SizedBox(height: 5),
+      if (!fourPerPage) pw.SizedBox(height: 5),
       for (final item in [
         ('DIRECCIÓN', business.address),
         ('HORARIO DE ATENCIÓN', business.openingHours),
@@ -300,7 +330,10 @@ class _FoldedPiece {
                   ),
                   pw.TextSpan(
                     text: item.$2!,
-                    style: pw.TextStyle(fontSize: 7.8, color: ink),
+                    style: pw.TextStyle(
+                      fontSize: fourPerPage ? 7.2 : 7.8,
+                      color: ink,
+                    ),
                   ),
                 ],
               ),
@@ -315,7 +348,7 @@ class _FoldedPiece {
             ),
             text(item.$2!, 7.8, alignment: pw.TextAlign.left),
           ],
-          pw.SizedBox(height: 3),
+          pw.SizedBox(height: fourPerPage ? 1.5 : 3),
         ],
       rule(),
       text(
@@ -328,7 +361,7 @@ class _FoldedPiece {
       pw.SizedBox(height: 2),
       text(
         p.terms.isEmpty ? 'Sin condiciones adicionales.' : p.terms,
-        7.8,
+        fourPerPage ? 7.2 : 7.8,
         alignment: pw.TextAlign.left,
       ),
     ]);
@@ -338,23 +371,26 @@ class _FoldedPiece {
         6.5,
         alignment: pw.TextAlign.left,
       ),
-      pw.SizedBox(height: 4),
+      pw.SizedBox(height: fourPerPage ? 2 : 4),
       pw.Container(
         color: PdfColors.white,
         // Quiet zones are physical whitespace, independent of decorative skin.
-        padding: const pw.EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+        padding: pw.EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: fourPerPage ? 1 : 3,
+        ),
         child: pw.BarcodeWidget(
           barcode: pw.Barcode.code128(),
           data: c.code,
           width: width - 2 * pad - 24,
-          height: 30,
+          height: fourPerPage ? 26 : 30,
           drawText: false,
           color: PdfColors.black,
         ),
       ),
       pw.SizedBox(height: 2),
       text(c.code, 10, bold: true, alignment: pw.TextAlign.center),
-      pw.SizedBox(height: 3),
+      pw.SizedBox(height: fourPerPage ? 1 : 3),
       sample,
     ]);
     return face(body, footer, 'reverso');

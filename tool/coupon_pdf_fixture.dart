@@ -90,7 +90,7 @@ Future<void> main() async {
       );
       final variant = template == CouponIssuance.commercialTemplate
           ? ''
-          : '${template.split('-')[1]}-';
+          : '${template.split('-')[1]}${template == CouponIssuance.taqueriaLegacyTemplate ? '-v1' : ''}-';
       await File(
         '${out.path}/cupones-muestra-$variant${paper.name}.pdf',
       ).writeAsBytes(
