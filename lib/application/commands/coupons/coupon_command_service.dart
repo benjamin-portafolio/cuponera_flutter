@@ -17,7 +17,11 @@ class CouponCommandService {
         aggregateId: i.id,
         aggregateType: CouponsIssuedPayload.aggregateType,
         eventType: CouponsIssuedPayload.eventType,
-        payloadVersion: CouponsIssuedPayload.versionFor(i.template),
+        payloadVersion: CouponsIssuedPayload.versionFor(
+          i.template,
+          withGoogleMaps:
+              i.batches.first.business?.fields.googleMapsUrl != null,
+        ),
         deviceId: context.deviceId,
         operatorId: context.operatorId,
         occurredAt: i.issuedAt,

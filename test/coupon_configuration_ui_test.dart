@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import 'package:cuponera/application/commands/coupons/coupon_command_service.dart';
+import 'package:cuponera/application/commands/distributors/distributor_commands.dart';
 import 'package:cuponera/application/events/local_event_store.dart';
 import 'package:cuponera/application/events/business_event.dart';
 import 'package:cuponera/app_services.dart';
@@ -7,6 +8,7 @@ import 'package:cuponera/application/ports/coupon_pdf_exporter.dart';
 import 'package:cuponera/data/local/drift/app_database.dart'
     hide BusinessProfile;
 import 'package:cuponera/domain/coupons/issuance.dart';
+import 'package:cuponera/domain/distributors/distributor.dart';
 import 'package:cuponera/domain/business/business_profile.dart';
 import 'package:cuponera/application/commands/business/save_business_profile_command.dart';
 import 'package:cuponera/presentation/coupon_configuration/coupon_configuration_page.dart';
@@ -64,9 +66,7 @@ void main() {
     await enter(tester, 'issuance_end', '31/12/2026');
     await tapKey(tester, 'select_promotion_p1');
     await tapKey(tester, 'select_promotion_p2');
-    await tapKey(tester, 'add_distribution');
-    await tester.tap(find.text('Distribuidor ficticio 1').last);
-    await settleUi(tester);
+    await tapKey(tester, 'select_distributor_d1');
     await enter(tester, 'quantity_d1_p1', '2');
     await enter(tester, 'quantity_d1_p2', '1');
   }
@@ -76,6 +76,246 @@ void main() {
     await settleUi(tester);
     await tester.binding.setSurfaceSize(null);
   }
+
+  String quantity(WidgetTester tester, String d, String p) => tester
+      .widget<TextFormField>(find.byKey(Key('quantity_${d}_$p')))
+      .controller!
+      .text;
+
+  bool? allSelected(WidgetTester tester) => tester
+      .widget<CheckboxListTile>(
+        find.byKey(const Key('select_all_distributors')),
+      )
+      .value;
+
+  testWidgets(
+    'selección general, cantidades base y excepciones conservan el borrador',
+    (tester) async {
+      try {
+        await open(tester);
+        expect(allSelected(tester), isFalse);
+        await configure(tester);
+        expect(allSelected(tester), isNull);
+        await tapKey(tester, 'select_all_distributors');
+        expect(allSelected(tester), isTrue);
+        await enter(tester, 'default_quantity_p1', '20');
+        await enter(tester, 'default_quantity_p2', '10');
+        // Editing a base value has no effect until it is applied.
+        expect(quantity(tester, 'd1', 'p1'), '2');
+        await tapKey(tester, 'apply_default_quantities');
+        expect(quantity(tester, 'd1', 'p1'), '20');
+        expect(quantity(tester, 'd2', 'p2'), '10');
+        expect(find.text('Total de esta emisión: 60 cupones'), findsOneWidget);
+        await enter(tester, 'quantity_d1_p1', '7');
+        await tapKey(tester, 'select_distributor_d1');
+        expect(allSelected(tester), isNull);
+        expect(find.text('Total de esta emisión: 30 cupones'), findsOneWidget);
+        expect(
+          tester
+              .widget<TextFormField>(find.byKey(const Key('quantity_d1_p1')))
+              .enabled,
+          isFalse,
+        );
+        await enter(tester, 'default_quantity_p1', '5');
+        await enter(tester, 'default_quantity_p2', '2');
+        await tapKey(tester, 'apply_default_quantities');
+        expect(quantity(tester, 'd1', 'p1'), '7');
+        expect(quantity(tester, 'd1', 'p2'), '10');
+        expect(quantity(tester, 'd2', 'p1'), '5');
+        expect(quantity(tester, 'd2', 'p2'), '2');
+        await tapKey(tester, 'select_distributor_d1');
+        expect(find.text('Total de esta emisión: 24 cupones'), findsOneWidget);
+        await tapKey(tester, 'preview_coupons');
+        expect(pdf.calls.single.total, 24);
+        expect(pdf.calls.single.batches, hasLength(2));
+        await tester.pageBack();
+        await settleUi(tester);
+        await enter(tester, 'default_quantity_p1', '8');
+        expect(
+          tester
+              .widget<FilledButton>(find.byKey(const Key('issue_coupons')))
+              .onPressed,
+          isNotNull,
+        );
+        await tapKey(tester, 'apply_default_quantities');
+        expect(
+          tester
+              .widget<FilledButton>(find.byKey(const Key('issue_coupons')))
+              .onPressed,
+          isNull,
+        );
+        await tapKey(tester, 'select_all_distributors');
+        expect(allSelected(tester), isFalse);
+        expect(find.text('Total de esta emisión: 0 cupones'), findsOneWidget);
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.byKey(const Key('apply_default_quantities')),
+              )
+              .onPressed,
+          isNull,
+        );
+        await tapKey(tester, 'select_all_distributors');
+        expect(quantity(tester, 'd1', 'p1'), '8');
+        expect(quantity(tester, 'd2', 'p1'), '8');
+        expect(await db.select(db.coupons).get(), isEmpty);
+      } finally {
+        await close(tester);
+      }
+    },
+  );
+
+  testWidgets(
+    'bases inválidas no aplican parcialmente; cero y máximo global se validan',
+    (tester) async {
+      try {
+        await open(tester);
+        await configure(tester);
+        await tapKey(tester, 'select_all_distributors');
+        await enter(tester, 'default_quantity_p2', '4');
+        for (final invalid in ['', '-1', '1.5', '1001']) {
+          await enter(tester, 'default_quantity_p1', invalid);
+          await tapKey(tester, 'apply_default_quantities');
+          expect(find.text('Entero 0–1000'), findsOneWidget);
+          expect(quantity(tester, 'd1', 'p1'), '2');
+          expect(quantity(tester, 'd1', 'p2'), '1');
+          expect(quantity(tester, 'd2', 'p2'), '0');
+        }
+        // An unused invalid base must not block the actual valid allocation.
+        await tapKey(tester, 'preview_coupons');
+        expect(pdf.calls.single.total, 3);
+        await tester.pageBack();
+        await settleUi(tester);
+        await enter(tester, 'default_quantity_p1', '0');
+        await enter(tester, 'default_quantity_p2', '0');
+        await tapKey(tester, 'apply_default_quantities');
+        await tapKey(tester, 'preview_coupons');
+        expect(find.text('Emite entre 1 y 1000 cupones.'), findsOneWidget);
+        await enter(tester, 'default_quantity_p1', '501');
+        await tapKey(tester, 'apply_default_quantities');
+        expect(
+          find.text('Total de esta emisión: 1002 cupones'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('El total supera el máximo de 1.000 cupones por emisión.'),
+          findsOneWidget,
+        );
+        await tapKey(tester, 'preview_coupons');
+        expect(pdf.calls, hasLength(1));
+        expect(await db.select(db.coupons).get(), isEmpty);
+      } finally {
+        await close(tester);
+      }
+    },
+  );
+
+  testWidgets(
+    'aplicar solo afecta promociones seleccionadas y restaura sus capturas',
+    (tester) async {
+      try {
+        await open(tester);
+        await configure(tester);
+        await enter(tester, 'default_quantity_p2', '11');
+        await tapKey(tester, 'select_promotion_p2');
+        expect(find.byKey(const Key('default_quantity_p2')), findsNothing);
+        await enter(tester, 'default_quantity_p1', '4');
+        await tapKey(tester, 'apply_default_quantities');
+        expect(find.text('Total de esta emisión: 4 cupones'), findsOneWidget);
+        await tapKey(tester, 'select_promotion_p2');
+        expect(quantity(tester, 'd1', 'p2'), '1');
+        expect(
+          tester
+              .widget<TextField>(find.byKey(const Key('default_quantity_p2')))
+              .controller!
+              .text,
+          '11',
+        );
+        expect(find.text('Total de esta emisión: 5 cupones'), findsOneWidget);
+      } finally {
+        await close(tester);
+      }
+    },
+  );
+
+  testWidgets(
+    'altas posteriores no se seleccionan y una baja conserva el conflicto atómico',
+    (tester) async {
+      try {
+        await open(tester);
+        await configure(tester);
+        await tapKey(tester, 'select_all_distributors');
+        await services.commands.execute(
+          CreateDistributorCommand(
+            operationId: 'dc3',
+            occurredAt: couponTestTime,
+            distributorId: 'd3',
+            fields: DistributorFields(name: 'Distribuidor ficticio 3'),
+          ),
+        );
+        await settleUi(tester);
+        expect(allSelected(tester), isNull);
+        expect(
+          tester
+              .widget<Checkbox>(find.byKey(const Key('select_distributor_d3')))
+              .value,
+          isFalse,
+        );
+        await tapKey(tester, 'select_all_distributors');
+        await enter(tester, 'default_quantity_p1', '1');
+        await tapKey(tester, 'apply_default_quantities');
+        final active = await tester.runAsync(
+          () => services.distributors.watchActive().first,
+        );
+        await services.commands.execute(
+          DeactivateDistributorCommand(
+            operationId: 'deactivate-d2',
+            occurredAt: couponTestTime,
+            base: active!.singleWhere((d) => d.id == 'd2'),
+          ),
+        );
+        await settleUi(tester);
+        expect(find.textContaining('Cambió en el catálogo'), findsOneWidget);
+        await tapKey(tester, 'preview_coupons');
+        await tester.pageBack();
+        await settleUi(tester);
+        await tapKey(tester, 'issue_coupons');
+        await tapKey(tester, 'confirm_issue');
+        await tester.scrollUntilVisible(
+          find.byKey(const Key('issuance_error')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(
+          find.textContaining('Un distribuidor o una promoción cambió.'),
+          findsOneWidget,
+        );
+        expect(await db.select(db.coupons).get(), isEmpty);
+        expect(await db.select(db.couponBatches).get(), isEmpty);
+        expect(find.byKey(const Key('select_distributor_d2')), findsNothing);
+      } finally {
+        await close(tester);
+      }
+    },
+  );
+
+  testWidgets('selección y cantidades base caben en una pantalla de 320 px', (
+    tester,
+  ) async {
+    try {
+      await open(tester);
+      await tester.binding.setSurfaceSize(const Size(320, 900));
+      await configure(tester);
+      await tapKey(tester, 'select_all_distributors');
+      await enter(tester, 'default_quantity_p1', '2');
+      await enter(tester, 'default_quantity_p2', '1');
+      await tapKey(tester, 'apply_default_quantities');
+      expect(find.text('Total de esta emisión: 6 cupones'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    } finally {
+      await close(tester);
+    }
+  });
 
   testWidgets(
     'Taquería inicial y cambio de plantilla exigen revisar una muestra nueva',
@@ -190,6 +430,9 @@ void main() {
       try {
         await open(tester);
         await configure(tester);
+        await enter(tester, 'default_quantity_p1', '2');
+        await enter(tester, 'default_quantity_p2', '1');
+        await tapKey(tester, 'apply_default_quantities');
         await tapKey(tester, 'preview_coupons');
         await tester.pageBack();
         await settleUi(tester);
@@ -220,6 +463,20 @@ void main() {
         await settleUi(tester);
         await tester.ensureVisible(find.byKey(const Key('issue_success')));
         expect(find.byKey(const Key('issue_success')), findsOneWidget);
+        final another = find.text('Preparar otra emisión');
+        await tester.ensureVisible(another);
+        await tester.tap(another);
+        await settleUi(tester);
+        await tapKey(tester, 'select_promotion_p1');
+        expect(allSelected(tester), isFalse);
+        expect(quantity(tester, 'd1', 'p1'), '0');
+        expect(
+          tester
+              .widget<TextField>(find.byKey(const Key('default_quantity_p1')))
+              .controller!
+              .text,
+          '0',
+        );
       } finally {
         await close(tester);
       }

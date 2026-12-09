@@ -41,6 +41,10 @@ void main() {
       await enter(tester, 'business_address', 'Dirección ficticia');
       await enter(tester, 'business_hours', 'Lun–sáb 9–18');
       await enter(tester, 'business_phone', '+52 001');
+      const short = 'https://maps.app.goo.gl/PBUh4ecAFepLdvao9';
+      const full =
+          'https://www.google.com/maps/search/?api=1&query=19.4326%2C-99.1332';
+      await enter(tester, 'business_google_maps_url', short);
       await tapKey(tester, 'business_save');
       expect(find.text('Datos del negocio guardados.'), findsOneWidget);
       final original = (await services.businessProfile.watch().first)!;
@@ -63,16 +67,48 @@ void main() {
             .text,
         'Negocio ficticio integración',
       );
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.byKey(const Key('business_google_maps_url')),
+            )
+            .controller!
+            .text,
+        short,
+      );
+      await enter(tester, 'business_google_maps_url', full);
       await enter(tester, 'business_name', 'Negocio ficticio editado');
       await enter(tester, 'business_phone', '');
       await tapKey(tester, 'business_save');
       final saved = (await services.businessProfile.watch().first)!;
       expect(saved.version, 2);
+      expect(saved.fields.googleMapsUrl, full);
       expect(saved.fields.phone, isNull);
       expect(saved.fields.description, 'Descripción ficticia');
       expect(saved.fields.address, 'Dirección ficticia');
       expect(saved.fields.openingHours, 'Lun–sáb 9–18');
       expect(await db.select(db.events).get(), hasLength(2));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+      await db.close();
+      db = openDb();
+      services = await AppServices.open(db);
+      await navigate(services);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.byKey(const Key('business_google_maps_url')),
+            )
+            .controller!
+            .text,
+        full,
+      );
+      await enter(tester, 'business_google_maps_url', '');
+      await tapKey(tester, 'business_save');
+      expect(
+        (await services.businessProfile.watch().first)!.fields.googleMapsUrl,
+        isNull,
+      );
       expect(tester.takeException(), isNull);
     } finally {
       await tester.pumpWidget(const SizedBox());

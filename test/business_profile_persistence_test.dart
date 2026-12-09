@@ -260,7 +260,7 @@ void main() {
       final context = services.businessCommands.context;
       Future<void> apply({
         String id = 'main',
-        int version = 1,
+        int version = 2,
         int base = 0,
         Map<String, Object?>? payload,
       }) => services.businessCommands.events.appendAndApply(
@@ -279,7 +279,7 @@ void main() {
         refs: [LocalEventRef.affects('business_profile', id)],
       );
       await expectLater(apply(id: 'other'), throwsFormatException);
-      await expectLater(apply(version: 2), throwsFormatException);
+      await expectLater(apply(version: 3), throwsFormatException);
       await expectLater(
         apply(base: 1),
         throwsA(isA<domain.BusinessProfileConflict>()),
@@ -310,6 +310,7 @@ void main() {
               address: 'Dirección ficticia',
               openingHours: '9–18',
               phone: '001',
+              googleMapsUrl: 'https://maps.app.goo.gl/PBUh4ecAFepLdvao9',
             ),
           ),
         );

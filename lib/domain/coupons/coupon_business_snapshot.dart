@@ -17,15 +17,23 @@ class CouponBusinessSnapshot {
     'address': fields.address,
     'opening_hours': fields.openingHours,
     'phone': fields.phone,
+    if (fields.googleMapsUrl != null) 'google_maps_url': fields.googleMapsUrl,
   };
-  factory CouponBusinessSnapshot.fromJson(Object? value) {
-    const keys = {
+  factory CouponBusinessSnapshot.fromJson(
+    Object? value, {
+    bool allowGoogleMaps = true,
+  }) {
+    final keys = {
       'event_id',
       'name',
       'description',
       'address',
       'opening_hours',
       'phone',
+      if (allowGoogleMaps &&
+          value is Map &&
+          value.containsKey('google_maps_url'))
+        'google_maps_url',
     };
     if (value is! Map<String, Object?> ||
         value.length != keys.length ||
@@ -49,6 +57,7 @@ class CouponBusinessSnapshot {
         address: field('address'),
         openingHours: field('opening_hours'),
         phone: field('phone'),
+        googleMapsUrl: field('google_maps_url'),
       ),
     );
   }

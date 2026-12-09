@@ -1,5 +1,36 @@
 # Configuración, emisión y PDF
 
+## QR de ubicación (2026-12-08)
+
+Datos del negocio permite guardar **Enlace de Google Maps** opcional (Compartir). Nuevas emisiones lo congelan por lote en esquema v10; con enlace usan evento v5, sin él conservan v3/v4. El QR Ubicación contiene exactamente la URL guardada, sin expansión/reescritura ni páginas de Cuponera. Si falta, no se imprime QR ni etiqueta; editar/eliminar el perfil no altera reimpresiones históricas. Code 128 y canje mantienen su función.
+
+PDF mantiene capacidades Carta/A4: Taquería cuatro por hoja, Taquería histórica tres y otras dos. Reutiliza el generador existente; QR en blanco/negro con margen de silencio. `tool/coupon_pdf_fixture.dart` produce variantes sin enlace, `short-` y `full-`; `tool/verify_coupon_pdf.py` verifica 30 PDF, 210 barras y 140 QR exactos. Prueba física de apertura con celular pendiente.
+
+## Selección y cantidades base — 2026-12-08
+
+Configuración permite **Seleccionar todos los activos**, excluir individualmente
+y volver a incluir sin perder cantidades del borrador. La casilla general indica
+selección completa, parcial o vacía. Actúa sobre los activos conocidos al pulsar;
+las altas posteriores se incorporan desmarcadas. Una selección modificada en el
+catálogo permanece visible con aviso y puede quitarse; la emisión conserva la
+validación transaccional de su revisión original.
+
+**Cupones por distribuidor** muestra una cantidad base por promoción seleccionada.
+**Aplicar a seleccionados** valida todas las bases antes de modificar cantidades,
+y reemplaza únicamente las combinaciones de promociones/distribuidores
+seleccionados. Permite ajustes individuales posteriores. Desmarcar no borra datos
+del borrador; filas excluidas tienen campos deshabilitados y no suman ni se emiten.
+
+Valores enteros de 0 a 1.000; el límite conjunto de emisión sigue siendo 1–1.000.
+Si la suma supera el máximo se indica en pantalla y la validación de dominio impide
+vista previa/emisión. Las bases sin aplicar no forman parte del borrador emitido
+ni bloquean la vista previa. Aplicar bases o cambiar selección/cantidades invalida
+la revisión anterior. Las bases empiezan en 0 y se reinician al preparar otra
+emisión; no se guardan como preferencias del catálogo o de futuras sesiones.
+
+Cambio de presentación sobre **v9 de diez tablas**, sin migración, evento nuevo
+ni modificación de snapshots, códigos, reintentos o reimpresión histórica.
+
 Actualización 2026-12-04: el PDF omite el sufijo visual de zona horaria en ambas
 plantillas, incluida regeneración histórica. Conserva horario del negocio, fechas
 inclusivas, leyendas almacenadas y límites de vigencia/canje; sin migración ni

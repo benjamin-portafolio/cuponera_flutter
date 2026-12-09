@@ -39,7 +39,7 @@ Detalles: [Consulta de cupones](docs/consulta_cupones.md).
 
 1. Menú lateral → **Datos del negocio**.
 2. Captura **Nombre del negocio** (obligatorio), descripción, dirección,
-   horario de atención y teléfono (opcionales). Horario libre, admite varias
+   horario de atención, teléfono y **Enlace de Google Maps** (opcionales). Horario libre, admite varias
    líneas; el teléfono conserva prefijos, ceros y extensiones.
 3. Pulsa **Guardar**. Al volver a abrir, se precargan los datos guardados para editar.
    Los textos se recortan y los opcionales vacíos se guardan como NULL.
@@ -52,6 +52,12 @@ Ante un error se conserva el intento completo para reintentar; recargar permite
 revisar lo persistido y volver a editar. El PDF Comercial imprime los datos del
 negocio desde snapshots por lote; editar el perfil afecta solo emisiones futuras. Detalles: [Perfil del negocio](docs/negocio.md).
 
+Pega el enlace de **Compartir** en Google Maps (corto o completo) en el campo opcional.
+Se conserva al guardar y reabrir. Cada nueva emisión congela esa liga y genera un QR
+**Ubicación** con exactamente ese enlace; si está vacío, omite el QR. Editar o borrar
+la liga afecta solo emisiones futuras. Al escanear se abre la URL de Google, sin
+páginas intermedias de Cuponera; la app nativa depende del lector y del teléfono.
+
 ## Usar Configuración de cupones
 
 1. Ejecuta `flutter run` y abre menú → **Configuración de cupones**. Da de alta
@@ -59,8 +65,14 @@ negocio desde snapshots por lote; editar el perfil afecta solo emisiones futuras
    **Datos del negocio**. Configuración muestra el negocio que se imprimirá.
 2. Escribe nombre/referencia, inicio (hoy en America/Mexico_City) y caducidad.
    Usa calendario o dd/mm/aaaa. La caducidad incluye todo ese día local.
-3. Selecciona las promociones comunes y añade distribuidores. Captura enteros
-   por combinación; 0 omite esa combinación. Consulta totales. Máximo 1.000 por emisión.
+3. Selecciona las promociones comunes. En **Cupones por distribuidor**, escribe
+   una cantidad base por promoción. Marca **Seleccionar todos los activos** y
+   desmarca las excepciones; también puedes seleccionar distribuidores uno por uno.
+   Pulsa **Aplicar a seleccionados** para reemplazar sus cantidades y después
+   ajusta cada combinación si hace falta. Los excluidos conservan su captura y
+   no aportan al total. Enteros, 0 omite esa combinación; máximo 1.000 por emisión.
+   Las cantidades base empiezan en 0 y corresponden al borrador actual; preparar
+   otra emisión las reinicia. Aplicar o cambiar la selección exige otra vista previa.
 4. Elige **Taquería**, **Clásica** o **Contemporánea**, y Carta/A4. Taquería es
    la opción inicial y acomoda **cuatro cupones por hoja**; las otras dos, dos.
    Abre **Vista previa**: solo muestras reservadas sin valor.
@@ -70,7 +82,7 @@ negocio desde snapshots por lote; editar el perfil afecta solo emisiones futuras
    Si falla el PDF, regénéralo desde esa emisión sin volver a emitir.
 
 Cada cupón concede una sola promoción y un uso; conserva snapshot del distribuidor,
-beneficio, condiciones, vigencia y los cinco datos del negocio. Nuevas emisiones: código Code 128 de exactamente
+beneficio, condiciones, vigencia y los seis datos del negocio. Nuevas emisiones: código Code 128 de exactamente
 12 dígitos decimales aleatorios seguros, sin prefijos; el folio visible contiene
 el mismo número y el UUID interno permanece independiente. Códigos y folios
 anteriores conservan su formato original. La reimpresión conserva esos datos y no aumenta
@@ -180,13 +192,14 @@ flutter build web
 flutter build apk --debug
 ```
 
-El esquema actual es **v9** de diez tablas, exportado sin datos en
-`drift_schemas/drift_schema_v9.json`. Amplía únicamente los CHECK de plantilla de
-coupon_batches. v8→v9 reconstruye esa tabla con las mismas filas y conserva
-cupones, canjes, historia e instalación. Migraciones conservadoras desde v1–v8;
-se mantienen los pasos anteriores de snapshots/canje cuando corresponden.
-Nuevas plantillas usan coupons_issued v4; lectura de v1/v2/v3 conservada.
-Se conservan exportaciones v1–v8 y sus helpers. No reinstales ni
+El esquema actual es **v10** de diez tablas, exportado sin datos en
+`drift_schemas/drift_schema_v10.json`. Añade el enlace opcional de Google Maps
+al perfil y su snapshot por lote. v9→v10 conserva historia, identidades, cupones
+y canjes; las ubicaciones anteriores quedan NULL. Migraciones conservadoras
+desde v1–v9 con rollback verificado sobre datos sintéticos.
+Perfil v2 compatible con v1; emisión con ubicación v5, sin ella v3/v4;
+lectura histórica v1/v2 conservada. Exportaciones anteriores conservadas.
+No reinstales ni
 borres la base. Nativo guarda cuponera.sqlite en documentos; web usa el origen del
 navegador. Bases desconocidas/versiones futuras se rechazan sin borrarlas.
 No se crean usuarios, event_refs ni sincronización remota. Fuentes, lector de

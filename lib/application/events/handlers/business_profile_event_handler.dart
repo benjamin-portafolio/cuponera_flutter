@@ -9,14 +9,17 @@ class BusinessProfileEventHandler {
   Future<void> apply(BusinessEvent event) async {
     if (event.aggregateType != BusinessProfileCreatedPayload.aggregateType ||
         event.aggregateId != BusinessProfile.id ||
-        event.payloadVersion != 1) {
+        !{1, 2}.contains(event.payloadVersion)) {
       throw const FormatException('Contrato de negocio no soportado.');
     }
     if (await store.alreadyApplied(event)) return;
     final current = await store.find();
     switch (event.eventType) {
       case BusinessProfileCreatedPayload.eventType:
-        final payload = BusinessProfileCreatedPayload.fromJson(event.payload);
+        final payload = BusinessProfileCreatedPayload.fromJson(
+          event.payload,
+          version: event.payloadVersion,
+        );
         if (current != null || event.baseVersion != 0) {
           throw const BusinessProfileConflict();
         }
@@ -31,7 +34,10 @@ class BusinessProfileEventHandler {
           ),
         );
       case BusinessProfileUpdatedPayload.eventType:
-        final payload = BusinessProfileUpdatedPayload.fromJson(event.payload);
+        final payload = BusinessProfileUpdatedPayload.fromJson(
+          event.payload,
+          version: event.payloadVersion,
+        );
         if (current == null ||
             current.version != event.baseVersion ||
             current.lastEventId != payload.baseEventId ||

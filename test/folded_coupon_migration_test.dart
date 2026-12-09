@@ -11,12 +11,12 @@ import 'generated/schema.dart';
 import 'support/coupon_fixtures.dart';
 
 void main() {
-  for (final from in [7, 8]) {
+  for (final from in [7, 8, 9]) {
     for (final invalid in [false, true]) {
       test(
         invalid
-            ? 'v$from→v9 rolls back constraints and rows on invalid FK'
-            : 'v$from→v9 preserves ten tables including redeemed coupons and immutable historical issuance',
+            ? 'v$from→v10 rolls back constraints and rows on invalid FK'
+            : 'v$from→v10 preserves ten tables including redeemed coupons and immutable historical issuance',
         () async {
           final source = AppDatabase(NativeDatabase.memory());
           final old = await SchemaVerifier(GeneratedHelper()).schemaAt(from);
@@ -106,7 +106,7 @@ void main() {
               } else {
                 await SchemaVerifier(GeneratedHelper()).migrateAndValidate(
                   current,
-                  9,
+                  current.schemaVersion,
                   options: const ValidationOptions(validateDropped: true),
                 );
                 final migrated = await AppServices.open(current);
@@ -123,12 +123,14 @@ void main() {
                   await current.customSelect('PRAGMA foreign_key_check').get(),
                   isEmpty,
                 );
-                expect(raw.userVersion, 9);
+                expect(raw.userVersion, current.schemaVersion);
               }
               for (final t in tables) {
                 expect(
                   raw
-                      .select('SELECT * FROM $t')
+                      .select(
+                        'SELECT ${before[t]!.first.keys.join(',')} FROM $t',
+                      )
                       .map((r) => Map<String, Object?>.from(r))
                       .toList(),
                   before[t],

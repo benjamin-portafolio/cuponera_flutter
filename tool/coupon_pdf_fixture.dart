@@ -49,56 +49,63 @@ Future<void> main() async {
       ),
   ];
   final out = Directory('output/pdf')..createSync(recursive: true);
-  for (final template in [
-    CouponIssuance.commercialTemplate,
-    ...CouponIssuance.foldedTemplates,
-  ]) {
-    for (final paper in CouponPaper.values) {
-      final draft = IssuanceDraft(
-        template: template,
-        business: BusinessProfile(
-          fields: BusinessFields(
-            name: 'NEGOCIO DE EJEMPLO',
-            description: 'Comida preparada al momento.',
-            address: 'Dirección registrada del negocio',
-            openingHours: 'Horario registrado del negocio',
-            phone: 'Teléfono registrado del negocio',
+  for (final location in ['', 'short-', 'full-']) {
+    for (final template in [
+      CouponIssuance.commercialTemplate,
+      ...CouponIssuance.foldedTemplates,
+    ]) {
+      for (final paper in CouponPaper.values) {
+        final draft = IssuanceDraft(
+          template: template,
+          business: BusinessProfile(
+            fields: BusinessFields(
+              name: 'NEGOCIO DE EJEMPLO',
+              description: 'Comida preparada al momento.',
+              address: 'Dirección registrada del negocio',
+              openingHours: 'Horario registrado del negocio',
+              phone: 'Teléfono registrado del negocio',
+              googleMapsUrl: location == ''
+                  ? null
+                  : location == 'short-'
+                  ? 'https://maps.app.goo.gl/PBUh4ecAFepLdvao9'
+                  : 'https://www.google.com/maps/place/TAQUERIA+Y+RECAUDERIA,+Del+Trabajo+Manzana+010,+55679+Santa+Mar%C3%ADa+Ajoloapan,+M%C3%A9x./data=!4m2!3m1!1s0x85d1850b7255e99d:0xb3f15f3d3b507063!18m1!1e1?utm_source=mstt_1&entry=gps&coh=192189',
+            ),
+            version: 1,
+            createdAt: now,
+            updatedAt: now,
+            createdEventId: 'demo-business',
+            lastEventId: 'demo-business',
           ),
-          version: 1,
-          createdAt: now,
-          updatedAt: now,
-          createdEventId: 'demo-business',
-          lastEventId: 'demo-business',
-        ),
-        name: 'MUESTRA · Emisión sintética',
-        validity: CouponValidity(
-          CouponDate(2026, 12, 2),
-          CouponDate(2026, 12, 31),
-        ),
-        promotions: ps,
-        allocations: [
-          DistributorAllocation(ds[0], {'demo-p1': 2, 'demo-p2': 2}),
-          DistributorAllocation(ds[1], {'demo-p1': 0, 'demo-p2': 3}),
-        ],
-        paper: paper,
-      );
-      final i = buildIssuance(
-        draft,
-        PreviewCouponIdentityGenerator(),
-        now,
-        preview: true,
-      );
-      final variant = template == CouponIssuance.commercialTemplate
-          ? ''
-          : '${template.split('-')[1]}${template == CouponIssuance.taqueriaLegacyTemplate ? '-v1' : ''}-';
-      await File(
-        '${out.path}/cupones-muestra-$variant${paper.name}.pdf',
-      ).writeAsBytes(
-        await DefaultCouponPdfExporter(
-          readFont: (path) async =>
-              ByteData.sublistView(await File(path).readAsBytes()),
-        ).generate(i),
-      );
+          name: 'MUESTRA · Emisión sintética',
+          validity: CouponValidity(
+            CouponDate(2026, 12, 2),
+            CouponDate(2026, 12, 31),
+          ),
+          promotions: ps,
+          allocations: [
+            DistributorAllocation(ds[0], {'demo-p1': 2, 'demo-p2': 2}),
+            DistributorAllocation(ds[1], {'demo-p1': 0, 'demo-p2': 3}),
+          ],
+          paper: paper,
+        );
+        final i = buildIssuance(
+          draft,
+          PreviewCouponIdentityGenerator(),
+          now,
+          preview: true,
+        );
+        final variant = template == CouponIssuance.commercialTemplate
+            ? ''
+            : '${template.split('-')[1]}${template == CouponIssuance.taqueriaLegacyTemplate ? '-v1' : ''}-';
+        await File(
+          '${out.path}/cupones-muestra-$location$variant${paper.name}.pdf',
+        ).writeAsBytes(
+          await DefaultCouponPdfExporter(
+            readFont: (path) async =>
+                ByteData.sublistView(await File(path).readAsBytes()),
+          ).generate(i),
+        );
+      }
     }
   }
 }

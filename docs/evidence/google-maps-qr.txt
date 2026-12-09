@@ -1,0 +1,34 @@
+2026-12-08: generated PDF fixtures, ZXing at 300 dpi.
+30 PDFs; 210 Code 128; 140 exact URL QRs; absent URL produces no QR.
+Physical phone camera check pending.
+
+letter: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 0 location QRs matched saved URL; text inside margins
+a4: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 0 location QRs matched saved URL; text inside margins
+taqueria-letter: 2 pages; complete coupons/page=[4, 3]; 7/7 unique Code 128 codes decoded; 0 location QRs matched saved URL; text inside margins
+taqueria-a4: 2 pages; complete coupons/page=[4, 3]; 7/7 unique Code 128 codes decoded; 0 location QRs matched saved URL; text inside margins
+taqueria-v1-letter: 3 pages; complete coupons/page=[3, 3, 1]; 7/7 unique Code 128 codes decoded; 0 location QRs matched saved URL; text inside margins
+taqueria-v1-a4: 3 pages; complete coupons/page=[3, 3, 1]; 7/7 unique Code 128 codes decoded; 0 location QRs matched saved URL; text inside margins
+classic-letter: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 0 location QRs matched saved URL; text inside margins
+classic-a4: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 0 location QRs matched saved URL; text inside margins
+contemporary-letter: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 0 location QRs matched saved URL; text inside margins
+contemporary-a4: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 0 location QRs matched saved URL; text inside margins
+short-letter: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+short-a4: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+short-taqueria-letter: 2 pages; complete coupons/page=[4, 3]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+short-taqueria-a4: 2 pages; complete coupons/page=[4, 3]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+short-taqueria-v1-letter: 3 pages; complete coupons/page=[3, 3, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+short-taqueria-v1-a4: 3 pages; complete coupons/page=[3, 3, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+short-classic-letter: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+short-classic-a4: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+short-contemporary-letter: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+short-contemporary-a4: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+full-letter: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+full-a4: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+full-taqueria-letter: 2 pages; complete coupons/page=[4, 3]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+full-taqueria-a4: 2 pages; complete coupons/page=[4, 3]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+full-taqueria-v1-letter: 3 pages; complete coupons/page=[3, 3, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+full-taqueria-v1-a4: 3 pages; complete coupons/page=[3, 3, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+full-classic-letter: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+full-classic-a4: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+full-contemporary-letter: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins
+full-contemporary-a4: 4 pages; complete coupons/page=[2, 2, 2, 1]; 7/7 unique Code 128 codes decoded; 7 location QRs matched saved URL; text inside margins

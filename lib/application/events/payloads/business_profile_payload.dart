@@ -6,6 +6,7 @@ Map<String, Object?> _fieldsToJson(BusinessFields fields) => {
   'address': fields.address,
   'opening_hours': fields.openingHours,
   'phone': fields.phone,
+  'google_maps_url': fields.googleMapsUrl,
 };
 
 void _expectKeys(Map<String, Object?> json, Set<String> keys) {
@@ -14,7 +15,7 @@ void _expectKeys(Map<String, Object?> json, Set<String> keys) {
   }
 }
 
-BusinessFields _fieldsFromJson(Object? json) {
+BusinessFields _fieldsFromJson(Object? json, int version) {
   if (json is! Map<String, Object?>) {
     throw const FormatException('Datos del negocio inválidos.');
   }
@@ -24,6 +25,7 @@ BusinessFields _fieldsFromJson(Object? json) {
     'address',
     'opening_hours',
     'phone',
+    if (version == 2) 'google_maps_url',
   });
   String? field(String key, {bool required = false}) {
     final value = json[key];
@@ -40,6 +42,7 @@ BusinessFields _fieldsFromJson(Object? json) {
     address: field('address'),
     openingHours: field('opening_hours'),
     phone: field('phone'),
+    googleMapsUrl: field('google_maps_url'),
   );
 }
 
@@ -47,10 +50,12 @@ class BusinessProfileCreatedPayload {
   const BusinessProfileCreatedPayload(this.fields);
   static const aggregateType = 'business_profile';
   static const eventType = 'business_profile_created';
-  static const version = 1;
+  static const version = 2;
   final BusinessFields fields;
-  factory BusinessProfileCreatedPayload.fromJson(Map<String, Object?> json) =>
-      BusinessProfileCreatedPayload(_fieldsFromJson(json));
+  factory BusinessProfileCreatedPayload.fromJson(
+    Map<String, Object?> json, {
+    int version = 2,
+  }) => BusinessProfileCreatedPayload(_fieldsFromJson(json, version));
   Map<String, Object?> toJson() => _fieldsToJson(fields);
 }
 
@@ -61,10 +66,13 @@ class BusinessProfileUpdatedPayload {
     required this.after,
   });
   static const eventType = 'business_profile_updated';
-  static const version = 1;
+  static const version = 2;
   final String baseEventId;
   final BusinessFields before, after;
-  factory BusinessProfileUpdatedPayload.fromJson(Map<String, Object?> json) {
+  factory BusinessProfileUpdatedPayload.fromJson(
+    Map<String, Object?> json, {
+    int version = 2,
+  }) {
     _expectKeys(json, {'base_event_id', 'before', 'after'});
     final base = json['base_event_id'];
     if (base is! String || base.trim().isEmpty) {
@@ -72,8 +80,8 @@ class BusinessProfileUpdatedPayload {
     }
     return BusinessProfileUpdatedPayload(
       baseEventId: base,
-      before: _fieldsFromJson(json['before']),
-      after: _fieldsFromJson(json['after']),
+      before: _fieldsFromJson(json['before'], version),
+      after: _fieldsFromJson(json['after'], version),
     );
   }
   Map<String, Object?> toJson() => {

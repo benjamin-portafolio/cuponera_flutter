@@ -4,6 +4,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../application/ports/coupon_pdf_exporter.dart';
 import '../../domain/coupons/issuance.dart';
 import 'folded_coupon_pdf.dart';
+import 'location_qr_pdf.dart';
 
 /// Vector Code 128, full-width coupons, and untruncated historical promises.
 class DefaultCouponPdfExporter implements CouponPdfExporter {
@@ -328,7 +329,8 @@ class DefaultCouponPdfExporter implements CouponPdfExporter {
                       ],
                     ),
                   ),
-                  if (contacts.isNotEmpty) ...[
+                  if (contacts.isNotEmpty ||
+                      business.googleMapsUrl != null) ...[
                     pw.SizedBox(width: 16),
                     pw.Expanded(
                       flex: 5,
@@ -339,9 +341,23 @@ class DefaultCouponPdfExporter implements CouponPdfExporter {
                             left: pw.BorderSide(color: line, width: .5),
                           ),
                         ),
-                        child: pw.Column(
+                        child: pw.Row(
                           crossAxisAlignment: pw.CrossAxisAlignment.start,
-                          children: contacts,
+                          children: [
+                            pw.Expanded(
+                              child: pw.Column(
+                                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                                children: contacts,
+                              ),
+                            ),
+                            if (business.googleMapsUrl != null) ...[
+                              pw.SizedBox(width: 6),
+                              locationQr(
+                                business.googleMapsUrl!,
+                                compact: true,
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),

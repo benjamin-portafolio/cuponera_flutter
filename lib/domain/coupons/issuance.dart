@@ -193,6 +193,7 @@ class IssuedBatch {
   factory IssuedBatch.fromJson(
     Map<String, Object?> j, {
     bool withBusiness = false,
+    bool allowGoogleMaps = true,
   }) {
     exactKeys(j, [
       'id',
@@ -208,7 +209,10 @@ class IssuedBatch {
       distributorName: string(j, 'distributor_name'),
       catalogEventId: string(j, 'catalog_event_id'),
       business: withBusiness
-          ? CouponBusinessSnapshot.fromJson(j['business'])
+          ? CouponBusinessSnapshot.fromJson(
+              j['business'],
+              allowGoogleMaps: allowGoogleMaps,
+            )
           : null,
       promotions: objects(
         j,
@@ -318,7 +322,11 @@ class CouponIssuance {
     'template': template,
     'batches': batches.map((b) => b.toJson()).toList(),
   };
-  factory CouponIssuance.fromJson(String id, Map<String, Object?> j) {
+  factory CouponIssuance.fromJson(
+    String id,
+    Map<String, Object?> j, {
+    bool allowGoogleMaps = true,
+  }) {
     exactKeys(j, [
       'name',
       'issued_at',
@@ -359,6 +367,7 @@ class CouponIssuance {
             (b) => IssuedBatch.fromJson(
               b,
               withBusiness: j['template'] != legacyTemplate,
+              allowGoogleMaps: allowGoogleMaps,
             ),
           )
           .toList(),

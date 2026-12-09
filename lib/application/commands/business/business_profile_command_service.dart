@@ -30,6 +30,7 @@ class BusinessProfileCommandService {
           operatorId: context.operatorId,
           occurredAt: command.occurredAt,
           baseVersion: base?.version ?? 0,
+          payloadVersion: BusinessProfileCreatedPayload.version,
           payload: base == null
               ? BusinessProfileCreatedPayload(command.fields).toJson()
               : BusinessProfileUpdatedPayload(

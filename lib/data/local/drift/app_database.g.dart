@@ -3364,6 +3364,17 @@ class $CouponBatchesTable extends CouponBatches
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _businessGoogleMapsUrlSnapshotMeta =
+      const VerificationMeta('businessGoogleMapsUrlSnapshot');
+  @override
+  late final GeneratedColumn<String> businessGoogleMapsUrlSnapshot =
+      GeneratedColumn<String>(
+        'business_google_maps_url_snapshot',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
   late final GeneratedColumn<String> status = GeneratedColumn<String>(
@@ -3399,6 +3410,7 @@ class $CouponBatchesTable extends CouponBatches
     businessAddressSnapshot,
     businessOpeningHoursSnapshot,
     businessPhoneSnapshot,
+    businessGoogleMapsUrlSnapshot,
     status,
   ];
   @override
@@ -3624,6 +3636,15 @@ class $CouponBatchesTable extends CouponBatches
         ),
       );
     }
+    if (data.containsKey('business_google_maps_url_snapshot')) {
+      context.handle(
+        _businessGoogleMapsUrlSnapshotMeta,
+        businessGoogleMapsUrlSnapshot.isAcceptableOrUnknown(
+          data['business_google_maps_url_snapshot']!,
+          _businessGoogleMapsUrlSnapshotMeta,
+        ),
+      );
+    }
     if (data.containsKey('status')) {
       context.handle(
         _statusMeta,
@@ -3738,6 +3759,10 @@ class $CouponBatchesTable extends CouponBatches
         DriftSqlType.string,
         data['${effectivePrefix}business_phone_snapshot'],
       ),
+      businessGoogleMapsUrlSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}business_google_maps_url_snapshot'],
+      ),
       status: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}status'],
@@ -3775,6 +3800,7 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
   final String? businessAddressSnapshot;
   final String? businessOpeningHoursSnapshot;
   final String? businessPhoneSnapshot;
+  final String? businessGoogleMapsUrlSnapshot;
   final String status;
   const CouponBatche({
     required this.batchId,
@@ -3800,6 +3826,7 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
     this.businessAddressSnapshot,
     this.businessOpeningHoursSnapshot,
     this.businessPhoneSnapshot,
+    this.businessGoogleMapsUrlSnapshot,
     required this.status,
   });
   @override
@@ -3848,6 +3875,11 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
     if (!nullToAbsent || businessPhoneSnapshot != null) {
       map['business_phone_snapshot'] = Variable<String>(businessPhoneSnapshot);
     }
+    if (!nullToAbsent || businessGoogleMapsUrlSnapshot != null) {
+      map['business_google_maps_url_snapshot'] = Variable<String>(
+        businessGoogleMapsUrlSnapshot,
+      );
+    }
     map['status'] = Variable<String>(status);
     return map;
   }
@@ -3891,6 +3923,10 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
       businessPhoneSnapshot: businessPhoneSnapshot == null && nullToAbsent
           ? const Value.absent()
           : Value(businessPhoneSnapshot),
+      businessGoogleMapsUrlSnapshot:
+          businessGoogleMapsUrlSnapshot == null && nullToAbsent
+          ? const Value.absent()
+          : Value(businessGoogleMapsUrlSnapshot),
       status: Value(status),
     );
   }
@@ -3938,6 +3974,9 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
       businessPhoneSnapshot: serializer.fromJson<String?>(
         json['businessPhoneSnapshot'],
       ),
+      businessGoogleMapsUrlSnapshot: serializer.fromJson<String?>(
+        json['businessGoogleMapsUrlSnapshot'],
+      ),
       status: serializer.fromJson<String>(json['status']),
     );
   }
@@ -3978,6 +4017,9 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
       'businessPhoneSnapshot': serializer.toJson<String?>(
         businessPhoneSnapshot,
       ),
+      'businessGoogleMapsUrlSnapshot': serializer.toJson<String?>(
+        businessGoogleMapsUrlSnapshot,
+      ),
       'status': serializer.toJson<String>(status),
     };
   }
@@ -4006,6 +4048,7 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
     Value<String?> businessAddressSnapshot = const Value.absent(),
     Value<String?> businessOpeningHoursSnapshot = const Value.absent(),
     Value<String?> businessPhoneSnapshot = const Value.absent(),
+    Value<String?> businessGoogleMapsUrlSnapshot = const Value.absent(),
     String? status,
   }) => CouponBatche(
     batchId: batchId ?? this.batchId,
@@ -4044,6 +4087,9 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
     businessPhoneSnapshot: businessPhoneSnapshot.present
         ? businessPhoneSnapshot.value
         : this.businessPhoneSnapshot,
+    businessGoogleMapsUrlSnapshot: businessGoogleMapsUrlSnapshot.present
+        ? businessGoogleMapsUrlSnapshot.value
+        : this.businessGoogleMapsUrlSnapshot,
     status: status ?? this.status,
   );
   CouponBatche copyWithCompanion(CouponBatchesCompanion data) {
@@ -4099,6 +4145,9 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
       businessPhoneSnapshot: data.businessPhoneSnapshot.present
           ? data.businessPhoneSnapshot.value
           : this.businessPhoneSnapshot,
+      businessGoogleMapsUrlSnapshot: data.businessGoogleMapsUrlSnapshot.present
+          ? data.businessGoogleMapsUrlSnapshot.value
+          : this.businessGoogleMapsUrlSnapshot,
       status: data.status.present ? data.status.value : this.status,
     );
   }
@@ -4131,6 +4180,9 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
             'businessOpeningHoursSnapshot: $businessOpeningHoursSnapshot, ',
           )
           ..write('businessPhoneSnapshot: $businessPhoneSnapshot, ')
+          ..write(
+            'businessGoogleMapsUrlSnapshot: $businessGoogleMapsUrlSnapshot, ',
+          )
           ..write('status: $status')
           ..write(')'))
         .toString();
@@ -4161,6 +4213,7 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
     businessAddressSnapshot,
     businessOpeningHoursSnapshot,
     businessPhoneSnapshot,
+    businessGoogleMapsUrlSnapshot,
     status,
   ]);
   @override
@@ -4192,6 +4245,8 @@ class CouponBatche extends DataClass implements Insertable<CouponBatche> {
           other.businessOpeningHoursSnapshot ==
               this.businessOpeningHoursSnapshot &&
           other.businessPhoneSnapshot == this.businessPhoneSnapshot &&
+          other.businessGoogleMapsUrlSnapshot ==
+              this.businessGoogleMapsUrlSnapshot &&
           other.status == this.status);
 }
 
@@ -4219,6 +4274,7 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
   final Value<String?> businessAddressSnapshot;
   final Value<String?> businessOpeningHoursSnapshot;
   final Value<String?> businessPhoneSnapshot;
+  final Value<String?> businessGoogleMapsUrlSnapshot;
   final Value<String> status;
   final Value<int> rowid;
   const CouponBatchesCompanion({
@@ -4245,6 +4301,7 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
     this.businessAddressSnapshot = const Value.absent(),
     this.businessOpeningHoursSnapshot = const Value.absent(),
     this.businessPhoneSnapshot = const Value.absent(),
+    this.businessGoogleMapsUrlSnapshot = const Value.absent(),
     this.status = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -4272,6 +4329,7 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
     this.businessAddressSnapshot = const Value.absent(),
     this.businessOpeningHoursSnapshot = const Value.absent(),
     this.businessPhoneSnapshot = const Value.absent(),
+    this.businessGoogleMapsUrlSnapshot = const Value.absent(),
     required String status,
     this.rowid = const Value.absent(),
   }) : batchId = Value(batchId),
@@ -4316,6 +4374,7 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
     Expression<String>? businessAddressSnapshot,
     Expression<String>? businessOpeningHoursSnapshot,
     Expression<String>? businessPhoneSnapshot,
+    Expression<String>? businessGoogleMapsUrlSnapshot,
     Expression<String>? status,
     Expression<int>? rowid,
   }) {
@@ -4350,6 +4409,8 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
         'business_opening_hours_snapshot': businessOpeningHoursSnapshot,
       if (businessPhoneSnapshot != null)
         'business_phone_snapshot': businessPhoneSnapshot,
+      if (businessGoogleMapsUrlSnapshot != null)
+        'business_google_maps_url_snapshot': businessGoogleMapsUrlSnapshot,
       if (status != null) 'status': status,
       if (rowid != null) 'rowid': rowid,
     });
@@ -4379,6 +4440,7 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
     Value<String?>? businessAddressSnapshot,
     Value<String?>? businessOpeningHoursSnapshot,
     Value<String?>? businessPhoneSnapshot,
+    Value<String?>? businessGoogleMapsUrlSnapshot,
     Value<String>? status,
     Value<int>? rowid,
   }) {
@@ -4412,6 +4474,8 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
           businessOpeningHoursSnapshot ?? this.businessOpeningHoursSnapshot,
       businessPhoneSnapshot:
           businessPhoneSnapshot ?? this.businessPhoneSnapshot,
+      businessGoogleMapsUrlSnapshot:
+          businessGoogleMapsUrlSnapshot ?? this.businessGoogleMapsUrlSnapshot,
       status: status ?? this.status,
       rowid: rowid ?? this.rowid,
     );
@@ -4503,6 +4567,11 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
         businessPhoneSnapshot.value,
       );
     }
+    if (businessGoogleMapsUrlSnapshot.present) {
+      map['business_google_maps_url_snapshot'] = Variable<String>(
+        businessGoogleMapsUrlSnapshot.value,
+      );
+    }
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
@@ -4540,6 +4609,9 @@ class CouponBatchesCompanion extends UpdateCompanion<CouponBatche> {
             'businessOpeningHoursSnapshot: $businessOpeningHoursSnapshot, ',
           )
           ..write('businessPhoneSnapshot: $businessPhoneSnapshot, ')
+          ..write(
+            'businessGoogleMapsUrlSnapshot: $businessGoogleMapsUrlSnapshot, ',
+          )
           ..write('status: $status, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -5787,6 +5859,17 @@ class $BusinessProfilesTable extends BusinessProfiles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _googleMapsUrlMeta = const VerificationMeta(
+    'googleMapsUrl',
+  );
+  @override
+  late final GeneratedColumn<String> googleMapsUrl = GeneratedColumn<String>(
+    'google_maps_url',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _versionMeta = const VerificationMeta(
     'version',
   );
@@ -5857,6 +5940,7 @@ class $BusinessProfilesTable extends BusinessProfiles
     address,
     openingHours,
     phone,
+    googleMapsUrl,
     version,
     createdAt,
     updatedAt,
@@ -5916,6 +6000,15 @@ class $BusinessProfilesTable extends BusinessProfiles
       context.handle(
         _phoneMeta,
         phone.isAcceptableOrUnknown(data['phone']!, _phoneMeta),
+      );
+    }
+    if (data.containsKey('google_maps_url')) {
+      context.handle(
+        _googleMapsUrlMeta,
+        googleMapsUrl.isAcceptableOrUnknown(
+          data['google_maps_url']!,
+          _googleMapsUrlMeta,
+        ),
       );
     }
     if (data.containsKey('version')) {
@@ -5997,6 +6090,10 @@ class $BusinessProfilesTable extends BusinessProfiles
         DriftSqlType.string,
         data['${effectivePrefix}phone'],
       ),
+      googleMapsUrl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}google_maps_url'],
+      ),
       version: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}version'],
@@ -6033,6 +6130,7 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
   final String? address;
   final String? openingHours;
   final String? phone;
+  final String? googleMapsUrl;
   final int version;
   final int createdAt;
   final int updatedAt;
@@ -6045,6 +6143,7 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
     this.address,
     this.openingHours,
     this.phone,
+    this.googleMapsUrl,
     required this.version,
     required this.createdAt,
     required this.updatedAt,
@@ -6067,6 +6166,9 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
     }
     if (!nullToAbsent || phone != null) {
       map['phone'] = Variable<String>(phone);
+    }
+    if (!nullToAbsent || googleMapsUrl != null) {
+      map['google_maps_url'] = Variable<String>(googleMapsUrl);
     }
     map['version'] = Variable<int>(version);
     map['created_at'] = Variable<int>(createdAt);
@@ -6092,6 +6194,9 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
       phone: phone == null && nullToAbsent
           ? const Value.absent()
           : Value(phone),
+      googleMapsUrl: googleMapsUrl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(googleMapsUrl),
       version: Value(version),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -6112,6 +6217,7 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
       address: serializer.fromJson<String?>(json['address']),
       openingHours: serializer.fromJson<String?>(json['openingHours']),
       phone: serializer.fromJson<String?>(json['phone']),
+      googleMapsUrl: serializer.fromJson<String?>(json['googleMapsUrl']),
       version: serializer.fromJson<int>(json['version']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
@@ -6129,6 +6235,7 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
       'address': serializer.toJson<String?>(address),
       'openingHours': serializer.toJson<String?>(openingHours),
       'phone': serializer.toJson<String?>(phone),
+      'googleMapsUrl': serializer.toJson<String?>(googleMapsUrl),
       'version': serializer.toJson<int>(version),
       'createdAt': serializer.toJson<int>(createdAt),
       'updatedAt': serializer.toJson<int>(updatedAt),
@@ -6144,6 +6251,7 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
     Value<String?> address = const Value.absent(),
     Value<String?> openingHours = const Value.absent(),
     Value<String?> phone = const Value.absent(),
+    Value<String?> googleMapsUrl = const Value.absent(),
     int? version,
     int? createdAt,
     int? updatedAt,
@@ -6156,6 +6264,9 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
     address: address.present ? address.value : this.address,
     openingHours: openingHours.present ? openingHours.value : this.openingHours,
     phone: phone.present ? phone.value : this.phone,
+    googleMapsUrl: googleMapsUrl.present
+        ? googleMapsUrl.value
+        : this.googleMapsUrl,
     version: version ?? this.version,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -6174,6 +6285,9 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
           ? data.openingHours.value
           : this.openingHours,
       phone: data.phone.present ? data.phone.value : this.phone,
+      googleMapsUrl: data.googleMapsUrl.present
+          ? data.googleMapsUrl.value
+          : this.googleMapsUrl,
       version: data.version.present ? data.version.value : this.version,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -6195,6 +6309,7 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
           ..write('address: $address, ')
           ..write('openingHours: $openingHours, ')
           ..write('phone: $phone, ')
+          ..write('googleMapsUrl: $googleMapsUrl, ')
           ..write('version: $version, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -6212,6 +6327,7 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
     address,
     openingHours,
     phone,
+    googleMapsUrl,
     version,
     createdAt,
     updatedAt,
@@ -6228,6 +6344,7 @@ class BusinessProfile extends DataClass implements Insertable<BusinessProfile> {
           other.address == this.address &&
           other.openingHours == this.openingHours &&
           other.phone == this.phone &&
+          other.googleMapsUrl == this.googleMapsUrl &&
           other.version == this.version &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
@@ -6242,6 +6359,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
   final Value<String?> address;
   final Value<String?> openingHours;
   final Value<String?> phone;
+  final Value<String?> googleMapsUrl;
   final Value<int> version;
   final Value<int> createdAt;
   final Value<int> updatedAt;
@@ -6255,6 +6373,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
     this.address = const Value.absent(),
     this.openingHours = const Value.absent(),
     this.phone = const Value.absent(),
+    this.googleMapsUrl = const Value.absent(),
     this.version = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -6269,6 +6388,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
     this.address = const Value.absent(),
     this.openingHours = const Value.absent(),
     this.phone = const Value.absent(),
+    this.googleMapsUrl = const Value.absent(),
     required int version,
     required int createdAt,
     required int updatedAt,
@@ -6289,6 +6409,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
     Expression<String>? address,
     Expression<String>? openingHours,
     Expression<String>? phone,
+    Expression<String>? googleMapsUrl,
     Expression<int>? version,
     Expression<int>? createdAt,
     Expression<int>? updatedAt,
@@ -6303,6 +6424,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
       if (address != null) 'address': address,
       if (openingHours != null) 'opening_hours': openingHours,
       if (phone != null) 'phone': phone,
+      if (googleMapsUrl != null) 'google_maps_url': googleMapsUrl,
       if (version != null) 'version': version,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -6319,6 +6441,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
     Value<String?>? address,
     Value<String?>? openingHours,
     Value<String?>? phone,
+    Value<String?>? googleMapsUrl,
     Value<int>? version,
     Value<int>? createdAt,
     Value<int>? updatedAt,
@@ -6333,6 +6456,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
       address: address ?? this.address,
       openingHours: openingHours ?? this.openingHours,
       phone: phone ?? this.phone,
+      googleMapsUrl: googleMapsUrl ?? this.googleMapsUrl,
       version: version ?? this.version,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -6362,6 +6486,9 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
     }
     if (phone.present) {
       map['phone'] = Variable<String>(phone.value);
+    }
+    if (googleMapsUrl.present) {
+      map['google_maps_url'] = Variable<String>(googleMapsUrl.value);
     }
     if (version.present) {
       map['version'] = Variable<int>(version.value);
@@ -6393,6 +6520,7 @@ class BusinessProfilesCompanion extends UpdateCompanion<BusinessProfile> {
           ..write('address: $address, ')
           ..write('openingHours: $openingHours, ')
           ..write('phone: $phone, ')
+          ..write('googleMapsUrl: $googleMapsUrl, ')
           ..write('version: $version, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -10834,6 +10962,7 @@ typedef $$CouponBatchesTableCreateCompanionBuilder =
       Value<String?> businessAddressSnapshot,
       Value<String?> businessOpeningHoursSnapshot,
       Value<String?> businessPhoneSnapshot,
+      Value<String?> businessGoogleMapsUrlSnapshot,
       required String status,
       Value<int> rowid,
     });
@@ -10862,6 +10991,7 @@ typedef $$CouponBatchesTableUpdateCompanionBuilder =
       Value<String?> businessAddressSnapshot,
       Value<String?> businessOpeningHoursSnapshot,
       Value<String?> businessPhoneSnapshot,
+      Value<String?> businessGoogleMapsUrlSnapshot,
       Value<String> status,
       Value<int> rowid,
     });
@@ -11074,6 +11204,11 @@ class $$CouponBatchesTableFilterComposer
 
   ColumnFilters<String> get businessPhoneSnapshot => $composableBuilder(
     column: $table.businessPhoneSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get businessGoogleMapsUrlSnapshot => $composableBuilder(
+    column: $table.businessGoogleMapsUrlSnapshot,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11306,6 +11441,12 @@ class $$CouponBatchesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get businessGoogleMapsUrlSnapshot =>
+      $composableBuilder(
+        column: $table.businessGoogleMapsUrlSnapshot,
+        builder: (column) => ColumnOrderings(column),
+      );
+
   ColumnOrderings<String> get status => $composableBuilder(
     column: $table.status,
     builder: (column) => ColumnOrderings(column),
@@ -11491,6 +11632,12 @@ class $$CouponBatchesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get businessGoogleMapsUrlSnapshot =>
+      $composableBuilder(
+        column: $table.businessGoogleMapsUrlSnapshot,
+        builder: (column) => column,
+      );
+
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
@@ -11672,6 +11819,8 @@ class $$CouponBatchesTableTableManager
                 Value<String?> businessOpeningHoursSnapshot =
                     const Value.absent(),
                 Value<String?> businessPhoneSnapshot = const Value.absent(),
+                Value<String?> businessGoogleMapsUrlSnapshot =
+                    const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CouponBatchesCompanion(
@@ -11698,6 +11847,7 @@ class $$CouponBatchesTableTableManager
                 businessAddressSnapshot: businessAddressSnapshot,
                 businessOpeningHoursSnapshot: businessOpeningHoursSnapshot,
                 businessPhoneSnapshot: businessPhoneSnapshot,
+                businessGoogleMapsUrlSnapshot: businessGoogleMapsUrlSnapshot,
                 status: status,
                 rowid: rowid,
               ),
@@ -11728,6 +11878,8 @@ class $$CouponBatchesTableTableManager
                 Value<String?> businessOpeningHoursSnapshot =
                     const Value.absent(),
                 Value<String?> businessPhoneSnapshot = const Value.absent(),
+                Value<String?> businessGoogleMapsUrlSnapshot =
+                    const Value.absent(),
                 required String status,
                 Value<int> rowid = const Value.absent(),
               }) => CouponBatchesCompanion.insert(
@@ -11754,6 +11906,7 @@ class $$CouponBatchesTableTableManager
                 businessAddressSnapshot: businessAddressSnapshot,
                 businessOpeningHoursSnapshot: businessOpeningHoursSnapshot,
                 businessPhoneSnapshot: businessPhoneSnapshot,
+                businessGoogleMapsUrlSnapshot: businessGoogleMapsUrlSnapshot,
                 status: status,
                 rowid: rowid,
               ),
@@ -13203,6 +13356,7 @@ typedef $$BusinessProfilesTableCreateCompanionBuilder =
       Value<String?> address,
       Value<String?> openingHours,
       Value<String?> phone,
+      Value<String?> googleMapsUrl,
       required int version,
       required int createdAt,
       required int updatedAt,
@@ -13218,6 +13372,7 @@ typedef $$BusinessProfilesTableUpdateCompanionBuilder =
       Value<String?> address,
       Value<String?> openingHours,
       Value<String?> phone,
+      Value<String?> googleMapsUrl,
       Value<int> version,
       Value<int> createdAt,
       Value<int> updatedAt,
@@ -13306,6 +13461,11 @@ class $$BusinessProfilesTableFilterComposer
 
   ColumnFilters<String> get phone => $composableBuilder(
     column: $table.phone,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get googleMapsUrl => $composableBuilder(
+    column: $table.googleMapsUrl,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13410,6 +13570,11 @@ class $$BusinessProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get googleMapsUrl => $composableBuilder(
+    column: $table.googleMapsUrl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get version => $composableBuilder(
     column: $table.version,
     builder: (column) => ColumnOrderings(column),
@@ -13503,6 +13668,11 @@ class $$BusinessProfilesTableAnnotationComposer
   GeneratedColumn<String> get phone =>
       $composableBuilder(column: $table.phone, builder: (column) => column);
 
+  GeneratedColumn<String> get googleMapsUrl => $composableBuilder(
+    column: $table.googleMapsUrl,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<int> get version =>
       $composableBuilder(column: $table.version, builder: (column) => column);
 
@@ -13595,6 +13765,7 @@ class $$BusinessProfilesTableTableManager
                 Value<String?> address = const Value.absent(),
                 Value<String?> openingHours = const Value.absent(),
                 Value<String?> phone = const Value.absent(),
+                Value<String?> googleMapsUrl = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
@@ -13608,6 +13779,7 @@ class $$BusinessProfilesTableTableManager
                 address: address,
                 openingHours: openingHours,
                 phone: phone,
+                googleMapsUrl: googleMapsUrl,
                 version: version,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -13623,6 +13795,7 @@ class $$BusinessProfilesTableTableManager
                 Value<String?> address = const Value.absent(),
                 Value<String?> openingHours = const Value.absent(),
                 Value<String?> phone = const Value.absent(),
+                Value<String?> googleMapsUrl = const Value.absent(),
                 required int version,
                 required int createdAt,
                 required int updatedAt,
@@ -13636,6 +13809,7 @@ class $$BusinessProfilesTableTableManager
                 address: address,
                 openingHours: openingHours,
                 phone: phone,
+                googleMapsUrl: googleMapsUrl,
                 version: version,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

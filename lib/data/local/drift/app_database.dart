@@ -77,6 +77,7 @@ class BusinessProfiles extends Table {
   TextColumn get address => text().nullable()();
   TextColumn get openingHours => text().nullable()();
   TextColumn get phone => text().nullable()();
+  TextColumn get googleMapsUrl => text().nullable()();
   IntColumn get version => integer().check(version.isBiggerThanValue(0))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
@@ -164,10 +165,11 @@ class CouponBatches extends Table {
   TextColumn get businessAddressSnapshot => text().nullable()();
   TextColumn get businessOpeningHoursSnapshot => text().nullable()();
   TextColumn get businessPhoneSnapshot => text().nullable()();
+  TextColumn get businessGoogleMapsUrlSnapshot => text().nullable()();
   TextColumn get status => text().check(status.equals('prepared'))();
   @override
   List<String> get customConstraints => [
-    "CHECK ((template_version = 'coupon-v1' AND business_event_id IS NULL AND business_name_snapshot IS NULL AND business_description_snapshot IS NULL AND business_address_snapshot IS NULL AND business_opening_hours_snapshot IS NULL AND business_phone_snapshot IS NULL) OR (template_version IN ('coupon-commercial-v1', 'coupon-taqueria-folded-v1', 'coupon-taqueria-folded-v2', 'coupon-classic-folded-v1', 'coupon-contemporary-folded-v1') AND business_event_id IS NOT NULL AND business_name_snapshot IS NOT NULL AND length(trim(business_name_snapshot)) > 0))",
+    "CHECK ((template_version = 'coupon-v1' AND business_event_id IS NULL AND business_name_snapshot IS NULL AND business_description_snapshot IS NULL AND business_address_snapshot IS NULL AND business_opening_hours_snapshot IS NULL AND business_phone_snapshot IS NULL AND business_google_maps_url_snapshot IS NULL) OR (template_version IN ('coupon-commercial-v1', 'coupon-taqueria-folded-v1', 'coupon-taqueria-folded-v2', 'coupon-classic-folded-v1', 'coupon-contemporary-folded-v1') AND business_event_id IS NOT NULL AND business_name_snapshot IS NOT NULL AND length(trim(business_name_snapshot)) > 0))",
   ];
   @override
   Set<Column> get primaryKey => {batchId};
@@ -261,7 +263,7 @@ class AppDatabase extends _$AppDatabase {
     ),
   );
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
@@ -274,7 +276,7 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
     },
     onUpgrade: (m, from, to) async {
-      if (from < 1 || from > 8 || to != 9) {
+      if (from < 1 || from > 9 || to != 10) {
         throw StateError(
           'Migración $from → $to no soportada. Se conserva la base.',
         );
@@ -328,7 +330,11 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(couponBatchPromotions);
             await m.createTable(coupons);
           }
-          if (from < 5) await m.createTable(businessProfiles);
+          if (from < 5) {
+            await m.createTable(businessProfiles);
+          } else {
+            await m.addColumn(businessProfiles, businessProfiles.googleMapsUrl);
+          }
           if (from >= 4 && from < 6) {
             await m.alterTable(
               TableMigration(
@@ -340,11 +346,19 @@ class AppDatabase extends _$AppDatabase {
                   couponBatches.businessAddressSnapshot,
                   couponBatches.businessOpeningHoursSnapshot,
                   couponBatches.businessPhoneSnapshot,
+                  couponBatches.businessGoogleMapsUrlSnapshot,
                 ],
               ),
             );
           }
-          if (from >= 6) await m.alterTable(TableMigration(couponBatches));
+          if (from >= 6) {
+            await m.alterTable(
+              TableMigration(
+                couponBatches,
+                newColumns: [couponBatches.businessGoogleMapsUrlSnapshot],
+              ),
+            );
+          }
           if (from >= 4 && from < 7) {
             await m.alterTable(TableMigration(coupons));
           }

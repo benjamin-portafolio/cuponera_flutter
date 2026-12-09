@@ -2,6 +2,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import '../../application/ports/coupon_pdf_exporter.dart';
 import '../../domain/coupons/issuance.dart';
+import 'location_qr_pdf.dart';
 
 /// Fixed physical pieces: pagination never divides a coupon or either face.
 void addFoldedCouponPages(
@@ -365,7 +366,12 @@ class _FoldedPiece {
         alignment: pw.TextAlign.left,
       ),
     ]);
-    final footer = column([
+    final hasLocation = business.googleMapsUrl != null;
+    final barcodeWidth =
+        width -
+        2 * pad -
+        (hasLocation ? (taqueria ? 23 : 30) * PdfPageFormat.mm + 6 : 0);
+    final redemption = column([
       text(
         'Un solo uso. Las copias son el mismo cupón.',
         6.5,
@@ -382,7 +388,7 @@ class _FoldedPiece {
         child: pw.BarcodeWidget(
           barcode: pw.Barcode.code128(),
           data: c.code,
-          width: width - 2 * pad - 24,
+          width: barcodeWidth - 24,
           height: fourPerPage ? 26 : 30,
           drawText: false,
           color: PdfColors.black,
@@ -393,6 +399,16 @@ class _FoldedPiece {
       pw.SizedBox(height: fourPerPage ? 1 : 3),
       sample,
     ]);
+    final footer = hasLocation
+        ? pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              pw.Expanded(child: redemption),
+              pw.SizedBox(width: 6),
+              locationQr(business.googleMapsUrl!, compact: taqueria),
+            ],
+          )
+        : redemption;
     return face(body, footer, 'reverso');
   }
 

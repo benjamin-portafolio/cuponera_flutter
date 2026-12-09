@@ -14,8 +14,11 @@ Future<void> settleUi(WidgetTester tester) async {
 }
 
 Future<void> tapKey(WidgetTester tester, String key) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pumpAndSettle();
   final target = find.byKey(Key(key));
   await tester.ensureVisible(target);
+  await tester.pumpAndSettle();
   await tester.tap(target);
   await settleUi(tester);
 }

@@ -5,9 +5,13 @@ class CouponsIssuedPayload {
   const CouponsIssuedPayload(this.issuance);
   static const aggregateType = 'coupon_issuance',
       eventType = 'coupons_issued',
-      version = 4;
-  static int versionFor(String template) =>
-      template == CouponIssuance.commercialTemplate ? 3 : version;
+      version = 5;
+  static int versionFor(String template, {bool withGoogleMaps = false}) =>
+      withGoogleMaps
+      ? version
+      : template == CouponIssuance.commercialTemplate
+      ? 3
+      : 4;
   final CouponIssuance issuance;
   Map<String, Object?> toJson() => issuance.toJson();
   factory CouponsIssuedPayload.fromEvent(BusinessEvent e) {
@@ -18,11 +22,18 @@ class CouponsIssuedPayload {
         e.aggregateId != e.eventId) {
       throw const FormatException('Contrato de emisión inválido.');
     }
-    final issuance = CouponIssuance.fromJson(e.aggregateId, e.payload);
+    final issuance = CouponIssuance.fromJson(
+      e.aggregateId,
+      e.payload,
+      allowGoogleMaps: e.payloadVersion >= 5,
+    );
     final compatible = switch (e.payloadVersion) {
       1 || 2 => issuance.template == CouponIssuance.legacyTemplate,
       3 => issuance.template == CouponIssuance.commercialTemplate,
       4 => CouponIssuance.foldedTemplates.contains(issuance.template),
+      5 =>
+        issuance.template != CouponIssuance.legacyTemplate &&
+            issuance.batches.first.business?.fields.googleMapsUrl != null,
       _ => false,
     };
     if (!compatible) {

@@ -42,10 +42,10 @@ void main() {
         await enter(tester, 'issuance_name', 'Emisión ficticia integración');
         await enter(tester, 'issuance_end', '31/12/2026');
         await tapKey(tester, 'select_promotion_p1');
-        await tapKey(tester, 'add_distribution');
-        await tester.tap(find.text('Distribuidor ficticio 1').last);
-        await settleUi(tester);
-        await enter(tester, 'quantity_d1_p1', '7');
+        await tapKey(tester, 'select_all_distributors');
+        await enter(tester, 'default_quantity_p1', '7');
+        await tapKey(tester, 'apply_default_quantities');
+        await tapKey(tester, 'select_distributor_d2');
         await tapKey(tester, 'preview_coupons');
         expect(find.byType(CouponPdfPage), findsOneWidget);
         expect(await db.select(db.coupons).get(), isEmpty);

@@ -89,6 +89,9 @@ class DriftCouponProjectionStore implements CouponProjectionStore {
                 b.business?.fields.openingHours,
               ),
               businessPhoneSnapshot: Value(b.business?.fields.phone),
+              businessGoogleMapsUrlSnapshot: Value(
+                b.business?.fields.googleMapsUrl,
+              ),
               status: 'prepared',
             ),
           );

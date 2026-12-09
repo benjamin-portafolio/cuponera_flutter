@@ -32,6 +32,9 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
   final _selected = <String, Promotion>{};
   final _distributors = <String, Distributor>{};
   final _cells = <String, Map<String, TextEditingController>>{};
+  final _defaultQuantities = <String, TextEditingController>{};
+  final _defaultErrors = <String, String>{};
+  String? _defaultsMessage;
   late Stream<List<Promotion>> _promotions = widget.services.promotions
       .watchActive();
   late Stream<List<Distributor>> _catalog = widget.services.distributors
@@ -86,6 +89,9 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
     _name.dispose();
     _start.dispose();
     _end.dispose();
+    for (final c in _defaultQuantities.values) {
+      c.dispose();
+    }
     for (final row in _cells.values) {
       for (final c in row.values) {
         c.dispose();
@@ -99,9 +105,52 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
         p,
         () => TextEditingController(text: '0'),
       );
+  TextEditingController _defaultQuantity(String p) =>
+      _defaultQuantities.putIfAbsent(p, () => TextEditingController(text: '0'));
+  String? _quantityError(String? value) {
+    try {
+      couponQuantity(value ?? '');
+      return null;
+    } on ArgumentError {
+      return 'Entero 0–1000';
+    }
+  }
+
+  void _applyDefaults() {
+    if (_selected.isEmpty || _distributors.isEmpty) return;
+    final quantities = <String, int>{};
+    final errors = <String, String>{};
+    for (final p in _selected.keys) {
+      final value = _defaultQuantity(p).text;
+      final error = _quantityError(value);
+      if (error != null) {
+        errors[p] = error;
+      } else {
+        quantities[p] = couponQuantity(value);
+      }
+    }
+    setState(() {
+      _defaultErrors
+        ..clear()
+        ..addAll(errors);
+      _defaultsMessage = null;
+      if (errors.isNotEmpty) return;
+      for (final d in _distributors.keys) {
+        for (final p in quantities.entries) {
+          _cell(d, p.key).text = '${p.value}';
+        }
+      }
+      _previewSignature = null;
+      _error = null;
+      _defaultsMessage =
+          'Cantidades aplicadas a ${_distributors.length} distribuidores.';
+    });
+  }
+
   void _changed() => setState(() {
     _previewSignature = null;
     _error = null;
+    _defaultsMessage = null;
   });
   int _amount(String d, String p) => int.tryParse(_cell(d, p).text) ?? 0;
   int _rowTotal(String d) =>
@@ -323,6 +372,12 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
     _start.text = CouponValidity.today(DateTime.now()).toString();
     _selected.clear();
     _distributors.clear();
+    _defaultErrors.clear();
+    _defaultsMessage = null;
+    for (final c in _defaultQuantities.values) {
+      c.dispose();
+    }
+    _defaultQuantities.clear();
     for (final row in _cells.values) {
       for (final c in row.values) {
         c.dispose();
@@ -330,6 +385,234 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
     }
     _cells.clear();
   });
+
+  Widget _quantityDefaults() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        'Cupones por distribuidor',
+        style: Theme.of(context).textTheme.titleMedium,
+      ),
+      const Text('Cantidades base por promoción para esta emisión.'),
+      const SizedBox(height: 12),
+      Wrap(
+        spacing: 16,
+        runSpacing: 12,
+        children: [
+          for (final p in _selected.values)
+            SizedBox(
+              width: 240,
+              child: TextField(
+                key: Key('default_quantity_${p.id}'),
+                controller: _defaultQuantity(p.id),
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: p.fields.name,
+                  helperText: 'Cupones por distribuidor',
+                  errorText: _defaultErrors[p.id],
+                ),
+                // Staged defaults do not change the draft until applied.
+                onChanged: (_) => setState(() {
+                  _defaultErrors.remove(p.id);
+                  _defaultsMessage = null;
+                }),
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      FilledButton.tonal(
+        key: const Key('apply_default_quantities'),
+        onPressed: _distributors.isEmpty ? null : _applyDefaults,
+        child: const Text('Aplicar a seleccionados'),
+      ),
+      const Text('Reemplaza sus cantidades para esta emisión.'),
+      if (_defaultsMessage != null)
+        Semantics(
+          liveRegion: true,
+          child: Text(_defaultsMessage!, key: const Key('defaults_applied')),
+        ),
+      const SizedBox(height: 20),
+    ],
+  );
+
+  Widget _distributionSection() => StreamBuilder<List<Distributor>>(
+    stream: _catalog,
+    builder: (context, s) {
+      if (s.hasError) {
+        return TextButton(
+          onPressed: () => setState(
+            () => _catalog = widget.services.distributors.watchActive(),
+          ),
+          child: const Text('Error de distribuidores. Reintentar'),
+        );
+      }
+      if (!s.hasData) return const LinearProgressIndicator();
+      final active = s.data!;
+      final byId = {for (final d in active) d.id: d};
+      final selectedCount = active
+          .where((d) => _distributors.containsKey(d.id))
+          .length;
+      final allSelected = active.isNotEmpty && selectedCount == active.length;
+      // Keep stale selections visible and removable. The command still checks
+      // their original revisions atomically before it can emit any coupon.
+      final visible = [
+        ...active,
+        for (final d in _distributors.values)
+          if (!byId.containsKey(d.id)) d,
+      ];
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (_selected.isNotEmpty) _quantityDefaults(),
+          Text(
+            'Distribuidores activos',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          if (active.isEmpty)
+            const Text(
+              'Añade distribuidores activos desde el menú → Distribuidores.',
+            ),
+          CheckboxListTile(
+            key: const Key('select_all_distributors'),
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            title: const Text('Seleccionar todos los activos'),
+            tristate: true,
+            value: allSelected ? true : (selectedCount == 0 ? false : null),
+            onChanged: active.isEmpty
+                ? null
+                : (_) {
+                    if (allSelected) {
+                      _distributors.clear();
+                    } else {
+                      for (final d in active) {
+                        _distributors.putIfAbsent(d.id, () => d);
+                      }
+                    }
+                    _changed();
+                  },
+          ),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              '$selectedCount de ${active.length} activos seleccionados',
+              key: const Key('selected_distributors_count'),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Cantidades por distribuidor',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const Text(
+            '0 no genera cupones. Usa enteros. Máximo 1.000 cupones por emisión.',
+          ),
+          if (visible.isNotEmpty)
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                dataRowMinHeight: 56,
+                dataRowMaxHeight: 100,
+                columns: [
+                  const DataColumn(label: Text('Distribuidor')),
+                  for (final p in _selected.values)
+                    DataColumn(
+                      label: SizedBox(width: 140, child: Text(p.fields.name)),
+                      numeric: true,
+                    ),
+                  const DataColumn(label: Text('Total'), numeric: true),
+                ],
+                rows: [
+                  for (final d in visible)
+                    DataRow(
+                      key: ValueKey(d.id),
+                      cells: [
+                        DataCell(
+                          SizedBox(
+                            width: 220,
+                            child: Row(
+                              children: [
+                                Checkbox(
+                                  key: Key('select_distributor_${d.id}'),
+                                  semanticLabel: d.fields.name,
+                                  value: _distributors.containsKey(d.id),
+                                  onChanged: (value) {
+                                    if (value == true) {
+                                      _distributors[d.id] = d;
+                                    } else {
+                                      _distributors.remove(d.id);
+                                    }
+                                    _changed();
+                                  },
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    _distributors.containsKey(d.id) &&
+                                            (byId[d.id] == null ||
+                                                !_distributors[d.id]!
+                                                    .sameRevision(byId[d.id]!))
+                                        ? '${d.fields.name}\nCambió en el catálogo; desmarca para revisar.'
+                                        : d.fields.name,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        for (final p in _selected.values)
+                          DataCell(
+                            SizedBox(
+                              width: 130,
+                              child: TextFormField(
+                                key: Key('quantity_${d.id}_${p.id}'),
+                                controller: _cell(d.id, p.id),
+                                enabled: _distributors.containsKey(d.id),
+                                keyboardType: TextInputType.number,
+                                decoration: const InputDecoration(
+                                  isDense: true,
+                                ),
+                                onChanged: (_) => _changed(),
+                                validator: (value) =>
+                                    _distributors.containsKey(d.id)
+                                    ? _quantityError(value)
+                                    : null,
+                              ),
+                            ),
+                          ),
+                        DataCell(
+                          Text(
+                            _distributors.containsKey(d.id)
+                                ? '${_rowTotal(d.id)}'
+                                : '—',
+                          ),
+                        ),
+                      ],
+                    ),
+                  DataRow(
+                    cells: [
+                      const DataCell(Text('Totales')),
+                      for (final p in _selected.keys)
+                        DataCell(Text('${_columnTotal(p)}')),
+                      DataCell(Text('$_total')),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          Text(
+            'Total de esta emisión: $_total cupones',
+            key: const Key('issuance_total'),
+          ),
+          if (_total > IssuanceDraft.maxCoupons)
+            Text(
+              'El total supera el máximo de 1.000 cupones por emisión.',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+        ],
+      );
+    },
+  );
   @override
   Widget build(BuildContext context) {
     if (widget.services.coupons == null) {
@@ -502,130 +785,7 @@ class _CouponConfigurationPageState extends State<CouponConfigurationPage> {
                       },
                     ),
                     const SizedBox(height: 20),
-                    Text(
-                      'Cantidades por distribuidor',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    StreamBuilder<List<Distributor>>(
-                      stream: _catalog,
-                      builder: (context, s) {
-                        if (s.hasError) {
-                          return TextButton(
-                            onPressed: () => setState(
-                              () => _catalog = widget.services.distributors
-                                  .watchActive(),
-                            ),
-                            child: const Text(
-                              'Error de distribuidores. Reintentar',
-                            ),
-                          );
-                        }
-                        if (!s.hasData) return const LinearProgressIndicator();
-                        final remaining = s.data!
-                            .where((d) => !_distributors.containsKey(d.id))
-                            .toList();
-                        return DropdownButton<String>(
-                          key: const Key('add_distribution'),
-                          isExpanded: true,
-                          value: null,
-                          hint: Text(
-                            remaining.isEmpty
-                                ? 'No hay más distribuidores activos'
-                                : 'Añadir distribuidor activo',
-                          ),
-                          items: [
-                            for (final d in remaining)
-                              DropdownMenuItem(
-                                value: d.id,
-                                child: Text(d.fields.name),
-                              ),
-                          ],
-                          onChanged: (id) {
-                            if (id == null) return;
-                            _distributors[id] = remaining.firstWhere(
-                              (d) => d.id == id,
-                            );
-                            _changed();
-                          },
-                        );
-                      },
-                    ),
-                    const Text(
-                      '0 no genera cupones. Usa enteros. Máximo 1.000 cupones por emisión.',
-                    ),
-                    if (_distributors.isNotEmpty)
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: DataTable(
-                          columns: [
-                            const DataColumn(label: Text('Distribuidor')),
-                            for (final p in _selected.values)
-                              DataColumn(
-                                label: SizedBox(
-                                  width: 140,
-                                  child: Text(p.fields.name),
-                                ),
-                                numeric: true,
-                              ),
-                            const DataColumn(
-                              label: Text('Total'),
-                              numeric: true,
-                            ),
-                            const DataColumn(label: Text('Quitar')),
-                          ],
-                          rows: [
-                            for (final d in _distributors.values)
-                              DataRow(
-                                cells: [
-                                  DataCell(Text(d.fields.name)),
-                                  for (final p in _selected.values)
-                                    DataCell(
-                                      SizedBox(
-                                        width: 130,
-                                        child: TextFormField(
-                                          key: Key('quantity_${d.id}_${p.id}'),
-                                          controller: _cell(d.id, p.id),
-                                          keyboardType: TextInputType.number,
-                                          decoration: const InputDecoration(
-                                            isDense: true,
-                                          ),
-                                          onChanged: (_) => _changed(),
-                                          validator: (v) {
-                                            try {
-                                              couponQuantity(v ?? '');
-                                              return null;
-                                            } catch (_) {
-                                              return 'Entero 0–1000';
-                                            }
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                  DataCell(Text('${_rowTotal(d.id)}')),
-                                  DataCell(
-                                    IconButton(
-                                      tooltip: 'Quitar ${d.fields.name}',
-                                      onPressed: () {
-                                        _distributors.remove(d.id);
-                                        _changed();
-                                      },
-                                      icon: const Icon(Icons.close),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            DataRow(
-                              cells: [
-                                const DataCell(Text('Totales')),
-                                for (final p in _selected.keys)
-                                  DataCell(Text('${_columnTotal(p)}')),
-                                DataCell(Text('$_total')),
-                                const DataCell(SizedBox()),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                    _distributionSection(),
                     const SizedBox(height: 16),
                     DropdownButtonFormField<String>(
                       key: const Key('coupon_template'),

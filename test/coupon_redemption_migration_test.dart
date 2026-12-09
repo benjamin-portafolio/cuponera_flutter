@@ -90,7 +90,9 @@ void main() {
             for (final table in tables) {
               expect(
                 raw
-                    .select('SELECT * FROM $table')
+                    .select(
+                      'SELECT ${before[table]!.first.keys.join(',')} FROM $table',
+                    )
                     .map((r) => Map<String, Object?>.from(r))
                     .toList(),
                 before[table],

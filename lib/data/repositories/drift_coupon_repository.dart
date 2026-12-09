@@ -82,6 +82,7 @@ class DriftCouponRepository implements CouponRepository {
                   address: b.businessAddressSnapshot,
                   openingHours: b.businessOpeningHoursSnapshot,
                   phone: b.businessPhoneSnapshot,
+                  googleMapsUrl: b.businessGoogleMapsUrlSnapshot,
                 ),
               ),
         promotions: promotions,

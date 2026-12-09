@@ -38,7 +38,7 @@ void main() {
   }
 
   testWidgets(
-    'menú, nombre requerido, guardar cinco campos, reapertura y vaciar opcionales',
+    'menú, nombre requerido, guardar seis campos, reapertura y vaciar opcionales',
     (tester) async {
       try {
         await open(tester);
@@ -51,6 +51,22 @@ void main() {
         await enter(tester, 'business_address', 'Dirección ficticia');
         await enter(tester, 'business_hours', 'Lun–sáb 9–18\nDomingo cerrado');
         await enter(tester, 'business_phone', '+52 001 ext. 02');
+        await enter(
+          tester,
+          'business_google_maps_url',
+          'https://example.com/maps',
+        );
+        await tapKey(tester, 'business_save');
+        expect(
+          find.text('Pega un enlace válido de Google Maps desde Compartir.'),
+          findsOneWidget,
+        );
+        expect(await db.select(db.events).get(), isEmpty);
+        await enter(
+          tester,
+          'business_google_maps_url',
+          'https://maps.app.goo.gl/PBUh4ecAFepLdvao9',
+        );
         await tapKey(tester, 'business_save');
         expect(find.text('Datos del negocio guardados.'), findsOneWidget);
         expect(await db.select(db.businessProfiles).get(), hasLength(1));
@@ -63,6 +79,10 @@ void main() {
         expect(text('business_address'), 'Dirección ficticia');
         expect(text('business_hours'), 'Lun–sáb 9–18\nDomingo cerrado');
         expect(text('business_phone'), '+52 001 ext. 02');
+        expect(
+          text('business_google_maps_url'),
+          'https://maps.app.goo.gl/PBUh4ecAFepLdvao9',
+        );
         await tapKey(tester, 'business_save');
         expect(find.text('Sin cambios.'), findsOneWidget);
         expect(await db.select(db.events).get(), hasLength(1));
@@ -71,6 +91,7 @@ void main() {
           'business_address',
           'business_hours',
           'business_phone',
+          'business_google_maps_url',
         ]) {
           await enter(tester, key, ' ');
         }
@@ -84,6 +105,7 @@ void main() {
           p.fields.address,
           p.fields.openingHours,
           p.fields.phone,
+          p.fields.googleMapsUrl,
         ], everyElement(isNull));
         expect(tester.takeException(), isNull);
       } finally {

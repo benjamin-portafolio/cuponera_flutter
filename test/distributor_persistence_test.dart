@@ -484,13 +484,13 @@ void main() {
     final raw = sqlite3.open(file.path);
     raw.execute('CREATE TABLE legacy (value TEXT)');
     raw.execute("INSERT INTO legacy VALUES ('conservar')");
-    raw.userVersion = 10;
+    raw.userVersion = 11;
     raw.close();
     final unknown = AppDatabase(NativeDatabase(file));
     await expectLater(AppServices.open(unknown), throwsStateError);
     await unknown.close();
     final check = sqlite3.open(file.path);
-    expect(check.userVersion, 10);
+    expect(check.userVersion, 11);
     expect(
       check.select('SELECT value FROM legacy').single['value'],
       'conservar',

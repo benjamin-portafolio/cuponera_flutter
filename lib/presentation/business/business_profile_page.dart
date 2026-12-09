@@ -78,6 +78,7 @@ class _BusinessProfileFormState extends State<_BusinessProfileForm> {
   late final _address = TextEditingController(text: _base?.fields.address);
   late final _hours = TextEditingController(text: _base?.fields.openingHours);
   late final _phone = TextEditingController(text: _base?.fields.phone);
+  late final _maps = TextEditingController(text: _base?.fields.googleMapsUrl);
   SaveBusinessProfileCommand? _pending;
   bool _saving = false;
   bool _conflict = false;
@@ -86,7 +87,7 @@ class _BusinessProfileFormState extends State<_BusinessProfileForm> {
 
   @override
   void dispose() {
-    for (final c in [_name, _description, _address, _hours, _phone]) {
+    for (final c in [_name, _description, _address, _hours, _phone, _maps]) {
       c.dispose();
     }
     super.dispose();
@@ -98,6 +99,7 @@ class _BusinessProfileFormState extends State<_BusinessProfileForm> {
     _address.text = profile.fields.address ?? '';
     _hours.text = profile.fields.openingHours ?? '';
     _phone.text = profile.fields.phone ?? '';
+    _maps.text = profile.fields.googleMapsUrl ?? '';
   }
 
   Future<void> _save() async {
@@ -116,6 +118,7 @@ class _BusinessProfileFormState extends State<_BusinessProfileForm> {
         address: _address.text,
         openingHours: _hours.text,
         phone: _phone.text,
+        googleMapsUrl: _maps.text,
       ),
     );
     setState(() {
@@ -230,6 +233,14 @@ class _BusinessProfileFormState extends State<_BusinessProfileForm> {
                   _phone,
                   keyboard: TextInputType.phone,
                 ),
+                _field(
+                  'business_google_maps_url',
+                  'Enlace de Google Maps',
+                  _maps,
+                  keyboard: TextInputType.url,
+                  hint: 'Pega la liga de Compartir en Google Maps',
+                  validator: googleMapsUrlError,
+                ),
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
@@ -295,6 +306,7 @@ class _BusinessProfileFormState extends State<_BusinessProfileForm> {
     int lines = 1,
     TextInputType? keyboard,
     String? hint,
+    String? Function(String?)? validator,
   }) => Padding(
     padding: const EdgeInsets.only(top: 20),
     child: TextFormField(
@@ -303,7 +315,11 @@ class _BusinessProfileFormState extends State<_BusinessProfileForm> {
       enabled: _editable,
       maxLines: lines,
       keyboardType: keyboard,
-      textCapitalization: keyboard == TextInputType.phone
+      validator: validator,
+      autocorrect: keyboard != TextInputType.url,
+      enableSuggestions: keyboard != TextInputType.url,
+      textCapitalization:
+          keyboard == TextInputType.phone || keyboard == TextInputType.url
           ? TextCapitalization.none
           : TextCapitalization.sentences,
       onChanged: (_) => setState(() => _notice = null),
